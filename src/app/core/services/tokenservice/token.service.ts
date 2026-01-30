@@ -8,6 +8,7 @@ import jwtDecode from 'jwt-decode';
   providedIn: 'root',
 })
 export class TokenService {
+  [x: string]: any;
   private readonly accessTokenKey = 'accessToken';
   private readonly refreshTokenKey = 'refreshToken';
 
@@ -35,6 +36,15 @@ export class TokenService {
     };
 
     this.cookieService.set(this.accessTokenKey, accessToken);
+    this.cookieService.set(this.refreshTokenKey, refreshToken);
+  }
+   /** ✅ Setter for access token (for external use) */
+  setAccessToken(token: string): void {
+    this.cookieService.set(this.accessTokenKey, token);
+  }
+
+  /** ✅ Setter for refresh token (for external use) */
+  setRefreshToken(refreshToken: string): void {
     this.cookieService.set(this.refreshTokenKey, refreshToken);
   }
 
@@ -79,25 +89,19 @@ export class TokenService {
    * @returns The user role if it exists in the token or null if not found.
    */
   getUserRole(): Role | null {
-    const token = this.getAccessToken();
-    if (token) {
-      const decodedToken = this.decodeToken(token);
-      if (decodedToken) {
-        const serverRoles: string[] = decodedToken.roles;
-        if (serverRoles && serverRoles.length > 0) {
-          const serverRole = serverRoles[0]; // Adjust if multiple roles are used
-          return this.mapServerRoleToClientRole(serverRole);
-        } else {
-          console.error('No roles found in token');
-          return null;
-        }
-      } else {
-        console.error('Decoded token is null');
-        return null;
-      }
-    }
-    return null;
-  }
+  // Prefer the saved role
+  const storedRole = localStorage.getItem('role');
+  if (storedRole) return storedRole as Role;
+
+  // Fallback to token decode
+  const token = this.getAccessToken();
+  if (!token) return null;
+  const decoded = this.decodeToken(token);
+  const roles = decoded?.roles || [decoded?.role];
+  if (roles?.length) return this.mapServerRoleToClientRole(roles[0]);
+  return null;
+}
+
 
   /**
    * Checks if the access token has expired.
@@ -130,6 +134,37 @@ export class TokenService {
     }
   }
 
+/** Check if user has Admin role */
+isAdmin(): boolean {
+  const role = this.getUserRole();
+  return role === Role.Admin;
+}
+
+/** Check if user has Manager role */
+isManager(): boolean {
+  const role = this.getUserRole();
+  return role === Role.Manager;
+}
+
+/** Check if user is normal employee */
+isEmployee(): boolean {
+  const role = this.getUserRole();
+  return role === Role.User;
+}
+isorganizer(): boolean {
+  const role = this.getUserRole();
+  return role === Role.Organizer;
+}
+
+/** Decode roles fully */
+getRoles(): string[] {
+  const token = this.getAccessToken();
+  if (!token) return [];
+  const decoded = this.decodeToken(token);
+  return decoded.roles || [decoded.role];
+}
+
+
   /**
    * Maps server role strings to client Role enum.
    * @param serverRole - The role string from the server.
@@ -143,6 +178,10 @@ export class TokenService {
         return Role.Instructor;
       case 'ROLE_USER':
         return Role.User;
+      case 'ROLE_MGR':
+        return Role.Manager;
+      case 'ROLE_ORG':
+        return Role.Organizer;
       default:
         return null;
     }

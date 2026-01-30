@@ -1,194 +1,263 @@
-.register-container {
-  max-width: 400px;
+// .form-wrapper {
+//   display: flex;
+//   flex-direction: column;
+//   gap: 12px;
+
+//   mat-form-field {
+//     width: 100%;
+//     height: 44px;
+
+//     ::ng-deep .mat-form-field-wrapper {
+//       padding: 0;
+//     }
+
+//     ::ng-deep .mat-form-field-flex {
+//       border: 1px solid #bbb;
+//       border-radius: 0;
+//       padding-left: 8px;
+//       height: 44px;
+//       align-items: center;
+//       transition: border-color 0.3s ease;
+//       background-color: #fff;
+//     }
+
+//     ::ng-deep .mat-form-field-flex:hover {
+//       border-color: #1976d2;
+//     }
+
+//     ::ng-deep .mat-form-field-infix {
+//       padding: 0;
+//       font-size: 14px;
+//     }
+
+//     ::ng-deep .mat-input-element {
+//       padding: 8px 0;
+//       font-size: 14px;
+//     }
+
+//     ::ng-deep .mat-icon {
+//       font-size: 20px;
+//       color: #333;
+//       margin-right: 8px;
+//     }
+//   }
+
+//   .submit-btn {
+//     background-color: #c8e6c9;
+//     color: black;
+//     font-weight: 600;
+//     font-size: 14px;
+//     padding: 12px 0;
+//     width: 100%;
+//     border-radius: 0;
+//     transition: background-color 0.3s ease;
+//     text-transform: none;
+//     margin-top: 10px;
+
+//     &:hover {
+//       background-color: #a5d6a7;
+//     }
+//   }
+// }
+
+// @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+// .auth-form-container {
+//   height: 100;
+//   padding: 30px;
+//   background-color: #fff;
+//   border-radius: 12px;
+//   font-family: 'Poppins', sans-serif;
+//   text-align: center;
+
+//   .form-title {
+//     font-size: 2.2rem;
+//     font-weight: 700;
+//     color: #1a202c;
+//     margin-bottom: 0.5rem;
+//   }
+
+//   .form-subtitle {
+//     font-size: 0.95rem;
+//     color: #6a737d;
+//     margin-bottom: 2rem;
+//   }
+
+//   .auth-form {
+//     display: flex;
+//     flex-direction: column;
+//     gap: 1.2rem;
+//     width: 100%;
+
+//     .full-width-field {
+//       width: 100%;
+
+//       ::ng-deep .mat-form-field-wrapper {
+//         padding-bottom: 0.75em;
+//       }
+//       ::ng-deep .mat-form-field-appearance-outline .mat-form-field-outline {
+//         color: #e0e0e0;
+//       }
+//       ::ng-deep .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
+//         color: #28a745; // Green focus color for sign up
+//       }
+//       ::ng-deep .mat-form-field-label {
+//         color: #6a737d;
+//       }
+//       ::ng-deep .mat-input-element {
+//         color: #333;
+//       }
+//       ::ng-deep .mat-icon {
+//         color: #6a737d;
+//       }
+
+//       // Error message styling
+//       mat-error {
+//         font-size: 0.8rem;
+//         color: #f44336;
+//         margin-top: 5px;
+//         text-align: left;
+//       }
+//     }
+
+//     .password-field .mat-icon-button {
+//       color: #6a737d;
+//     }
+
+//     .submit-btn {
+//       width: 100%;
+//       padding: 12px 0;
+//       font-size: 1.1rem;
+//       font-weight: 600;
+//       border-radius: 8px;
+//       text-transform: uppercase;
+//       transition: all 0.3s ease;
+
+//       &.register-btn {
+//         background-color: #28a745; // Green button color for register
+//         color: white;
+
+//         &:hover {
+//           background-color: #218838; // Darker green on hover
+//           transform: translateY(-2px);
+//           box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+//         }
+//         &:active {
+//           transform: translateY(0);
+//           box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+//         }
+//       }
+//     }
+//   }
+// }
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+.auth-form-container {
+  height: 600px; // Reduced height for a more compact form
+  max-width: 360px;
   margin: auto;
-  background-color: #F4ECC6;
-  border-radius: 16px;
-  box-shadow: 0 2px 4px rgba(238, 232, 232, 0.1);
+  padding: 0px 0px; // Reduced padding ~15%
+  background-color: #ffffff;
+  border-radius: 12px;
+  font-family: "Poppins", sans-serif;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 
-  h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    font-family: 'Roboto', sans-serif;
-    font-weight: 500;
-    color: white;
+  .form-title {
+    font-size: 1.5rem; // reduced from 1.6rem
+    font-weight: 600;
+    color: #1a202c;
+    margin-bottom: 0.25rem; // tighter spacing
   }
 
-  mat-form-field {
-    width: 100%;
-    color: rgb(15, 15, 14);
-
+  .form-subtitle {
+    font-size: 0.8rem; // reduced from 0.85rem
+    color: #6a737d;
+    margin-bottom: 0.8rem; // reduced spacing
   }
-  
-  button {
-    display: block;
-    margin: 10px auto;
-    width: 100%;
-    transition: background-color 0.3s ease, transform 0.3s ease;
 
-    
-    &:hover {
-      color: #000000;
-      transform: scale(1.05);
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem; // reduced from 0.5rem
+
+    .full-width-field {
+      width: 100%;
+
+      ::ng-deep .mat-form-field {
+        font-size: 0.8rem; // slightly smaller text
+      }
+
+      ::ng-deep .mat-form-field-wrapper {
+        padding-bottom: 0.1rem; // less vertical padding
+      }
+
+      ::ng-deep .mat-form-field-flex {
+        min-height: 30px !important; // reduced height
+      }
+
+      ::ng-deep .mat-input-element {
+        padding: 5px 0 !important;
+        font-size: 0.8rem;
+      }
+
+      ::ng-deep .mat-form-field-label {
+        font-size: 0.7rem;
+        color: #6a737d;
+      }
+
+      ::ng-deep .mat-icon {
+        font-size: 16px;
+        color: #6a737d;
+      }
+
+      ::ng-deep .mat-form-field-outline {
+        color: #ccc;
+      }
+
+      ::ng-deep
+        .mat-form-field-appearance-outline.mat-focused
+        .mat-form-field-outline-thick {
+        color: #28a745;
+      }
+
+      mat-error {
+        font-size: 0.65rem;
+        color: #e53935;
+        margin-top: 1px;
+      }
+    }
+
+    .password-field .mat-icon-button {
+      height: 28px;
+      width: 28px;
+    }
+
+    .submit-btn {
+      margin-top: 0rem;
+      padding: 7px 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+
+      &.register-btn {
+        background-color: #28a745;
+        color: white;
+
+        &:hover {
+          background-color: #218838;
+          transform: translateY(-1px);
+          box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        &:active {
+          transform: translateY(0);
+          box-shadow: none;
+        }
+      }
     }
   }
- 
-  .welcome-header {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #F4ECC6;
-    padding: 20px;
-    height: 100px;
-    text-align: center;
-}
-
-  .error-message {
-    color: red;
-    font-size: 14px;
-    margin-top: -10px;
-  } 
-
-  .mandatory {
-    color: red;
-    font-size: 1.2em;
-  }
-
-  .company-icon {
-    font-size: 30px;
-    color: rgba(55,33,12);
-  }
-  .back-icon{
-    margin-right: auto;
-  }
-  .register-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: auto;
-    padding: 20px;
-    background-color: #DD9532;
-  }
-
-  .login-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-  }
-
-  .token-display {
-    margin-top: 20px;
-    font-size: 1em;
-    color: #333;
-  }
-
-  .animated-bg {
-    background: linear-gradient(135deg, #f5f7fa, #e2c3c9);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    animation: backgroundAnimation 15s infinite alternate;
-  }
-
-  @keyframes backgroundAnimation {
-    0% { background: linear-gradient(135deg, #f5f7fa, #c3cfe2); }
-    100% { background: linear-gradient(135deg, #c3cfe2, #f5f7fa); }
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 2s ease-in-out;
-  }
-
-  @keyframes fadeIn {
-    0% { opacity: 0; }
-    100% { opacity: 1; }
-  }
-
-  .animate-slide-up {
-    animation: slideUp 2s ease-in-out;
-  }
-
-  @keyframes slideUp {
-    0% { transform: translateY(30px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
-
-  .hide-asterisk {
-    display: none;
-  }
-
-  .mat-input-element:hover {
-    border-bottom: 2px solid #0260c5;
-    transition: border-bottom 0.3s ease;
-  }
-
-  mat-icon-button:hover mat-icon {
-    color: #b8a905;
-    transform: scale(5.2);
-    transition: color 0.3s ease, transform 0.3s ease;
-  }
-
-  .already-account {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top: 20px; 
-    font-size: 16px;
-    color: #000000;
-  }
-  
-  
-}
-.page-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100%;
-  background-color: #f8f4d8;
-  padding: 20px;
-  box-sizing: border-box;
-}
-
-.card-form {
-  background-color: #F3E297;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  padding: 20px;
-  max-width: 400px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  box-sizing: border-box;
-}
-
-.card-form mat-form-field {
-  width: 100%;
-}
-
-.btn-register {
-  height: 40px;
-  margin-top: 15px;
-  align-self: center;
-  background-color: #F8B419;
-  border-radius: 5px;
-  border: none;
-}
-
-.card-form {
-  text-align: center;
-  font-size: 14px;
-}
-
-.already-account {
-  font-size: 14px;
-  text-align: center;
-}
-.privacy-terms{
-  font-size: 14px;
-  text-align: center;
 }

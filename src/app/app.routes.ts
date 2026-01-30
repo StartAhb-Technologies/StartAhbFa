@@ -1,6 +1,4 @@
-		
-		
-		import { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { RoleGuard } from './core/guards/role.guard';
 
@@ -10,6 +8,7 @@ import { RegisterComponent } from './auth/register/register.component';
 import { ForgotPasswordPopupComponent } from './auth/forgot-password-popup/forgot-password-popup.component';
 import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
 import { LoginMainComponent } from './auth/login-main/login-main.component';
+import { ContributorsComponent } from './auth/contributors/contributors.component';
 
 // Shared Components
 import { LayoutComponent } from './shared/components/layout/layout.component';
@@ -17,6 +16,7 @@ import { NavbarComponent } from './shared/components/navbar/navbar.component';
 import { FooterSectionComponent } from './shared/components/footer-section/footer-section.component';
 import { AdminLayoutComponent } from './shared/components/admin-layout/admin-layout.component';
 import { InstructorLayoutComponent } from './shared/components/instructor-layout/instructor-layout.component';
+import { DashboardComponent } from './shared/components/dashboard/dashboard.component';
 
 // Student Modules
 import { HomeSectionComponent } from './modules/student/components/home-section/home-section.component';
@@ -29,7 +29,7 @@ import { StudentsWishlistComponent } from './modules/student/components/my-learn
 import { StudentsArchivedComponent } from './modules/student/components/my-learning/my-learning-sub-comonents/students-archived/students-archived.component';
 import { StudentsLearningToolsComponent } from './modules/student/components/my-learning/my-learning-sub-comonents/students-learning-tools/students-learning-tools.component';
 import { MessagesComponent } from './modules/student/components/sidebar-component/messages/messages.component';
-
+import { EditProfileComponent } from './modules/student/components/sidebar-component/edit-profile/edit-profile.component';
 // Admin Modules
 import { AdminDashboardComponent } from './modules/admin/admin-dashboard/admin-dashboard.component';
 import { ManageCoursesComponent } from './modules/admin/components/manage-courses/manage-courses.component';
@@ -49,7 +49,10 @@ import { CreateLessonsComponent } from './modules/instructor/component/create-le
 import { TimesheetNavbarComponent } from './modules/Ttimesheet/component/timesheet-navbar/timesheet-navbar.component';
 import { HomepageComponent } from './modules/Ttimesheet/component/homepage/homepage.component';
 import { AttendanceComponent } from './modules/Ttimesheet/component/attendance/attendance.component';
-
+import { ApproveTimesheetComponent } from './modules/Ttimesheet/component/approve-timesheet/approve-timesheet.component';
+import { TimeComponent } from './modules/Ttimesheet/component/time/time.component';
+import { TimeLogComponent } from './modules/Ttimesheet/component/time-log/time-log.component';
+import { TimesheetComponent } from './modules/Ttimesheet/component/timesheet/timesheet.component';
 // Ticketing Module
 import { SideNavbarComponent } from './modules/Ticket/components/sideNavbar/sideNavbar.component';
 import { RaiseTicketComponent } from './modules/Ticket/components/raise-ticket/raise-ticket.component';
@@ -60,101 +63,142 @@ import { OverViewComponent } from './modules/myTask/components/over-view/over-vi
 import { TodayOverdueComponent } from './modules/myTask/components/today-overdue/today-overdue.component';
 import { TaskAssignedComponent } from './modules/myTask/components/task-assigned/task-assigned.component';
 
-// Video Meeting Module
-import VideoCallComponent from './modules/video-meet/components/video-call/video-call.component';
-import { ChatComponent } from './modules/video-meet/components/chat/chat.component';
-import { ScheduleMeetingDialogComponent } from './modules/video-meet/components/schedule-meeting-dialog/schedule-meeting-dialog.component';
-import { HomeComponent as VideoMeetHomeComponent } from './modules/video-meet/components/home/home.component';
+
 import { ReminderListComponent } from './modules/reminders/reminder-list/reminder-list.component';
 import { ReminderFormComponent } from './modules/reminders/reminder-form/reminder-form.component';
 import { FileSidebarComponent } from './modules/file/components/layout/file-sidebar/file-sidebar.component';
 
 import { UploadComponent } from './modules/file/components/upload/upload.component';
 import { ReceivedComponent } from './modules/file/components/received/received.component';
-import { EditProfileComponent } from './modules/student/components/sidebar-component/edit-profile/edit-profile.component';
+import { LandingPageComponent } from './modules/meeting/components/landing-page/landing-page.component';
+import { ChatSidebarComponent } from './modules/chat/components/chat-sidebar/chat-sidebar.component';
+import { DirectmessagesComponent } from './modules/chat/components/directmessages/directmessages.component';
+import { ReminderSidebarComponent } from './modules/reminders/reminder-sidebar/reminder-sidebar.component';
 
-
-
+//Leave-Management Module
+import { NavbarComponentLeaveManagement } from './modules/leave-management/component/navbar-leave-management/navbar-leave-management.component'; 
+import { EmployeeDashboardComponent } from './modules/leave-management/component/employee-dashboard/employee-dashboard.component';
+import { ApplyLeaveComponent } from './modules/leave-management/component/apply-leave/apply-leave.component';
+import {MyRequestsComponent} from './modules/leave-management/component/my-requests/my-requests.component';
+import { ReportsComponent } from './modules/leave-management/component/reports/reports.component';
+import { ManagerDashboardComponent } from './modules/leave-management/component/manager-dashboard/manager-dashboard.component';
 export const routes: Routes = [
   { path: '', redirectTo: '/login-main', pathMatch: 'full' },
 
   // Auth Routes
-  { path: 'login-main', component: LoginMainComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
+  { path: 'login-main', component: LoginMainComponent},
+   { path: 'contributors', component: ContributorsComponent },
   { path: 'forgot-password', component: ForgotPasswordPopupComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
 
   // Static Component Testing
   { path: 'cyber', component: FooterSectionComponent },
 
+  { path: 'dashboard', component: DashboardComponent },
   // Student Layout
   {
     path: 'layout',
     component: LayoutComponent,
     canActivate: [authGuard, RoleGuard],
-    data: { roles: ['ROLE_USER'] },
+    data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN','ROLE_ORG'] },
     children: [
+      //{ path: 'reminders',component: ReminderLayoutComponent},
+      //{ path: 'reminders',component: ReminderSidebarComponent },
+      { path: 'dashboard', component: DashboardComponent },
       { path: 'dashboard', component: HomeSectionComponent },
       { path: 'navbar', component: NavbarComponent },
+      { path: 'edit-profile', component: EditProfileComponent },
+ 
+      {
+        path: 'meeting-landing',
+        loadComponent: () =>
+          import(
+            './modules/meeting/components/landing-page/landing-page.component'
+          ).then((m) => m.LandingPageComponent),
+      },
+      {
+        path: 'meet/:id',
+        loadComponent: () =>
+          import(
+            './modules/meeting/components/video-call/video-call.component'
+          ).then((m) => m.VideoCallComponent),
+      },
 
-       { path: 'app-edit-profile', component: EditProfileComponent },
+      {
+        path: 'schedule-meeting',
+        loadComponent: () =>
+          import(
+            './modules/meeting/components/schedule-meeting/schedule-meeting.component'
+          ).then((m) => m.ScheduleMeetingComponent),
+      },
+
+      
 
       {
         path: 'timesheet',
         component: TimesheetNavbarComponent,
-        canActivate: [authGuard],
+        canActivate: [authGuard, RoleGuard],
+         data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN','ROLE_ORG'] },
+        
         children: [
-          { path: '', component: HomepageComponent },
-          { path: 'attendance', component: AttendanceComponent},
-          {path:'myticket', component:MyticketComponent},
-        ]
+          { path: '', redirectTo: 'homepage', pathMatch: 'full' },
+          { path: 'attendance', component: AttendanceComponent },
+          { path: 'myticket', component: MyticketComponent },
+          { path: 'homepage', component: HomepageComponent },
+          {path: 'approve-timesheet', component: ApproveTimesheetComponent,
+            canActivate: [authGuard, RoleGuard], data: { roles: ['ROLE_ADMIN','ROLE_MGR','ROLE_ORG'] }
+           },
+          {
+            path: 'time',
+            component: TimeComponent,
+            children: [
+              { path: '', redirectTo: 'logtime', pathMatch: 'full' },
+              { path: 'logtime', component: TimeLogComponent },
+              { path: 'sheet', component: TimesheetComponent }
+            ]
+            }
+        ],
       },
 
       {
-        path: 'meet',
-        component: VideoMeetHomeComponent,
+        path: 'ticket',
+        component: SideNavbarComponent,
         canActivate: [authGuard],
         children: [
-          { path: '', component: VideoCallComponent },
-          { path: 'chat', component: ChatComponent },
-          { path: 'schedule', component: ScheduleMeetingDialogComponent }
-        ]
+          { path: '', component: RaiseTicketComponent },
+          { path: 'myticket', component: MyticketComponent },
+          { path: 'update-ticket/:id', component: UpdateTicketComponent },
+        ],
       },
       {
-        path:'ticket',
-        component:SideNavbarComponent,
+        path: 'chat',
+        component: ChatSidebarComponent,
         canActivate: [authGuard],
-        children:[
-          {path:'',component:RaiseTicketComponent},
-          {path:'myticket', component:MyticketComponent},
-          {path:'update-ticket/:id', component:UpdateTicketComponent},
-        ]
+        children: [
+          { path: '', component: ChatSidebarComponent },
+          { path: 'directmessages', component: DirectmessagesComponent },
+        ],
       },
 
-     {
-  path: 'file',
-  component: FileSidebarComponent,
-  canActivate: [authGuard],
-  children: [
-   
-    { path: 'upload', component: UploadComponent },
-    { path: 'received', component: ReceivedComponent },
-   
-  ]
-}, 
-
-
-
-    {
-        path:'mytask',
-        component:MyTaskNavbarComponent,
+      {
+        path: 'file',
+        component: FileSidebarComponent,
         canActivate: [authGuard],
-        children:[
-          {path:'',component:OverViewComponent},
-          {path:'task-today', component:TodayOverdueComponent},
-          {path:'task-assigned', component:TaskAssignedComponent},
-        ]
+        children: [
+          { path: 'upload', component: UploadComponent },
+          { path: 'received', component: ReceivedComponent },
+        ],
+      },
+
+      {
+        path: 'mytask',
+        component: MyTaskNavbarComponent,
+        canActivate: [authGuard],
+        children: [
+          { path: '', component: OverViewComponent },
+          { path: 'task-today', component: TodayOverdueComponent },
+          { path: 'task-assigned', component: TaskAssignedComponent },
+        ],
       },
 
       { path: 'courses', component: CourseEnrollmentComponent },
@@ -165,27 +209,41 @@ export const routes: Routes = [
         component: MyLearningComponent,
         canActivate: [authGuard],
         children: [
+        
           { path: '', component: StudentsAllCoursesComponent },
           { path: 'my-lists', component: StudentsMyListsComponent },
           { path: 'wishlist', component: StudentsWishlistComponent },
           { path: 'archived', component: StudentsArchivedComponent },
-          { path: 'learning-tools', component: StudentsLearningToolsComponent }
-        ]
+          { path: 'learning-tools', component: StudentsLearningToolsComponent },
+        ],
       },
 
       { path: 'messages', component: MessagesComponent },
 
-      {
-        path: 'reminders',
-        children: [
-          { path: '', loadComponent: () => import('./modules/reminders/reminder-list/reminder-list.component').then(m => m.ReminderListComponent) },
-          { path: 'new', loadComponent: () => import('./modules/reminders/reminder-form/reminder-form.component').then(m => m.ReminderFormComponent) },
-          { path: ':id/edit', loadComponent: () => import('./modules/reminders/reminder-form/reminder-form.component').then(m => m.ReminderFormComponent) }
-        ]
-      }
-    ]
-  },
+      {path: 'leave-management', component: NavbarComponentLeaveManagement,
+      children: [
+            {path: 'employee-dashboard', component: EmployeeDashboardComponent },
+            {path: 'apply-leave', component: ApplyLeaveComponent },
+            {path: 'my-requests', component: MyRequestsComponent },
+            {path: 'reports', component: ReportsComponent },
+            {path: 'manager-dashboard', component: ManagerDashboardComponent },
+            { path: '', redirectTo: 'employee-dashboard', pathMatch: 'full' }
+          ]
+      },
 
+ {
+  path: 'reminders',
+  component: ReminderSidebarComponent, // Layout with sidebar
+  children: [
+    { path: 'list',component: ReminderListComponent },
+    { path: 'new',component: ReminderFormComponent },
+    { path: ':id/edit',component: ReminderFormComponent },
+    { path: '', redirectTo: 'list', pathMatch: 'full' }
+  ]
+}
+    ],
+  },
+  
   // Admin Layout
   {
     path: 'admin-layout',
@@ -201,11 +259,11 @@ export const routes: Routes = [
         component: AccountSettingsComponent,
         children: [
           { path: 'photo', component: PhotoComponent },
-          { path: 'account-security', component: AccountSecurityComponent }
-        ]
+          { path: 'account-security', component: AccountSecurityComponent },
+        ],
       },
-      { path: 'account-side', component: AdminSidebarComponent }
-    ]
+      { path: 'account-side', component: AdminSidebarComponent },
+    ],
   },
 
   // Instructor Layout
@@ -218,19 +276,10 @@ export const routes: Routes = [
       { path: '', component: InstructorDashboardComponent },
       { path: 'create-courses', component: CreateCourseComponent },
       { path: 'create-module', component: CreateCourseModulesComponent },
-      { path: 'create-course-lesson', component: CreateLessonsComponent }
-    ]
-  },
-
-  // Standalone Lazy-Loaded Video Call
-  {
-    path: 'meet/:id',
-    loadComponent: () =>
-      import('./modules/video-meet/components/video-call/video-call.component').then(
-        (m) => m.default
-      )
+      { path: 'create-course-lesson', component: CreateLessonsComponent },
+    ],
   },
 
   // Fallback
-  { path: '**', redirectTo: '/login' }
+  { path: '**', redirectTo: '/login' },
 ];

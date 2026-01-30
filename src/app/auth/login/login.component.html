@@ -1,73 +1,63 @@
-<div class="login-container animated-bg">
-  <div class="login-header animate-fade-in" >
-    <img src="https://img.icons8.com/ios-filled/50/000000/user.png" alt="User Icon" class="user-icon">
-    <h2>Login</h2>
-    <p>Sign in to your account</p>
-  </div>
-  <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="animate-slide-up">
-    <!-- Email Field -->
-    <mat-form-field appearance="fill">
-      <mat-label>Username</mat-label>
-      <mat-icon matPrefix>person</mat-icon>
-      <input matInput type="text" formControlName="email" placeholder="Username, email, mobile" required autocomplete="username"/>
+
+<div class="auth-form-container">
+  <h2 class="form-title">Welcome Back!</h2>
+  <p class="form-subtitle">Sign in to your account to continue.</p>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="auth-form">
+    <mat-form-field appearance="outline" class="full-width-field">
+      <mat-label>Username, Email or Phone Number</mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="email"
+        autocomplete="username"
+      />
+      <mat-error *ngIf="loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched">
+        Username, Email or Phone Number is required.
+      </mat-error>
     </mat-form-field>
 
-    <!-- Password Field -->
-    <mat-form-field appearance="fill">
+    <mat-form-field appearance="outline" class="full-width-field password-field">
       <mat-label>Password</mat-label>
-      <mat-icon matPrefix>key</mat-icon>
       <input
-        matInput 
-        [type]="hidePassword ? 'password' : 'text'" 
+        matInput
+        [type]="hidePassword ? 'password' : 'text'"
         formControlName="password"
-        placeholder="Password"
-        required 
         autocomplete="current-password"
       />
-      <mat-error *ngIf="passwordLengthError()">
-        Password must be at least 6 characters long.
-      </mat-error>
-      <mat-error *ngIf="passwordAlphanumericError()">
-        Password must be alphanumeric (letters and numbers only).
-      </mat-error>
-      <!-- Toggle Password Visibility -->
-      <button 
-        mat-icon-button 
-        matSuffix 
-        type="button" 
-        (click)="togglePasswordVisibility()" 
-        [attr.aria-label]="'Toggle password visibility'"
-        matTooltip="Show/Hide Password">
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="togglePasswordVisibility()"
+        aria-label="Toggle password visibility"
+      >
         <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
+      <mat-error *ngIf="passwordLengthError()">
+        Password must be at least 6 characters.
+      </mat-error>
+      <mat-error *ngIf="passwordAlphanumericError()">
+        Password must be alphanumeric.
+      </mat-error>
     </mat-form-field>
 
-    <!-- Login Button -->
-    <button mat-raised-button type="submit" class="custom-login-btn">
-       Login
+    <div class="form-actions">
+      <a class="forgot-password-link" (click)="ForgotPassword()">Forgot Password?</a>
+    </div>
+
+    <button mat-raised-button type="submit" class="submit-btn login-btn">
+      Login
+    </button>
+
+    <div class="social-login-divider">
+      <span>OR</span>
+    </div>
+
+    <div id="google-signin-button" class="social-btn google-btn"></div>
+    <button mat-stroked-button type="button" class="social-btn github-btn">
+      <img src="https://cdn-icons-png.flaticon.com/512/25/25231.png" alt="GitHub icon" class="social-icon">
+      Sign in with GitHub
     </button>
   </form>
-
-
-  <!-- Forgot Password -->
-
-    <div mat-button color="accent" > 
-      <span (click)="ForgotPassword()" class="forgot-password">Forgot Password</span>  </div> 
-   
-
-  <!-- Register Button -->
-  <div class="register-account">
-    <button mat-button class="custom-login-btn" (click)="navigateToRegister()">
-      <mat-icon>how_to_reg</mat-icon>Register New Account
-    </button>
-    <div class="terms">
-      <p>You are agreeing to the <span class="terms-bold"><b>Terms of Services</b></span> and <span class="policy-bold"><b>privacy policy</b></span></p>
-    </div>
-  </div>
-
- 
-  <button mat-button color="warn" class="back-button animated-back-button custom-login-btn" (click)="navigateBack()">
-    <mat-icon>arrow_back</mat-icon> <span>Back</span>
-  </button>
 </div>
- 
