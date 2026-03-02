@@ -54,6 +54,7 @@ import { TimeComponent } from './modules/Ttimesheet/component/time/time.componen
 import { TimeLogComponent } from './modules/Ttimesheet/component/time-log/time-log.component';
 import { TimesheetComponent } from './modules/Ttimesheet/component/timesheet/timesheet.component';
 // Ticketing Module
+import { DashboardComponent as TicketDashboardComponent } from './modules/Ticket/components/dashboard/dashboard.component';
 import { SideNavbarComponent } from './modules/Ticket/components/sideNavbar/sideNavbar.component';
 import { RaiseTicketComponent } from './modules/Ticket/components/raise-ticket/raise-ticket.component';
 import { MyticketComponent } from './modules/Ticket/components/myticket/myticket.component';
@@ -62,6 +63,7 @@ import { MyTaskNavbarComponent } from './modules/myTask/components/my-task-navba
 import { OverViewComponent } from './modules/myTask/components/over-view/over-view.component';
 import { TodayOverdueComponent } from './modules/myTask/components/today-overdue/today-overdue.component';
 import { TaskAssignedComponent } from './modules/myTask/components/task-assigned/task-assigned.component';
+import { TicketLayoutComponent } from './modules/Ticket/components/ticket-layout/ticket-layout.component';
 
 
 import { ReminderListComponent } from './modules/reminders/reminder-list/reminder-list.component';
@@ -159,17 +161,17 @@ export const routes: Routes = [
             }
         ],
       },
-
-      {
-        path: 'ticket',
-        component: SideNavbarComponent,
-        canActivate: [authGuard],
-        children: [
-          { path: '', component: RaiseTicketComponent },
-          { path: 'myticket', component: MyticketComponent },
-          { path: 'update-ticket/:id', component: UpdateTicketComponent },
-        ],
-      },
+{
+      path: 'ticket',
+      component: TicketLayoutComponent,
+      children: [
+        { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+        { path: 'dashboard', component: TicketDashboardComponent },
+        { path: 'raise', component: RaiseTicketComponent },
+        { path: 'myticket', component: MyticketComponent }
+      ]
+    } ,
+    
       {
         path: 'chat',
         component: ChatSidebarComponent,
