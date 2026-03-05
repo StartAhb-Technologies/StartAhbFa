@@ -9,19 +9,20 @@ import { Observable, BehaviorSubject, throwError } from 'rxjs';
 import { catchError, switchMap, filter, take } from 'rxjs/operators';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/authservice/auth.service';
-import { TokenService } from '../services/tokenservice/token.service'; // ✅ Added
+import { TokenService } from '../services/tokenservice/token.service';
+
+// ✅ move these OUTSIDE
+let isRefreshing = false;
+const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
 export const jwtInterceptor: HttpInterceptorFn = (
   req: HttpRequest<any>,
   next: HttpHandlerFn
 ): Observable<HttpEvent<any>> => {
+
   const authService = inject(AuthService);
-  const tokenService = inject(TokenService); // ✅ Added
+  const tokenService = inject(TokenService);
 
-  const refreshTokenSubject = new BehaviorSubject<string | null>(null);
-  let isRefreshing = false;
-
-  // ✅ Get token from cookie-based TokenService
   const accessToken = tokenService.getAccessToken();
 
   if (accessToken) {
@@ -34,7 +35,9 @@ export const jwtInterceptor: HttpInterceptorFn = (
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
+
       if (error.status === 401 && authService.hasRefreshToken()) {
+
         if (!isRefreshing) {
           isRefreshing = true;
           refreshTokenSubject.next(null);
@@ -42,50 +45,53 @@ export const jwtInterceptor: HttpInterceptorFn = (
           return authService.refreshAccessToken().pipe(
             switchMap((response: any) => {
               isRefreshing = false;
+
               const newToken = response?.accessToken;
+              if (!newToken) {
+                authService.logout();
+                return throwError(() => error);
+              }
 
-              if (newToken) {
-                // ✅ Store new token using TokenService (cookie)
-                tokenService.storeTokens(newToken, tokenService.getRefreshToken() || '');
+              tokenService.storeTokens(
+                newToken,
+                tokenService.getRefreshToken()!
+              );
 
+              refreshTokenSubject.next(newToken);
 
-                refreshTokenSubject.next(newToken);
-
-                const clonedRequest = req.clone({
+              return next(
+                req.clone({
                   setHeaders: {
                     Authorization: `Bearer ${newToken}`,
                   },
-                });
-                return next(clonedRequest);
-              } else {
-                authService.logout();
-                return throwError(() => new Error('Session expired. Please log in again.'));
-              }
+                })
+              );
             }),
-            catchError((refreshError) => {
+            catchError(() => {
               isRefreshing = false;
-              console.error('Access token refresh failed:', refreshError);
               authService.logout();
-              return throwError(() => new Error('Session expired. Please log in again.'));
+              return throwError(() => error);
             })
           );
+
         } else {
           return refreshTokenSubject.pipe(
-            filter((token) => token != null),
+            filter(token => token !== null),
             take(1),
-            switchMap((token) => {
-              const clonedRequest = req.clone({
-                setHeaders: {
-                  Authorization: `Bearer ${token}`,
-                },
-              });
-              return next(clonedRequest);
-            })
+            switchMap(token =>
+              next(
+                req.clone({
+                  setHeaders: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                })
+              )
+            )
           );
         }
-      } else {
-        return throwError(() => error);
       }
+
+      return throwError(() => error);
     })
   );
 };

@@ -1,175 +1,165 @@
-.login-container {
-  max-width: 400px;
-  margin: auto;
-  padding: 20px;
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+.auth-form-container {
+  padding: 24px;
   background-color: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 5px 4px rgba(205, 141, 2, 0.963);
+  border-radius: 16px;
+  font-family: "Poppins", sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  max-width: 380px;
+  margin: auto;
+  text-align: center;
 
-  h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    font-family: 'Roboto', sans-serif;
-    font-weight: 500;
+  .form-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.2rem;
   }
 
-  mat-form-field {
-    width: 100%;
-    margin-bottom: 16px;
+  .form-subtitle {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 1.2rem;
   }
 
-  button {
-    display: block;
-    margin: 10px auto;
-    width: 100%;
-    transition: background-color 0.3s ease, transform 0.3s ease; /* Hover effect transition */
-    
-    &:hover {
-      background-color: #0056b3; /* Change button background on hover */
-      color: #fff; /* Ensure text color is white on hover */
-      transform: scale(1.05); /* Slightly enlarge the button on hover */
-    }
-  }
-
-  button[mat-button] {
-    text-align: center;
-  }
-
-  .back-button {
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    overflow: hidden; /* Ensure content stays within button bounds */
-  }
-
-  .animated-back-button {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem; /* Spacing between icon and text */
-    color: #3f51b5; /* Primary color */
-    transition: color 0.3s ease;
-  
-    &:hover {
-      color: #283593; /* Darker shade on hover */
-    }
-  
-    mat-icon {
-      font-size: 20px;
-      transition: transform 0.3s ease;
-    }
-  
-    span {
-      display: inline-block;
-      transition: transform 0.3s ease;
-    }
-  
-    &:hover span {
-      transform: translateX(-5px); /* Slide back the text on hover */
-    }
-  }
-
-  .error-message {
-    color: #f44336; // Material Red for error
-    font-size: 14px;
-    margin-top: -10px;
-  } 
-
-  .mandatory {
-    color: red;
-    font-size: 1.2em; /* Adjust the size as needed */
-  }
-
-  .register-header, .login-header {
+  .auth-form {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px; /* Adjust spacing as needed */
-  }
+    gap: 0.8rem;
 
-  .token-display {
-    margin-top: 20px; /* Adjust spacing as needed */
-    font-size: 1em;
-    color: #333;
-  }
+    .full-width-field {
+      width: 100%;
 
-  /* Background Animation */
-  .animated-bg {
-    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    animation: backgroundAnimation 15s infinite alternate;
-  }
+      ::ng-deep .mat-form-field-wrapper {
+        padding-bottom: 0.5em;
+      }
 
-  @keyframes backgroundAnimation {
-    0% { background: linear-gradient(135deg, #f5f7fa, #c3cfe2); }
-    100% { background: linear-gradient(135deg, #c3cfe2, #f5f7fa); }
-  }
+      ::ng-deep .mat-form-field-outline {
+        border-color: #ccc;
+      }
 
-  /* Fade-in Animation */
-  .animate-fade-in {
-    animation: fadeIn 2s ease-in-out;
-  }
+      ::ng-deep .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
+        color: #007bff;
+      }
 
-  @keyframes fadeIn {
-    0% { opacity: 0; }
-    100% { opacity: 1; }
-  }
+      ::ng-deep .mat-form-field-label,
+      ::ng-deep .mat-icon {
+        color: #888;
+      }
 
-  /* Slide-up Animation */
-  .animate-slide-up {
-    animation: slideUp 2s ease-in-out;
-  }
+      ::ng-deep .mat-input-element {
+        color: #222;
+      }
 
-  @keyframes slideUp {
-    0% { transform: translateY(30px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
+      mat-error {
+        font-size: 0.75rem;
+        color: #e53935;
+        text-align: left;
+        margin-top: 2px;
+      }
+    }
 
-  .hide-asterisk {
-    display: none;
-  }
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -6px;
 
-  /* Hover Effects for Form Fields */
-  mat-form-field:hover {
-    border-color: #ffa500; /* Change border color on hover */
-    transition: border-color 0.3s ease;
-  }
+      .forgot-password-link {
+        font-size: 0.85rem;
+        color: #007bff;
+        cursor: pointer;
+        transition: color 0.3s;
 
-  .mat-input-element:hover {
-    border-bottom: 2px solid #ffa500; /* Change bottom border color on hover */
-    transition: border-bottom 0.3s ease;
-  }
+        &:hover {
+          color: #0056b3;
+          text-decoration: underline;
+        }
+      }
+    }
 
-  /* Hover Effects for Icon Buttons */
-  mat-icon-button:hover mat-icon {
-    color: #ffa500; /* Change icon color on hover */
-    transform: scale(1.2); /* Slightly enlarge the icon on hover */
-    transition: color 0.3s ease, transform 0.3s ease;
+    .submit-btn {
+      padding: 10px 0;
+      font-size: 1rem;
+      font-weight: 600;
+      background-color: #007bff;
+      color: #fff;
+      border-radius: 6px;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background-color: #0056b3;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      &:active {
+        transform: translateY(0);
+        box-shadow: none;
+      }
+    }
+
+    .social-login-divider {
+      display: flex;
+      align-items: center;
+      color: #aaa;
+      font-size: 0.85rem;
+      margin: 1rem 0;
+
+      &::before,
+      &::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid #ddd;
+      }
+
+      &::before {
+        margin-right: 0.5em;
+      }
+
+      &::after {
+        margin-left: 0.5em;
+      }
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+      .social-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+      }
+
+      &.google-btn {
+        background: #f9f9f9;
+        border: 1px solid #ddd;
+        color: #333;
+
+        &:hover {
+          background: #f0f0f0;
+        }
+      }
+
+      &.github-btn {
+        background: #24292e;
+        color: #fff;
+        border: 1px solid #1f2327;
+
+        &:hover {
+          background: #1f2327;
+        }
+      }
+    }
   }
-  .forgot-password { 
-    margin-top: 10px;
-    cursor: pointer;
-    transition: color 0.3s ease;
-   }
-   .forgot-password:hover {
-    color: #1e90ff;
-  }
-  
-  .forgot-password:active {
-    color: #008000;
-  }
-   .custom-login-btn {
-    background-color: #ffa500 !important; 
-    color: #ffffff !important;
-  }
-  
-  .custom-login-btn:hover {
-    background-color: #ff8c00 !important;
-  }
-  
 }

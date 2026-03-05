@@ -1,5 +1,5 @@
 
-const BASE_URL = 'http://localhost:8080';
+const BASE_URL = 'http://localhost:8888';
 
 export const environment = {
     production: true,
@@ -9,4 +9,4 @@ export const environment = {
     courseModuleUrl:`${BASE_URL}/api/course-modules`,
     lessonUrl:`${BASE_URL}/api/lessons`
   };
-  
+
