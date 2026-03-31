@@ -8,9 +8,27 @@ export interface MessageItem {
   taskId: number;
   message: string;
   senderId: number;
-  createdAt: string;
   senderName?: string;
+  createdAt: string;
   senderInitials?: string;
+}
+
+export interface TeamMember {
+  userId: number;
+  name: string;
+  role: string;
+  totalAssignedTasks: number;
+  openTasksCount: number;
+  inProgressTasksCount: number;
+  completedTasksCount: number;
+}
+
+export interface UserListItem {
+  id: number;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  username: string;
 }
 
 @Injectable({
@@ -18,11 +36,12 @@ export interface MessageItem {
 })
 export class TicketService {
 
-  private baseUrl = 'http://localhost:8083/ticket-tasks';
+  private baseUrl    = 'http://localhost:8083/ticket-tasks';
+  private teamUrl    = 'http://localhost:8083/team';
 
   constructor(private http: HttpClient) {}
 
-  // JWT token is automatically attached by the jwtInterceptor — no manual headers needed
+  // ---- TASK APIs ----
 
   getRootTasks(): Observable<TaskResponse[]> {
     return this.http.get<TaskResponse[]>(`${this.baseUrl}?root=true`);
@@ -51,6 +70,18 @@ export class TicketService {
     return this.http.patch<TaskResponse>(`${this.baseUrl}/${id}/assign`, { assignedTo });
   }
 
+  // ---- TEAM APIs ----
+
+  getTeamMembers(): Observable<TeamMember[]> {
+    return this.http.get<TeamMember[]>(`${this.teamUrl}/overview`);
+  }
+
+  // ---- USER APIs (for assignee dropdown) ----
+
+  getAllUsers(): Observable<UserListItem[]> {
+    return this.http.get<UserListItem[]>(`${this.baseUrl}/users`);
+  }
+
   // ---- MESSAGE APIs ----
 
   getMessages(taskId: number): Observable<MessageItem[]> {
@@ -58,6 +89,9 @@ export class TicketService {
   }
 
   addMessage(taskId: number, message: string): Observable<MessageItem> {
-    return this.http.post<MessageItem>(`${this.baseUrl}/${taskId}/messages`, { message });
+    return this.http.post<MessageItem>(
+      `${this.baseUrl}/${taskId}/messages`,
+      { message }
+    );
   }
 }
