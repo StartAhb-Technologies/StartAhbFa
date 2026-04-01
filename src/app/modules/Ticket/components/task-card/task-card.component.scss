@@ -1,0 +1,182 @@
+/* greeting */
+.greeting-text {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 15px;
+}
+
+.greeting-text .user {
+    font-weight: 600;
+    color: #111827;
+}
+
+/* dashboard */
+.dashboard {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+
+    overflow: visible;
+    /* ✅ fix overflow issue */
+}
+
+/* card */
+.card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 16px;
+    height: 300px;
+    border: 1px solid #e5e7eb;
+
+    overflow-y: auto;
+    /* ✅ enable vertical scroll */
+    overflow-x: hidden;
+
+    scroll-behavior: smooth;
+}
+
+/* header */
+.cardheader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+/* title */
+.card-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+/* right icons */
+.right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon {
+    font-size: 18px;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.icon:hover {
+    background: #f3f4f6;
+}
+
+/* status card container fix */
+app-status-card {
+    display: block;
+    min-height: 100%;
+}
+
+/* ================= TASK TABLE ================= */
+
+/* scroll container */
+.task-container {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* header + row + input alignment */
+.task-header,
+.task-row,
+.task-input-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+/* header */
+.task-header {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+
+/* task row */
+.task-row {
+    padding: 6px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+}
+
+/* task name overflow fix */
+.task-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* tooltip on hover */
+.task-name:hover {
+    cursor: pointer;
+}
+
+/* add task */
+.add-task {
+    margin-top: 8px;
+    cursor: pointer;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.add-task:hover {
+    color: #111827;
+}
+
+/* input row */
+.task-input-row {
+    grid-template-columns: 2fr 1fr 1fr auto;
+    margin-top: 8px;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+
+    position: sticky;
+    /* ✅ always visible */
+    bottom: 0;
+    background: #fff;
+    padding-top: 8px;
+}
+
+/* inputs */
+.task-input-row input,
+.task-input-row select {
+    width: 100%;
+    min-width: 0;
+    padding: 6px;
+    font-size: 13px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+}
+
+/* button */
+.task-input-row button {
+    white-space: nowrap;
+    padding: 6px 12px;
+    background: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* scrollbar (optional) */
+.card::-webkit-scrollbar {
+    width: 6px;
+}
+
+.card::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}

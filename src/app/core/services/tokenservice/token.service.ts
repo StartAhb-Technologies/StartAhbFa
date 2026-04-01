@@ -1,3 +1,130 @@
+// import { Injectable } from '@angular/core';
+// import { CookieService } from 'ngx-cookie-service';
+// import { Role } from 'src/app/role/role.enum';
+// import { Router } from '@angular/router';
+
+// @Injectable({
+//   providedIn: 'root',
+// })
+// export class TokenService {
+//   [x: string]: any;
+
+//   // ✅ FIX: key must match what the backend/login actually stores
+//   // From browser cookies inspection: the token is stored as 'token', not 'accessToken'
+//   private readonly accessTokenKey = 'token';
+//   private readonly refreshTokenKey = 'refreshToken';
+
+//   constructor(private cookieService: CookieService, private router: Router) {}
+
+//   storeTokens(accessToken: string, refreshToken: string): void {
+//     if (!accessToken || !refreshToken) {
+//       console.error('Cannot store tokens: One or both tokens are undefined');
+//       return;
+//     }
+//     const expirationDate = new Date();
+//     expirationDate.setDate(expirationDate.getDate() + 1);
+
+//     // ✅ secure: false so cookies work on http://localhost
+//     // ✅ sameSite: 'Lax' allows cookies to be sent with same-origin requests
+//     this.cookieService.set(this.accessTokenKey,  accessToken,  expirationDate, '/', undefined, false, 'Lax');
+//     this.cookieService.set(this.refreshTokenKey, refreshToken, expirationDate, '/', undefined, false, 'Lax');
+//   }
+
+//   setAccessToken(token: string): void {
+//     const expirationDate = new Date();
+//     expirationDate.setDate(expirationDate.getDate() + 1);
+//     this.cookieService.set(this.accessTokenKey, token, expirationDate, '/', undefined, false, 'Lax');
+//   }
+
+//   setRefreshToken(refreshToken: string): void {
+//     const expirationDate = new Date();
+//     expirationDate.setDate(expirationDate.getDate() + 1);
+//     this.cookieService.set(this.refreshTokenKey, refreshToken, expirationDate, '/', undefined, false, 'Lax');
+//   }
+
+//   getAccessToken(): string | null {
+//     // Try primary key first, then fallback to 'accessToken' key for compatibility
+//     const token = this.cookieService.get(this.accessTokenKey)
+//                   || this.cookieService.get('accessToken');
+//     return token ? token : null;
+//   }
+
+//   getRefreshToken(): string | null {
+//     const token = this.cookieService.get(this.refreshTokenKey)
+//                   || this.cookieService.get('refreshToken');
+//     return token ? token : null;
+//   }
+
+//   clearTokens(): void {
+//     this.cookieService.delete(this.accessTokenKey, '/');
+//     this.cookieService.delete(this.refreshTokenKey, '/');
+//     this.cookieService.delete('accessToken', '/');
+//     this.cookieService.delete('refreshToken', '/');
+//   }
+
+//   decodeToken(token: string): any {
+//     const payload = token.split('.')[1];
+//     return JSON.parse(atob(payload));
+//   }
+
+//   getUserRole(): Role | null {
+//     const storedRole = localStorage.getItem('role');
+//     if (storedRole) return storedRole as Role;
+
+//     const token = this.getAccessToken();
+//     if (!token) return null;
+//     const decoded = this.decodeToken(token);
+//     const roles = decoded?.roles || [decoded?.role];
+//     if (roles?.length) return this.mapServerRoleToClientRole(roles[0]);
+//     return null;
+//   }
+
+//   isAccessTokenExpired(): boolean {
+//     const token = this.getAccessToken();
+//     if (!token) return true;
+//     try {
+//       const decodedToken = this.decodeToken(token);
+//       const expirationTime = decodedToken?.exp;
+//       if (!expirationTime) return true;
+//       const currentTime = Math.floor(Date.now() / 1000);
+//       return currentTime >= expirationTime;
+//     } catch (error) {
+//       console.error('Error decoding token for expiration check', error);
+//       return true;
+//     }
+//   }
+
+//   clearExpiredTokens(): void {
+//     if (this.isAccessTokenExpired()) {
+//       this.clearTokens();
+//     }
+//   }
+
+//   isAdmin(): boolean { return this.getUserRole() === Role.Admin; }
+//   isManager(): boolean { return this.getUserRole() === Role.Manager; }
+//   isEmployee(): boolean { return this.getUserRole() === Role.User; }
+//   isorganizer(): boolean { return this.getUserRole() === Role.Organizer; }
+
+//   getRoles(): string[] {
+//     const token = this.getAccessToken();
+//     if (!token) return [];
+//     const decoded = this.decodeToken(token);
+//     return decoded.roles || [decoded.role];
+//   }
+
+//   public mapServerRoleToClientRole(serverRole: string): Role | null {
+//     switch (serverRole) {
+//       case 'ROLE_ADMIN':    return Role.Admin;
+//       case 'ROLE_INSTRUCTOR': return Role.Instructor;
+//       case 'ROLE_USER':     return Role.User;
+//       case 'ROLE_MGR':      return Role.Manager;
+//       case 'ROLE_ORG':      return Role.Organizer;
+//       default:              return null;
+//     }
+//   }
+// }
+
+
 import { Injectable } from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
 import { Role } from 'src/app/role/role.enum';

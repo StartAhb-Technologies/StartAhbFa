@@ -29,6 +29,8 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit  {
     private route: ActivatedRoute,
     private quillStorage: QuillStorageService
   ) {}
+    private route: ActivatedRoute
+  ) { }
 
   ngAfterViewInit(): void {
 
@@ -47,7 +49,8 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit  {
       priority: ['LOW', Validators.required],
       status: ['TO_DO', Validators.required],
       type: ['TICKET', Validators.required],
-      parentId: [null]
+      parentId: [null],
+      dueDate: [null, Validators.required]
     });
 
     // 2️⃣ Read status from query param
@@ -121,6 +124,6 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit  {
         alert("⚠️ Failed to create ticket.");
       }
     });
-    
+
   }
 }
