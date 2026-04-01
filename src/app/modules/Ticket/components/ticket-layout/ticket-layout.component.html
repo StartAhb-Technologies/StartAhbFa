@@ -5,47 +5,58 @@
     <h2 class="logo">Ticket Module</h2>
 
     <ul>
+
       <!-- HOME -->
       <li>
-        <a routerLink="dashboard" routerLinkActive="active">
-          Home
-        </a>
+        <a routerLink="dashboard" routerLinkActive="active">Home</a>
       </li>
 
-      <!-- MY TASKS -->
-      <li>
-        <a routerLink="myticket" routerLinkActive="active">
+      <!-- My Tasks -->
+      <li class="menu-item">
+
+        <div class="menu-title" (click)="toggleMyTasks(); goToTaskHeader()" style="cursor:pointer;">
           My Tasks
-        </a>
+          <span class="arrow" [class.rotate]="showMyTasks">▶</span>
+        </div>
+
+        <ul class="submenu" *ngIf="showMyTasks">
+
+          <li class="menu-link">My Tasks Header</li>
+
+          <li (click)="goToStatusCard()" class="menu-link">
+            Assigned to Me
+          </li>
+
+          <li (click)="goToCompleted()" class="menu-link">
+            Completed
+          </li>
+
+        </ul>
+
       </li>
 
       <!-- TEAM -->
       <li>
-        <a routerLink="team" routerLinkActive="active">
-          Team
-        </a>
+        <a routerLink="team" routerLinkActive="active">Team</a>
       </li>
 
       <!-- HELP -->
       <li>
-        <a routerLink="help" routerLinkActive="active">
-          Help
-        </a>
+        <a routerLink="help" routerLinkActive="active">Help</a>
       </li>
 
       <!-- NOTIFICATIONS -->
       <li>
-        <a routerLink="notifications" routerLinkActive="active">
-          Notifications
-        </a>
+        <a routerLink="notifications" routerLinkActive="active">Notifications</a>
       </li>
+
     </ul>
   </div>
 
-  <!-- ===== MAIN SECTION ===== -->
+  <!-- ===== MAIN ===== -->
   <div class="main">
 
-    <!-- ===== TOP HEADER ===== -->
+    <!-- HEADER -->
     <div class="main-header">
 
       <div class="left-section">
@@ -58,17 +69,16 @@
       </div>
 
       <div class="right-section">
-        <span class="settings">⚙️</span>
-
+        <span>⚙️</span>
         <div class="profile">
-          <img src="" alt="profile" />
+          <img src="" alt="profile" width="30" height="30" />
           <span>▼</span>
         </div>
       </div>
 
     </div>
 
-    <!-- ===== PAGE CONTENT ===== -->
+    <!-- CONTENT -->
     <div class="content">
       <router-outlet></router-outlet>
     </div>

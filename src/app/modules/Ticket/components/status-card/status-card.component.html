@@ -1,0 +1,96 @@
+<div class="task-status">
+
+    <!-- COMPLETE -->
+    <div class="status-item" (click)="toggle('complete')">
+        <span class="arrow" [class.rotate]="openStatus === 'complete'">▶</span>
+        <span class="status-label complete">✔ COMPLETE</span>
+        <span class="count">{{ completeCount }}</span>
+    </div>
+
+    <div *ngIf="openStatus === 'complete'">
+        <button class="mini-add" (click)="addTask('complete')">+ Add Task</button>
+
+        <div class="task-header">
+            <span>Name</span>
+            <span>Priority</span>
+            <span>Due Date</span>
+        </div>
+
+        <div *ngFor="let t of tasks.COMPLETE" class="task-row">
+            <span class="task-name">{{ t.title }}</span>
+            <span class="priority" [ngClass]="t.priority?.toLowerCase()">⚑ {{ t.priority }}</span>
+            <span class="due-date">{{ t.dueDate ? (t.dueDate | date:'dd/MM/yyyy') : '-' }}</span>
+        </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div class="status-item" (click)="toggle('review')">
+        <span class="arrow" [class.rotate]="openStatus === 'review'">▶</span>
+        <span class="status-label review">● IN REVIEW</span>
+        <span class="count">{{ reviewCount }}</span>
+    </div>
+
+    <div *ngIf="openStatus === 'review'">
+        <button class="mini-add" (click)="addTask('review')">+ Add Task</button>
+
+        <div class="task-header">
+            <span>Name</span>
+            <span>Priority</span>
+            <span>Due Date</span>
+        </div>
+
+        <div *ngFor="let t of tasks.IN_REVIEW" class="task-row">
+            <span class="task-name">{{ t.title }}</span>
+            <span class="priority" [ngClass]="t.priority?.toLowerCase()">⚑ {{ t.priority }}</span>
+            <span class="due-date">{{ t.dueDate ? (t.dueDate | date:'dd/MM/yyyy') : '-' }}</span>
+        </div>
+    </div>
+
+    <!-- IN PROGRESS -->
+    <div class="status-item" (click)="toggle('inprogress')">
+        <span class="arrow" [class.rotate]="openStatus === 'inprogress'">▶</span>
+        <span class="status-label inprogress">● IN PROGRESS</span>
+        <span class="count">{{ progressCount }}</span>
+    </div>
+
+    <div *ngIf="openStatus === 'inprogress'">
+        <button class="mini-add" (click)="addTask('inprogress')">+ Add Task</button>
+
+        <div class="task-header">
+            <span>Name</span>
+            <span>Priority</span>
+            <span>Due Date</span>
+        </div>
+
+        <div *ngFor="let t of tasks.IN_PROGRESS" class="task-row">
+            <span class="task-name">{{ t.title }}</span>
+            <span class="priority" [ngClass]="t.priority?.toLowerCase()">⚑ {{ t.priority }}</span>
+            <span class="due-date">{{ t.dueDate ? (t.dueDate | date:'dd/MM/yyyy') : '-' }}</span>
+        </div>
+    </div>
+
+    <!-- TODO -->
+    <div class="status-item" (click)="toggle('todo')">
+        <span class="arrow" [class.rotate]="openStatus === 'todo'">▶</span>
+        <span class="status-label todo">○ TO DO</span>
+        <span class="count">{{ todoCount }}</span>
+    </div>
+
+    <div *ngIf="openStatus === 'todo'">
+        <button class="mini-add" (click)="addTask('todo')">+ Add Task</button>
+
+        <div class="task-header">
+            <span>Name</span>
+            <span>Priority</span>
+            <span>Due Date</span>
+        </div>
+
+        <div *ngFor="let t of tasks.TO_DO" class="task-row">
+            <span class="task-name">{{ t.title }}</span>
+            <span class="priority" [ngClass]="t.priority?.toLowerCase()">⚑ {{ t.priority }}</span>
+            <span class="due-date">{{ t.dueDate ? (t.dueDate | date:'dd/MM/yyyy') : '-' }}</span>
+
+        </div>
+    </div>
+
+</div>

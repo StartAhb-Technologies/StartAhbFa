@@ -1,18 +1,35 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, RouterOutlet } from '@angular/router';
+import { Router, RouterModule, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-ticket-layout',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    RouterOutlet
-  ],
+  imports: [CommonModule, RouterModule, RouterOutlet],
   templateUrl: './ticket-layout.component.html',
   styleUrls: ['./ticket-layout.component.scss']
 })
 export class TicketLayoutComponent {
+  showMyTasks = false;
+
+  constructor(public router: Router) { }
+
+  toggleMyTasks() {
+    this.showMyTasks = !this.showMyTasks;
+  }
+
+
+  goToTaskHeader() {
+    this.router.navigate(['/layout/ticket/taskcard']);
+
+  }
+
+  goToStatusCard() {
+    this.router.navigate(['/layout/ticket/statuscard']);
+  }
+
+  goToCompleted() {
+    this.router.navigate(['/layout/ticket/completed']);
+  }
 
 }

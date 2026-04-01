@@ -19,7 +19,7 @@ export class RaiseTicketComponent implements OnInit {
     private fb: FormBuilder,
     private ticketService: TicketService,
     private route: ActivatedRoute
-  ) {}
+  ) { }
 
   ngOnInit(): void {
 
@@ -30,7 +30,8 @@ export class RaiseTicketComponent implements OnInit {
       priority: ['LOW', Validators.required],
       status: ['TO_DO', Validators.required],
       type: ['TICKET', Validators.required],
-      parentId: [null]
+      parentId: [null],
+      dueDate: [null, Validators.required]
     });
 
     // 2️⃣ Read status from query param
@@ -78,6 +79,6 @@ export class RaiseTicketComponent implements OnInit {
         alert("⚠️ Failed to create ticket.");
       }
     });
-    
+
   }
 }

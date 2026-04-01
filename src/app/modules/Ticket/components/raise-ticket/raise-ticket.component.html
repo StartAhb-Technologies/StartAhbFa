@@ -3,11 +3,7 @@
   <!-- TITLE -->
   <div class="form-group">
     <label>Title <span class="required">*</span></label>
-    <input
-      type="text"
-      formControlName="title"
-      placeholder="Enter ticket title"
-    />
+    <input type="text" formControlName="title" placeholder="Enter ticket title" />
     <small class="error" *ngIf="isFieldInvalid('title')">
       Title must be at least 3 characters
     </small>
@@ -16,11 +12,7 @@
   <!-- DESCRIPTION (UI ONLY) -->
   <div class="form-group">
     <label>Description <span class="required">*</span></label>
-    <textarea
-      rows="4"
-      formControlName="description"
-      placeholder="Describe the issue (UI only)"
-    ></textarea>
+    <textarea rows="4" formControlName="description" placeholder="Describe the issue (UI only)"></textarea>
     <small class="error" *ngIf="isFieldInvalid('description')">
       Description must be at least 5 characters
     </small>
@@ -33,7 +25,7 @@
       <option value="LOW">LOW</option>
       <option value="MEDIUM">MEDIUM</option>
       <option value="HIGH">HIGH</option>
-      <option value="CRITICAL">CRITICAL</option>
+      <option value="URGENT">URGENT</option>
     </select>
   </div>
 
@@ -48,6 +40,11 @@
     </select>
   </div>
 
+  <div class="form-group">
+    <label>Due Date</label>
+    <input type="date" formControlName="dueDate" />
+  </div>
+
   <!-- TYPE -->
   <div class="form-group">
     <label>Type <span class="required">*</span></label>
@@ -60,19 +57,11 @@
   <!-- PARENT ID -->
   <div class="form-group">
     <label>Parent ID (Optional)</label>
-    <input
-      type="number"
-      formControlName="parentId"
-      placeholder="Enter parent task ID"
-    />
+    <input type="number" formControlName="parentId" placeholder="Enter parent task ID" />
   </div>
 
   <!-- SUBMIT -->
-  <button
-    type="submit"
-    class="btn-primary"
-    [disabled]="ticketForm.invalid"
-  >
+  <button type="submit" class="btn-primary" [disabled]="ticketForm.invalid">
     Create Ticket
   </button>
 
