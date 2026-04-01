@@ -81,7 +81,7 @@ import { ReminderSidebarComponent } from './modules/reminders/reminder-sidebar/r
 import { NavbarComponentLeaveManagement } from './modules/leave-management/component/navbar-leave-management/navbar-leave-management.component';
 import { EmployeeDashboardComponent } from './modules/leave-management/component/employee-dashboard/employee-dashboard.component';
 import { ApplyLeaveComponent } from './modules/leave-management/component/apply-leave/apply-leave.component';
-import {MyRequestsComponent} from './modules/leave-management/component/my-requests/my-requests.component';
+import { MyRequestsComponent } from './modules/leave-management/component/my-requests/my-requests.component';
 import { ReportsComponent } from './modules/leave-management/component/reports/reports.component';
 import { ManagerDashboardComponent } from './modules/leave-management/component/manager-dashboard/manager-dashboard.component';
 import { TaskCardComponent } from './modules/Ticket/components/task-card/task-card.component';
@@ -90,7 +90,7 @@ export const routes: Routes = [
   { path: '', redirectTo: '/login-main', pathMatch: 'full' },
 
   // Auth Routes
-  { path: 'login-main', component: LoginMainComponent},
+  { path: 'login-main', component: LoginMainComponent },
   { path: 'contributors', component: ContributorsComponent },
   { path: 'forgot-password', component: ForgotPasswordPopupComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
@@ -104,7 +104,7 @@ export const routes: Routes = [
     path: 'layout',
     component: LayoutComponent,
     canActivate: [authGuard, RoleGuard],
-    data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN','ROLE_ORG'] },
+    data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN', 'ROLE_ORG'] },
     children: [
       //{ path: 'reminders',component: ReminderLayoutComponent},
       //{ path: 'reminders',component: ReminderSidebarComponent },
@@ -142,15 +142,16 @@ export const routes: Routes = [
         path: 'timesheet',
         component: TimesheetNavbarComponent,
         canActivate: [authGuard, RoleGuard],
-        data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN','ROLE_ORG'] },
+        data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN', 'ROLE_ORG'] },
 
         children: [
           { path: '', redirectTo: 'homepage', pathMatch: 'full' },
           { path: 'attendance', component: AttendanceComponent },
           { path: 'myticket', component: MyticketComponent },
           { path: 'homepage', component: HomepageComponent },
-          {path: 'approve-timesheet', component: ApproveTimesheetComponent,
-            canActivate: [authGuard, RoleGuard], data: { roles: ['ROLE_ADMIN','ROLE_MGR','ROLE_ORG'] }
+          {
+            path: 'approve-timesheet', component: ApproveTimesheetComponent,
+            canActivate: [authGuard, RoleGuard], data: { roles: ['ROLE_ADMIN', 'ROLE_MGR', 'ROLE_ORG'] }
           },
           {
             path: 'time',
@@ -174,7 +175,7 @@ export const routes: Routes = [
           { path: 'raise', component: RaiseTicketComponent },
           { path: 'myticket', component: MyticketComponent }
         ]
-      } ,
+      },
 
       {
         path: 'chat',
@@ -226,13 +227,14 @@ export const routes: Routes = [
 
       { path: 'messages', component: MessagesComponent },
 
-      {path: 'leave-management', component: NavbarComponentLeaveManagement,
+      {
+        path: 'leave-management', component: NavbarComponentLeaveManagement,
         children: [
-          {path: 'employee-dashboard', component: EmployeeDashboardComponent },
-          {path: 'apply-leave', component: ApplyLeaveComponent },
-          {path: 'my-requests', component: MyRequestsComponent },
-          {path: 'reports', component: ReportsComponent },
-          {path: 'manager-dashboard', component: ManagerDashboardComponent },
+          { path: 'employee-dashboard', component: EmployeeDashboardComponent },
+          { path: 'apply-leave', component: ApplyLeaveComponent },
+          { path: 'my-requests', component: MyRequestsComponent },
+          { path: 'reports', component: ReportsComponent },
+          { path: 'manager-dashboard', component: ManagerDashboardComponent },
           { path: '', redirectTo: 'employee-dashboard', pathMatch: 'full' }
         ]
       },
@@ -241,9 +243,9 @@ export const routes: Routes = [
         path: 'reminders',
         component: ReminderSidebarComponent, // Layout with sidebar
         children: [
-          { path: 'list',component: ReminderListComponent },
-          { path: 'new',component: ReminderFormComponent },
-          { path: ':id/edit',component: ReminderFormComponent },
+          { path: 'list', component: ReminderListComponent },
+          { path: 'new', component: ReminderFormComponent },
+          { path: ':id/edit', component: ReminderFormComponent },
           { path: '', redirectTo: 'list', pathMatch: 'full' }
         ]
       }
