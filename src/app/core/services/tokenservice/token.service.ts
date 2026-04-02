@@ -136,7 +136,7 @@ import jwtDecode from 'jwt-decode';
 })
 export class TokenService {
   [x: string]: any;
-  private readonly accessTokenKey = 'accessToken';
+  private readonly accessTokenKey = 'token';
   private readonly refreshTokenKey = 'refreshToken';
 
   constructor(private cookieService: CookieService, private router: Router) {}

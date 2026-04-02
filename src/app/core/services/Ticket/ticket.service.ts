@@ -99,8 +99,6 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TaskResponse, CreateTaskRequest } from 'src/app/models/Ticket.model';
 
-<<<<<<< Updated upstream
-=======
 export interface MessageItem {
   id: number;
   taskId: number;
@@ -129,22 +127,7 @@ export interface UserListItem {
   username: string;
 }
 
->>>>>>> Stashed changes
-@Injectable({
-  providedIn: 'root'
-})
-export class TicketService {
 
-  private baseUrl    = 'http://localhost:8083/ticket-tasks';
-  private teamUrl    = 'http://localhost:8083/team';
-
-  constructor(private http: HttpClient) {}
-
-<<<<<<< Updated upstream
-=======
-  // ---- TASK APIs ----
-
->>>>>>> Stashed changes
   getRootTasks(): Observable<TaskResponse[]> {
     return this.http.get<TaskResponse[]>(`${this.baseUrl}?root=true`);
   }
@@ -160,9 +143,7 @@ export class TicketService {
   getTaskById(id: number): Observable<TaskResponse> {
     return this.http.get<TaskResponse>(`${this.baseUrl}/${id}`);
   }
-<<<<<<< Updated upstream
 }
-=======
 
   updateTaskStatus(id: number, taskId: number, status: string): Observable<TaskResponse> {
     return this.http.patch<TaskResponse>(`${this.baseUrl}/${id}/status`, {
@@ -200,4 +181,5 @@ export class TicketService {
     );
   }
 }
->>>>>>> Stashed changes
+}
+
