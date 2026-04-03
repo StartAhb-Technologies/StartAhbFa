@@ -6,7 +6,6 @@ import { ActivatedRoute } from '@angular/router';
 import Quill from 'quill';
 import { QuillStorageService } from 'src/app/core/services/Ticket/quill-storage.service';
 
-
 @Component({
   selector: 'app-raise-ticket',
   standalone: true,
@@ -14,11 +13,11 @@ import { QuillStorageService } from 'src/app/core/services/Ticket/quill-storage.
   templateUrl: './raise-ticket.component.html',
   styleUrls: ['./raise-ticket.component.scss']
 })
-export class RaiseTicketComponent implements OnInit, AfterViewInit  {
+export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
   ticketForm!: FormGroup;
 
-    @ViewChild('editorContainer')
+  @ViewChild('editorContainer')
   editorContainer!: ElementRef;
 
   private quill!: Quill;
@@ -29,59 +28,30 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit  {
     private route: ActivatedRoute,
     private quillStorage: QuillStorageService
   ) {}
-    private route: ActivatedRoute
-  ) { }
 
   ngAfterViewInit(): void {
-
     this.quill = new Quill(this.editorContainer.nativeElement, {
       theme: 'snow'
     });
-
   }
 
   ngOnInit(): void {
-
-    // 1️⃣ Create form
     this.ticketForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(3)]],
-      // description: ['', [Validators.required, Validators.minLength(5)]], // UI only
       priority: ['LOW', Validators.required],
       status: ['TO_DO', Validators.required],
       type: ['TICKET', Validators.required],
-      parentId: [null],
-      dueDate: [null, Validators.required]
+      parentId: [null]
     });
 
-    // 2️⃣ Read status from query param
-    // this.route.queryParams.subscribe(params => {
-    //   const status = params['status'] || 'TO_DO';
-
-    //   this.ticketForm.patchValue({
-    //     status: status
-    //   });
-    // });
     this.route.queryParams.subscribe(params => {
-
-      const allowedStatuses = [
-        'TO_DO',
-        'IN_PROGRESS',
-        'IN_REVIEW',
-        'COMPLETE'
-      ];
-
+      const allowedStatuses = ['TO_DO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETE'];
       let status = params['status'];
-
       if (!allowedStatuses.includes(status)) {
         status = 'TO_DO';
       }
-
-      this.ticketForm.patchValue({
-        status: status
-      });
-
+      this.ticketForm.patchValue({ status });
     });
-
   }
 
   isFieldInvalid(field: string): boolean {
@@ -90,40 +60,32 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit  {
   }
 
   onSubmit(): void {
-
     if (this.ticketForm.invalid) {
       this.ticketForm.markAllAsTouched();
       return;
     }
 
-    // 3️⃣ Remove description before sending to backend
     const { description, ...request } = this.ticketForm.value;
-
-    console.log("Sending Request (without description):", request);
 
     this.ticketService.createTask(request).subscribe({
       next: async (response) => {
-      const ticketId = response.id;
-      const delta = this.quill.getContents();
-      await this.quillStorage.save(ticketId, delta);
-
-      console.log("Description stored in IndexedDB");
-        console.log("Ticket Created:", response);
-        alert("🎉 Ticket created successfully!");
-
-        // Reset but keep defaults
+        const ticketId = response.id;
+        const delta = this.quill.getContents();
+        await this.quillStorage.save(ticketId, delta);
+        console.log('Ticket Created:', response);
+        alert('🎉 Ticket created successfully!');
         this.ticketForm.reset({
           priority: 'LOW',
           status: 'TO_DO',
           type: 'TICKET',
           parentId: null
         });
+        this.quill.setContents([]);
       },
       error: (err) => {
-        console.error("Error creating ticket:", err);
-        alert("⚠️ Failed to create ticket.");
+        console.error('Error creating ticket:', err);
+        alert('⚠️ Failed to create ticket.');
       }
     });
-
   }
 }
