@@ -370,7 +370,7 @@ export class TaskDetailPanelComponent implements OnInit, OnChanges, AfterViewIni
       'LOW': 'priority-low',
       'MEDIUM': 'priority-medium',
       'HIGH': 'priority-high',
-      'CRITICAL': 'priority-critical'
+      'URGENT': 'priority-urgent'
     };
     return map[p] || 'priority-low';
   }

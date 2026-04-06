@@ -44,9 +44,16 @@
     </select>
   </div>
 
+  <!-- DUE DATE -->
   <div class="form-group">
-    <label>Due Date</label>
-    <input type="date" formControlName="dueDate" />
+    <label>Due Date <span class="required">*</span></label>
+    <input
+      type="date"
+      formControlName="dueDate"
+    />
+    <small class="error" *ngIf="isFieldInvalid('dueDate')">
+      Due date is required
+    </small>
   </div>
 
   <!-- TYPE -->

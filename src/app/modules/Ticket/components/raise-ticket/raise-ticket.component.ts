@@ -41,7 +41,8 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
       priority: ['LOW', Validators.required],
       status: ['TO_DO', Validators.required],
       type: ['TICKET', Validators.required],
-      parentId: [null]
+      parentId: [null],
+      dueDate: [null, Validators.required]
     });
 
     this.route.queryParams.subscribe(params => {
