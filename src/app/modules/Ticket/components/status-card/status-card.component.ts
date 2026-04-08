@@ -3,18 +3,24 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from "@angular/router";
 import { TicketService } from 'src/app/core/services/Ticket/ticket.service';
+import { TaskDetailPanelComponent } from "../task-detail-panel/task-detail-panel.component";
+import { TaskResponse } from 'src/app/models/Ticket.model';
 
 @Component({
   selector: 'app-status-card',
   standalone: true,
-  imports: [FormsModule, CommonModule, RouterModule],
+  imports: [FormsModule, CommonModule, RouterModule, TaskDetailPanelComponent],
   templateUrl: './status-card.component.html',
   styleUrl: './status-card.component.scss'
 })
 export class StatusCardComponent implements OnInit {
 
-  openStatus: string | null = null;
+  openStatus: { [key: string]: boolean } = {};
   triggerAdd: boolean = false;
+  isDrawerOpen = false;
+  // ---- Task Detail Panel ----
+  selectedTask: TaskResponse | null = null;
+
 
   // ✅ Use backend status directly (UPPERCASE)
   tasks: any = {
@@ -35,12 +41,12 @@ export class StatusCardComponent implements OnInit {
 
   // ✅ Toggle section open/close
   toggle(status: string): void {
-    this.openStatus = this.openStatus === status ? null : status;
+    this.openStatus[status] = !this.openStatus[status];
   }
 
   // ✅ Called from parent component
   openAddFromParent(): void {
-    this.openStatus = 'todo'; // opens TODO section
+    this.openStatus['TO_DO'] = true; // opens TODO section
   }
 
   // ✅ Load tasks from backend
@@ -85,6 +91,34 @@ export class StatusCardComponent implements OnInit {
     );
   }
 
+  // ---- Open panel when task is clicked ----
+  openTask(task: TaskResponse) {
+    this.selectedTask = task;
+  }
+
+  // ---- Close panel ----
+  closePanel() {
+    this.selectedTask = null;
+  }
+
+  // ---- Update task in list when status changes in panel ----
+  onTaskUpdated(updatedTask: TaskResponse) {
+
+    // 1. Remove task from all status lists
+    Object.keys(this.tasks).forEach((status: string) => {
+      this.tasks[status] = this.tasks[status].filter(
+        (t: TaskResponse) => t.id !== updatedTask.id
+      );
+    });
+
+    // 2. Add task to correct status list
+    if (this.tasks[updatedTask.status]) {
+      this.tasks[updatedTask.status].push(updatedTask);
+    }
+
+    // 3. Update selected task
+    this.selectedTask = updatedTask;
+  }
   // ✅ Counts (UPPERCASE keys)
   get completeCount(): number {
     return this.tasks.COMPLETE.length;
@@ -101,4 +135,6 @@ export class StatusCardComponent implements OnInit {
   get todoCount(): number {
     return this.tasks.TO_DO.length;
   }
+
+
 }

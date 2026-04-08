@@ -59,6 +59,10 @@ export class TicketService {
     return this.http.get<TaskResponse>(`${this.baseUrl}/${id}`);
   }
 
+  assignTasks(taskId: number, assignedTo: number) {
+    return this.http.patch(`${this.baseUrl}/${taskId}/assign`, { assignedTo });
+  }
+
   updateTaskStatus(id: number, taskId: number, status: string): Observable<TaskResponse> {
     return this.http.patch<TaskResponse>(`${this.baseUrl}/${id}/status`, {
       status,

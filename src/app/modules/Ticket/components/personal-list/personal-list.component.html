@@ -1,0 +1,54 @@
+<div>
+    <button class="mini-add" (click)="addTask('todo')">+ Add Task</button>
+
+    <div class="sub-header">
+        <span>Task Name</span>
+        <span>Assignee</span>
+        <span>Priority</span>
+        <span>Due Date</span>
+        <span>Created Date</span>
+    </div>
+
+    <!-- Dynamic Data -->
+    <div *ngFor="let t of personalTasks" class="task-row">
+
+        <span class="task-name clickable" (click)="openTask(t); $event.stopPropagation()">
+            {{ t.title }}
+        </span>
+
+        <span class="assignee">
+            <select [(ngModel)]="t.selectedUserId" name="user{{t.id}}" (change)="assignTasks(t.id, t.selectedUserId)">
+
+                <option [ngValue]="null">Select</option>
+
+                <option *ngFor="let u of usersList" [ngValue]="u.id">
+                    {{ u.firstName }} {{ u.lastName }}
+                </option>
+
+            </select>
+        </span>
+
+        <span class="priority" [ngClass]="t.priority?.toLowerCase()">
+            {{ t.priority }}
+        </span>
+
+        <span class="due-date">
+            {{ t.dueDate ? (t.dueDate | date:'dd/MM/yyyy') : '-' }}
+        </span>
+
+        <span class="created-date">
+            {{ t.createdAt ? (t.createdAt | date:'dd/MM/yyyy') : '-' }}
+        </span>
+
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="personalTasks.length === 0" class="empty">
+        No personal tasks
+    </div>
+
+</div>
+
+<app-task-detail-panel *ngIf="selectedTask" [task]="selectedTask" (closed)="closePanel()"
+    (taskUpdated)="onTaskUpdated($event)">
+</app-task-detail-panel>

@@ -32,4 +32,8 @@ export class TicketLayoutComponent {
     this.router.navigate(['/layout/ticket/completed']);
   }
 
+  goToPersonalList() {
+    this.router.navigate(['/layout/ticket/personallist']);
+  }
+
 }
