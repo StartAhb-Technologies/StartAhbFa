@@ -86,6 +86,7 @@ import { ReportsComponent } from './modules/leave-management/component/reports/r
 import { ManagerDashboardComponent } from './modules/leave-management/component/manager-dashboard/manager-dashboard.component';
 import { TaskCardComponent } from './modules/Ticket/components/task-card/task-card.component';
 import { StatusCardComponent } from './modules/Ticket/components/status-card/status-card.component';
+import { PersonalListComponent } from './modules/Ticket/components/personal-list/personal-list.component';
 export const routes: Routes = [
   { path: '', redirectTo: '/login-main', pathMatch: 'full' },
 
@@ -172,6 +173,7 @@ export const routes: Routes = [
           { path: 'dashboard', component: TicketDashboardComponent },
           { path: 'taskcard', component: TaskCardComponent },
           { path: 'statuscard', component: StatusCardComponent },
+          { path: 'personallist', component: PersonalListComponent },
           { path: 'raise', component: RaiseTicketComponent },
           { path: 'myticket', component: MyticketComponent }
         ]
