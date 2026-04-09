@@ -184,12 +184,22 @@ export class TaskDetailPanelComponent implements OnInit, OnChanges, AfterViewIni
         this.isEditingStatus  = false;
         this.isUpdatingStatus = false;
       },
-      error: () => {
-        // Optimistic fallback
-        this.task = { ...this.task!, status: newStatus };
-        this.taskUpdated.emit(this.task!);
-        this.isEditingStatus  = false;
+      error: (err) => {
         this.isUpdatingStatus = false;
+        this.isEditingStatus  = false;
+
+        // ✅ Read the message from backend response
+        const backendMessage = err?.error?.message;
+
+        if (err?.status === 403 && backendMessage) {
+          alert(backendMessage);  // shows: "You are not allowed to modify this status until you assign this task"
+        } else {
+          alert('Failed to update status. Please try again.');
+        }
+
+        // ✅ Also remove the optimistic fallback that was silently swallowing the error
+        // old code was: this.task = { ...this.task!, status: newStatus };
+        // that was wrong — it updated the UI even on failure
       }
     });
   }

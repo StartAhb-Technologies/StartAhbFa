@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { TaskResponse, CreateTaskRequest } from 'src/app/models/Ticket.model';
 
 export interface MessageItem {
@@ -29,6 +29,15 @@ export interface UserListItem {
   lastName: string;
   fullName: string;
   username: string;
+}
+
+export interface SearchResult {
+  id: number;
+  title: string;
+  status: string;
+  priority: string;
+  type: string;
+  parentId?: number;
 }
 
 @Injectable({
@@ -98,4 +107,34 @@ export class TicketService {
       { message }
     );
   }
+
+  searchTasks(query: string): Observable<SearchResult[]> {
+  return this.getRootTasks().pipe(
+    map(rootTasks => {
+      const q = query.toLowerCase().trim();
+      const results: SearchResult[] = [];
+      const flatten = (tasks: TaskResponse[]) => {
+        tasks.forEach(task => {
+          const matchesId    = String(task.id).includes(q);
+          const matchesTitle = task.title.toLowerCase().includes(q);
+          if (matchesId || matchesTitle) {
+            results.push({
+              id:       task.id,
+              title:    task.title,
+              status:   task.status,
+              priority: task.priority,
+              type:     task.type,
+              parentId: task.parentId
+            });
+          }
+          if (task.children?.length) {
+            flatten(task.children); // recurse into subtasks
+          }
+        });
+      };
+      flatten(rootTasks);
+      return results;
+    })
+  );
+}
 }
