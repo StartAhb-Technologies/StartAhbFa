@@ -74,6 +74,10 @@ export class TicketService {
     return this.http.patch<TaskResponse>(`${this.baseUrl}/${id}/assign`, { assignedTo });
   }
 
+  deleteTask(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
   // ---- TEAM APIs ----
 
   getTeamMembers(): Observable<TeamMember[]> {

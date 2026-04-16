@@ -16,7 +16,7 @@
 /* ===== HEADER ===== */
 .sub-header {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    grid-template-columns:0.1fr 2fr 1fr 1fr 1fr 1fr 0.1fr;
     gap: 20px;
     padding: 10px 0;
     border-bottom: 1px solid #e5e7eb;
@@ -28,7 +28,7 @@
 /* ===== ROW ===== */
 .task-row {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    grid-template-columns:0.1fr 2fr 1fr 1fr 1fr 1fr 0.1fr;
     gap: 20px;
     padding: 10px 0;
     border-bottom: 1px solid #f3f4f6;
@@ -46,6 +46,10 @@
 
 /* ===== TEXT STYLES ===== */
 .task-name {
+    max-width: 300px; 
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-weight: 500;
     color: #111827;
 }
@@ -119,4 +123,23 @@
 
 .mini-add:hover {
     background: #4f46e5;
+}
+
+.delete-icon {
+  color: #ef4444;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.delete-svg {
+  width: 18px;
+  height: 18px;
+  transition: 0.2s;
+}
+
+.delete-icon:hover {
+  color: #dc2626;
+  transform: scale(1.1);
 }

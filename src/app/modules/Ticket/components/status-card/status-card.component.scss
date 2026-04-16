@@ -59,21 +59,24 @@
 }
 
 /* ===== TABLE HEADER ===== */
+/* ✅ STATUS HEADER */
 .task-header {
     display: grid;
-    grid-template-columns: 3fr 1fr 1fr;
+    grid-template-columns: 40px minmax(120px, 1fr) minmax(80px, 120px) minmax(100px, 120px) 40px;
     font-size: 12px;
     font-weight: 600;
     padding: 8px;
+    gap: 15px;
     border-bottom: 1px solid #ddd;
     color: #6b7280;
 }
 
-/* ===== ROW ===== */
+/* ✅ STATUS ROW */
 .task-row {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) 1fr 1fr;
+    grid-template-columns: 40px minmax(120px, 1fr) minmax(80px, 120px) minmax(100px, 120px) 40px;
     padding: 10px;
+    gap: 20px;
     font-size: 14px;
     border-bottom: 1px solid #eee;
     align-items: center;
@@ -86,6 +89,7 @@
 /* ===== TASK TEXT ===== */
 .task-name {
     font-weight: 500;
+    max-width: 250px; 
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -131,3 +135,23 @@
 .mini-add:hover {
     background: #f3f4f6;
 }
+
+.delete-icon {
+  color: #ef4444;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.delete-svg {
+  width: 18px;
+  height: 18px;
+  transition: 0.2s;
+}
+
+.delete-icon:hover {
+  color: #dc2626;
+  transform: scale(1.1);
+}
+

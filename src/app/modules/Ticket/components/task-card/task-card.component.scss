@@ -16,9 +16,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
-
     overflow: visible;
-    /* ✅ fix overflow issue */
 }
 
 .card-title{
@@ -31,24 +29,25 @@
 .card {
     background: #ffffff;
     border-radius: 14px;
-    padding: 16px;
-    height: 300px;
+    padding: 15px;
+    height: 400px;
     border: 1px solid #e5e7eb;
-
     overflow-y: auto;
     overflow-x: hidden;
-
     scroll-behavior: smooth;
 }
 
 .card-body {
     background: #fff;
     border-radius: 10px;
-    padding: 15px;
+    padding: 12px 15px;
+    flex: 1;            
+    overflow-y: auto; 
 }
 
 /* header */
 .cardheader {
+    flex-shrink: 0; 
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -114,19 +113,6 @@ app-status-card {
     padding: 6px 0;
     border-bottom: 1px solid #f3f4f6;
     font-size: 14px;
-}
-
-/* task name overflow fix */
-.task-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 100%;
-}
-
-/* tooltip on hover */
-.task-name:hover {
-    cursor: pointer;
 }
 
 /* add task */
@@ -206,4 +192,48 @@ app-status-card {
 .expand-card .card-body {
     height: calc(100% - 60px);
     overflow: auto;
+}
+
+/* Each item */
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+/* Hover effect */
+.recent-item:hover {
+  background-color: #f5f5f5;
+}
+
+/* Dot icon (left side) */
+.recent-item::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 2px solid #888;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Title text */
+.recent-item span.title {
+//   flex: 1;                
+  max-width: 250px;         
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Source text (gray) */
+.recent-item span.source {
+  color: #888;
+  font-size: 12px;
+  margin-left: 5px;
 }
