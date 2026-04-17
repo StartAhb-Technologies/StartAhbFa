@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from "@angular/router";
 import { TicketService } from 'src/app/core/services/Ticket/ticket.service';
@@ -21,6 +21,7 @@ export class StatusCardComponent implements OnInit {
   // ---- Task Detail Panel ----
   selectedTask: TaskResponse | null = null;
 
+  personalTasks: any[] = [];
 
   // ✅ Use backend status directly (UPPERCASE)
   tasks: any = {
@@ -39,6 +40,8 @@ export class StatusCardComponent implements OnInit {
     this.loadTasks();
   }
 
+  @Output() taskUpdatedEvent = new EventEmitter<TaskResponse>();
+
   // ✅ Toggle section open/close
   toggle(status: string): void {
     this.openStatus[status] = !this.openStatus[status];
@@ -54,12 +57,18 @@ export class StatusCardComponent implements OnInit {
     this.ticketService.getRootTasks().subscribe({
       next: (res: any[]) => {
 
+        res.sort((a, b) => {
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
+
         this.tasks = {
           COMPLETE: [],
           IN_REVIEW: [],
           IN_PROGRESS: [],
           TO_DO: []
         };
+
+        this.personalTasks = [];
 
         res.forEach(task => {
 
@@ -70,7 +79,9 @@ export class StatusCardComponent implements OnInit {
 
           const status = task.status;
 
-          if (this.tasks[status]) {
+          if (task.type === 'PERSONAL') {
+            this.personalTasks.push(task);
+          } else if (this.tasks[status]) {
             this.tasks[status].push(task);
           }
         });
@@ -94,6 +105,27 @@ export class StatusCardComponent implements OnInit {
   // ---- Open panel when task is clicked ----
   openTask(task: TaskResponse) {
     this.selectedTask = task;
+
+    let recents = JSON.parse(localStorage.getItem('recents') || '[]');
+
+    // remove duplicate
+    recents = recents.filter((r: any) => r.id !== task.id);
+
+    // add latest on top
+    recents.unshift({
+      id: task.id,
+      title: task.title,
+      source: task.status
+    });
+
+    // limit to 10
+    if (recents.length > 10) {
+      recents.pop();
+    }
+
+    localStorage.setItem('recents', JSON.stringify(recents));
+
+    console.log('RECENTS UPDATED:', recents);
   }
 
   // ---- Close panel ----
@@ -101,23 +133,45 @@ export class StatusCardComponent implements OnInit {
     this.selectedTask = null;
   }
 
+  confirmDelete(task: any) {
+    const confirmDelete = window.confirm('Are you sure you want to delete this task?');
+
+    if (confirmDelete) {
+      this.removeTask(task);
+    }
+  }
+
+  removeTask(task: any) {
+    Object.keys(this.tasks).forEach((status: string) => {
+      this.tasks[status] = this.tasks[status].filter(
+        (t: any) => t.id !== task.id
+      );
+    });
+    // remove from recents
+    let recents = JSON.parse(localStorage.getItem('recents') || '[]');
+    recents = recents.filter((r: any) => r.id !== task.id);
+    localStorage.setItem('recents', JSON.stringify(recents));
+    // backend delete
+    this.ticketService.deleteTask(task.id).subscribe();
+  }
+
   // ---- Update task in list when status changes in panel ----
   onTaskUpdated(updatedTask: TaskResponse) {
 
-    // 1. Remove task from all status lists
     Object.keys(this.tasks).forEach((status: string) => {
       this.tasks[status] = this.tasks[status].filter(
         (t: TaskResponse) => t.id !== updatedTask.id
       );
     });
 
-    // 2. Add task to correct status list
     if (this.tasks[updatedTask.status]) {
       this.tasks[updatedTask.status].push(updatedTask);
     }
 
-    // 3. Update selected task
     this.selectedTask = updatedTask;
+
+    // SEND TO PARENT
+    this.taskUpdatedEvent.emit(updatedTask);
   }
   // ✅ Counts (UPPERCASE keys)
   get completeCount(): number {

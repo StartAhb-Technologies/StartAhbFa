@@ -23,13 +23,6 @@ export class PersonalListComponent implements OnInit {
   usersMap: any = {};
   selectedTask: TaskResponse | null = null;
 
-  tasks: any = {
-    COMPLETE: [],
-    IN_REVIEW: [],
-    IN_PROGRESS: [],
-    TO_DO: []
-  };
-
   constructor(
     private ticketService: TicketService,
     private router: Router,
@@ -39,8 +32,6 @@ export class PersonalListComponent implements OnInit {
 
   ngOnInit(): void {
     const userId = this.authService.getUserId();
-
-    console.log('Raw User ID:', userId);
     this.currentUserId = Number(userId);
 
     if (!this.currentUserId || isNaN(this.currentUserId)) {
@@ -55,20 +46,12 @@ export class PersonalListComponent implements OnInit {
   loadUsers(): void {
     this.userService.getAllUsers().subscribe({
       next: (res: any) => {
-
-        console.log("Users API:", res);
-
-        // ✅ IMPORTANT
         this.usersList = Array.isArray(res) ? res : (res.data || []);
 
-        // ✅ map names
         this.usersMap = {};
         this.usersList.forEach((u: any) => {
-          this.usersMap[u.id] =
-            `${u.firstName || ''} ${u.lastName || ''}`;
+          this.usersMap[u.id] = `${u.firstName || ''} ${u.lastName || ''}`;
         });
-
-        console.log("UsersList:", this.usersList);
       },
       error: (err) => {
         console.error('Error loading users:', err);
@@ -76,44 +59,36 @@ export class PersonalListComponent implements OnInit {
     });
   }
 
-  // ================= TASKS =================
+  // ================= LOAD PERSONAL TASKS =================
   loadTasks(): void {
     this.ticketService.getRootTasks().subscribe({
       next: (res: any[]) => {
+
+        res.sort((a, b) => {
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
 
         this.personalTasks = [];
 
         res.forEach(task => {
 
-          const createdBy = Number(task.createdBy);
-          const assignedTo = Number(task.assignedTo);
+          const assignedTo = task.assignedTo ? Number(task.assignedTo) : null;
           const dueDate = task.dueDate;
           const createdAt = task.createdAt;
 
-          console.log('TASK CHECK:', {
-            title: task.title,
-            createdBy,
-            assignedTo,
-            currentUser: this.currentUserId
-          });
-
-          // Filter personal tasks
+          // ONLY PERSONAL TASKS FOR CURRENT USER
           if (
-            createdBy === this.currentUserId &&
-            assignedTo === this.currentUserId
+            task.type === 'PERSONAL' &&
+            Number(task.createdBy) === this.currentUserId
           ) {
-
             this.personalTasks.push({
               ...task,
-              assigneeName: 'You',
+              assigneeName: 'Me',
               dueDate: dueDate ? new Date(dueDate) : null,
               createdAt: createdAt,
-              selectedUserId: assignedTo || null
+              selectedUserId: assignedTo
             });
-
-            console.log('Added Personal Task:', task.title);
           }
-
         });
 
         console.log('FINAL PERSONAL LIST:', this.personalTasks);
@@ -126,9 +101,6 @@ export class PersonalListComponent implements OnInit {
 
   // ================= ASSIGN =================
   assignTasks(taskId: number, userId: any): void {
-
-    console.log("Task ID:", taskId);
-    console.log("Selected User:", userId);
 
     if (!userId) return;
 
@@ -145,36 +117,70 @@ export class PersonalListComponent implements OnInit {
   addTask(status?: string): void {
     this.router.navigate(
       ['/layout/ticket/raise'],
-      status ? { queryParams: { status } } : {}
+      { queryParams: { type: 'PERSONAL' } }
     );
   }
 
-  // ---- Open panel when task is clicked ----
   openTask(task: TaskResponse) {
     this.selectedTask = task;
+
+    let recents = JSON.parse(localStorage.getItem('recents') || '[]');
+
+    recents = recents.filter((r: any) => r.id !== task.id);
+
+    recents.unshift({
+      id: task.id,
+      title: task.title,
+      source: task.status || 'PERSONAL'
+    });
+
+    if (recents.length > 10) {
+      recents.pop();
+    }
+
+    localStorage.setItem('recents', JSON.stringify(recents));
   }
 
-  // ---- Close panel ----
   closePanel() {
     this.selectedTask = null;
   }
 
-  // ---- Update task in list when status changes in panel ----
+  hasSelectedTasks(): boolean {
+    return this.personalTasks.some(t => t.selected);
+  }
+
+  confirmDelete(task: any) {
+    const confirmDelete = window.confirm('Are you sure you want to delete this task?');
+
+    if (confirmDelete) {
+      this.removeTask(task);
+    }
+  }
+
+  removeTask(task: any) {
+    this.personalTasks = this.personalTasks.filter(t => t.id !== task.id);
+    //  remove from recents
+    let recents = JSON.parse(localStorage.getItem('recents') || '[]');
+    recents = recents.filter((r: any) => r.id !== task.id);
+    localStorage.setItem('recents', JSON.stringify(recents));
+    // backend delete
+    this.ticketService.deleteTask(task.id).subscribe();
+  }
+
   onTaskUpdated(updatedTask: TaskResponse) {
 
-    // 1. Remove task from all status lists
-    Object.keys(this.tasks).forEach((status: string) => {
-      this.tasks[status] = this.tasks[status].filter(
-        (t: TaskResponse) => t.id !== updatedTask.id
-      );
-    });
+    this.personalTasks = this.personalTasks.filter(
+      (t: TaskResponse) => t.id !== updatedTask.id
+    );
 
-    // 2. Add task to correct status list
-    if (this.tasks[updatedTask.status]) {
-      this.tasks[updatedTask.status].push(updatedTask);
+    // Re-add only if PERSONAL
+    if (
+      updatedTask.type === 'PERSONAL' &&
+      Number(updatedTask.assignedTo) === this.currentUserId
+    ) {
+      this.personalTasks.push(updatedTask);
     }
 
-    // 3. Update selected task
     this.selectedTask = updatedTask;
   }
 }
