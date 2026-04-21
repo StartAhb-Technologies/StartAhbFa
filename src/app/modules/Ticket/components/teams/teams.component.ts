@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UserService } from 'src/app/core/services/userservice/user.service';
+import { TicketService } from 'src/app/core/services/Ticket/ticket.service';
+import { ChatWindowComponent } from '../chat-window/chat-window.component';
 
 @Component({
   selector: 'app-teams',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChatWindowComponent],
   templateUrl: './teams.component.html',
   styleUrl: './teams.component.scss'
 })
@@ -25,11 +26,12 @@ export class TeamsComponent {
   filteredUsers: any[] = [];
   selectedManager: any = null;
   usersList: any[] = [];
+  chatUser: any = null;
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private userService: UserService
+    private ticketService: TicketService
   ) {}
 
   ngOnInit() {
@@ -50,21 +52,17 @@ export class TeamsComponent {
     });
   }
 
-  //  LOAD USERS
   loadUsers(): void {
-    this.userService.getAllUsers().subscribe({
-      next: (res: any) => {
-        const raw = Array.isArray(res) ? res : (res.data || []);
-
+    this.ticketService.getAllUsers().subscribe({
+      next: (raw: any[]) => {
         this.usersList = raw.map((u: any, i: number) => ({
           ...u,
-          status: (u.status || (i % 2 ? 'offline' : 'online')).toLowerCase(),
+          status: (u.status || 'offline').toLowerCase(),
           userType: (u.userType || (i % 3 ? 'user' : 'admin')).toLowerCase(),
           createdAt: u.createdAt
             ? new Date(u.createdAt)
             : new Date(Date.now() - i * 10000000)
         }));
-
         this.applyFilters();
       },
       error: (err) => console.error(err)
@@ -188,4 +186,39 @@ export class TeamsComponent {
   getOfflineCount() { return this.usersList.filter(t => t.status === 'offline').length; }
   getAdminCount() { return this.usersList.filter(t => t.userType === 'admin').length; }
   getUserCount() { return this.usersList.filter(t => t.userType === 'user').length; }
+
+  activeMenuUserId: number | null = null;
+    copiedField: string = '';
+    private copyTimeout: any;
+
+    toggleMenu(user: any): void {
+      this.activeMenuUserId = this.activeMenuUserId === user.id ? null : user.id;
+      this.copiedField = '';
+    }
+
+    copyToClipboard(value: any, field: string): void {
+      navigator.clipboard.writeText(String(value)).then(() => {
+        this.copiedField = field;
+        clearTimeout(this.copyTimeout);
+        this.copyTimeout = setTimeout(() => {
+          this.copiedField = '';
+        }, 2000);
+      });
+    }
+
+    @HostListener('document:click')
+    onDocumentClick(): void {
+      this.activeMenuUserId = null;
+    }
+
+    openChat(user: any, event: MouseEvent): void {
+      event.stopPropagation();
+      this.chatUser = user;
+      this.activeMenuUserId = null;
+    }
+
+    closeChat(): void {
+      this.chatUser = null;
+    }
+
 }
