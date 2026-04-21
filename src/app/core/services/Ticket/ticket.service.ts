@@ -20,6 +20,7 @@ export interface TeamMember {
   totalAssignedTasks: number;
   openTasksCount: number;
   inProgressTasksCount: number;
+  inReviewTasksCount: number;
   completedTasksCount: number;
 }
 
@@ -29,6 +30,12 @@ export interface UserListItem {
   lastName: string;
   fullName: string;
   username: string;
+  status?: string;
+  email?: string;      // ✅ add
+  bio?: string;        // ✅ add
+  location?: string;   // ✅ add
+  mobileNo?: string;   // ✅ add
+  roles?: string[];    // ✅ add
 }
 
 export interface SearchResult {
@@ -40,6 +47,22 @@ export interface SearchResult {
   parentId?: number;
 }
 
+export interface ChatMessage {
+  id: number;
+  senderId: number;
+  senderName: string;
+  receiverId: number;
+  receiverName: string;
+  message: string;
+  createdAt: string;
+  isRead: boolean;
+}
+
+export interface SendMessageRequest {
+  receiverId: number;
+  message: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -47,6 +70,7 @@ export class TicketService {
 
   private baseUrl = 'http://localhost:8083/ticket-tasks';
   private teamUrl = 'http://localhost:8083/team';
+  private chatUrl = 'http://localhost:8083/chat';
 
   constructor(private http: HttpClient) {}
 
@@ -110,6 +134,24 @@ export class TicketService {
       `${this.baseUrl}/${taskId}/messages`,
       { message }
     );
+  }
+
+  sendChatMessage(request: SendMessageRequest): Observable<ChatMessage> {
+    return this.http.post<ChatMessage>(`${this.chatUrl}/send`, request);
+  }
+
+  getConversation(otherUserId: number): Observable<ChatMessage[]> {
+    return this.http.get<ChatMessage[]>(
+      `${this.chatUrl}/conversation/${otherUserId}`
+    );
+  }
+
+  markAsRead(senderId: number): Observable<void> {
+    return this.http.patch<void>(`${this.chatUrl}/read/${senderId}`, {});
+  }
+
+  getTeamOverview(): Observable<TeamMember[]> {
+    return this.http.get<TeamMember[]>(`${this.teamUrl}/overview`);
   }
 
   searchTasks(query: string): Observable<SearchResult[]> {

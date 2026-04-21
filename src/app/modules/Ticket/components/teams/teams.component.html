@@ -137,8 +137,45 @@
 
     <!-- Icons -->
     <div class="top-icons">
-      <span class="chat-icon">💬</span>
-      <span class="menu-icon">⋯</span>
+      <span class="chat-icon" (click)="openChat(t, $event)">💬</span>
+
+      <div class="menu-wrapper" (click)="$event.stopPropagation()">
+        <span class="menu-icon" (click)="toggleMenu(t)">⋯</span>
+
+        <div class="user-info-popup" *ngIf="activeMenuUserId === t.id">
+
+          <div class="popup-row">
+            <span class="popup-label">ID</span>
+            <span class="popup-value">{{ t.id }}</span>
+            <span class="copy-icon"
+              [title]="copiedField === 'id_' + t.id ? 'Copied!' : 'Copy'"
+              (click)="copyToClipboard(t.id, 'id_' + t.id)">
+              {{ copiedField === 'id_' + t.id ? '✓' : '⎘' }}
+            </span>
+          </div>
+
+          <div class="popup-row">
+            <span class="popup-label">Username</span>
+            <span class="popup-value">{{ t.username }}</span>
+            <span class="copy-icon"
+              [title]="copiedField === 'user_' + t.id ? 'Copied!' : 'Copy'"
+              (click)="copyToClipboard(t.username, 'user_' + t.id)">
+              {{ copiedField === 'user_' + t.id ? '✓' : '⎘' }}
+            </span>
+          </div>
+
+          <div class="popup-row">
+            <span class="popup-label">Email</span>
+            <span class="popup-value">{{ t.email }}</span>
+            <span class="copy-icon"
+              [title]="copiedField === 'email_' + t.id ? 'Copied!' : 'Copy'"
+              (click)="copyToClipboard(t.email, 'email_' + t.id)">
+              {{ copiedField === 'email_' + t.id ? '✓' : '⎘' }}
+            </span>
+          </div>
+
+        </div>
+      </div>
     </div>
 
     <!-- Avatar -->
@@ -151,9 +188,18 @@
       <span class="name-text">
         {{ t.firstName }} {{ t.lastName }}
       </span>
-      <span class="status-dot"></span>
+      <span 
+        class="status-dot"
+        [ngClass]="t.status === 'online' ? 'dot-online' : 'dot-offline'"
+        [title]="t.status | titlecase">
+      </span>
     </div>
 
   </div>
 
 </div>
+<app-chat-window
+  *ngIf="chatUser"
+  [targetUser]="chatUser"
+  (closed)="closeChat()">
+</app-chat-window>

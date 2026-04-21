@@ -223,13 +223,6 @@
   font-size: 14px;
 }
 
-
-
-
-
-
-
-
 /* Grid Layout */
 .teams-grid {
     display: grid;
@@ -317,3 +310,69 @@
     color: white;
 }
 
+.dot-online {
+  background: #22c55e;  // green
+}
+
+.dot-offline {
+  background: #ef4444;  // red
+}
+.menu-wrapper {
+  position: relative;
+}
+
+.user-info-popup {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+  z-index: 200;
+  width: 220px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.popup-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 12px;
+  color: #111827;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+.popup-label {
+  font-weight: 600;
+  color: #6b7280;
+  flex: 0 0 60px;
+}
+
+.popup-value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #111827;
+}
+
+.copy-icon {
+  cursor: pointer;
+  font-size: 14px;
+  color: #6b7280;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: 0.15s;
+  flex-shrink: 0;
+
+  &:hover {
+    background: #f3f4f6;
+    color: #4f46e5;
+  }
+}
