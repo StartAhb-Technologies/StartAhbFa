@@ -103,6 +103,12 @@ export class TicketService {
     });
   }
 
+  // ---- TASK APIs ----
+
+  getAssignedToMeTasks(): Observable<TaskResponse[]> {
+    return this.http.get<TaskResponse[]>(`${this.baseUrl}/assigned-to-me`);
+  }
+
   assignTask(id: number, assignedTo: number): Observable<TaskResponse> {
     return this.http.patch<TaskResponse>(`${this.baseUrl}/${id}/assign`, { assignedTo });
   }

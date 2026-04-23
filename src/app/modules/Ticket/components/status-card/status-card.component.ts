@@ -20,7 +20,7 @@ export class StatusCardComponent implements OnInit {
   isDrawerOpen = false;
   // ---- Task Detail Panel ----
   selectedTask: TaskResponse | null = null;
-
+  currentUserId: number = 0;
   personalTasks: any[] = [];
 
   // ✅ Use backend status directly (UPPERCASE)
@@ -37,6 +37,7 @@ export class StatusCardComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.currentUserId = Number(localStorage.getItem('userId') || 0);
     this.loadTasks();
   }
 
@@ -54,7 +55,7 @@ export class StatusCardComponent implements OnInit {
 
   // ✅ Load tasks from backend
   loadTasks(): void {
-    this.ticketService.getRootTasks().subscribe({
+    this.ticketService.getAssignedToMeTasks().subscribe({
       next: (res: any[]) => {
 
         res.sort((a, b) => {
@@ -72,7 +73,6 @@ export class StatusCardComponent implements OnInit {
 
         res.forEach(task => {
 
-          // ✅ FIX: convert dueDate to Date
           if (task.dueDate) {
             task.dueDate = new Date(task.dueDate);
           }
@@ -134,7 +134,16 @@ export class StatusCardComponent implements OnInit {
   }
 
   confirmDelete(task: any) {
-    const confirmDelete = window.confirm('Are you sure you want to delete this task?');
+
+    const currentUserId = Number(localStorage.getItem('userId'));
+    //  Not creator → show restriction
+    if (task.createdBy !== currentUserId) {
+      alert(" You are not allowed to delete this task");
+      return;
+    }
+
+    //  Creator → show confirm dialog
+    const confirmDelete = window.confirm("Are you sure you want to delete this task?");
 
     if (confirmDelete) {
       this.removeTask(task);
@@ -173,7 +182,6 @@ export class StatusCardComponent implements OnInit {
     // SEND TO PARENT
     this.taskUpdatedEvent.emit(updatedTask);
   }
-  // ✅ Counts (UPPERCASE keys)
   get completeCount(): number {
     return this.tasks.COMPLETE.length;
   }
