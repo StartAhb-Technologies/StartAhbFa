@@ -51,7 +51,7 @@ export class ParticipantsComponent implements OnInit, OnDestroy {
 
   private setupWebSocketConnection(): void {
     this.stompClient = new Client({
-      brokerURL: `ws://localhost:8888/ws`,
+      brokerURL: `ws://localhost:8080/ws`,
       reconnectDelay: 5000,
       debug: (str) => console.log('[PARTICIPANTS STOMP]:', str),
       onConnect: () => {
