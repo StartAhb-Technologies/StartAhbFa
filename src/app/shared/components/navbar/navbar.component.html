@@ -85,6 +85,16 @@
       <li class="nav-item">
         <a class="nav-link font-weight-bold" routerLink="leave-management/">Leave-management</a>
       </li>
+      <!-- HR Portal only for HR -->
+<!--<li class="nav-item" *ngIf="isHr()"> -->
+      <li class="nav-item">
+        <a class="nav-link font-weight-bold" (click)="goToHrPortal()">
+          HR Portal
+        </a>
+      </li>
+
+
+
     </ul>
 
     <form class="form-inline mx-auto search-bar">
@@ -93,9 +103,13 @@
 
     <ul class="navbar-nav ml-auto align-items-center">
       <li class="nav-item">
-        <div *ngIf="firstNameInitial && lastNameInitial" class="d-flex align-items-center user-profile-section">
+        <div *ngIf="showProfile"
+ class="d-flex align-items-center user-profile-section">
           <div class="Name_logo position-relative" (click)="onCartIconClick()">
-            {{ firstNameInitial }}{{ lastNameInitial }}
+           {{ firstNameInitial && lastNameInitial 
+    ? (firstNameInitial + lastNameInitial) 
+    : emailInitials }}
+
             <span class="status-dot" [ngClass]="{
                 'online': status === 'ONLINE',
                 'offline': status === 'OFFLINE',

@@ -10,7 +10,7 @@ import { environment } from 'src/environments/environment';
 })
 export class TimesheetService {
   private http = inject(HttpClient);
-  private baseUrl = environment.baseUrl + '/timesheet';
+  private baseUrl = (environment.baseUrl ?? 'http://localhost:8888') + '/timesheet';
 
   private authHeaders(token?: string | null) {
     return token ? { headers: { Authorization: `Bearer ${token}` } as any } : {};

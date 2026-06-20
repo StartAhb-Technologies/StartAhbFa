@@ -8,7 +8,22 @@
     </div>
 
     <div class="header-right-content">
-      <div class="auth-buttons" *ngIf="!isLoggedIn">
+          <!-- Organization Dropdown (NEW ADDITION) -->
+<div class="organization-dropdown">
+  <button class="btn org-btn" (click)="toggleOrgDropdown($event)">
+    Organization ▼
+  </button>
+
+  <div class="org-menu" *ngIf="isOrgDropdownOpen">
+    <div (click)="goToClientLogin()">Client Login</div>
+    <div (click)="goToClientSignup()">Client Sign Up</div>
+    <div (click)="goToHrSignup()">HR SignUp</div>
+    <div (click)="goToHrLogin()">HR Login</div>
+  </div>
+</div>
+
+<div>
+      <div class="auth-buttons">
         <button class="btn" (click)="setActiveTab('signin', $event)">
           Sign In
         </button>
@@ -16,13 +31,17 @@
           Sign Up
         </button>
       </div>
-      <div class="auth-buttons" *ngIf="isLoggedIn">
+</div>
+  
+  
+      <!-- <div class="auth-buttons" *ngIf="isLoggedIn">
         Welcome, {{ username }} | <a (click)="logout()">Logout</a>
-      </div>
+      </div> -->
     </div>
   </header>
 
   <section class="hero-carousel-section">
+    
     <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
       <div class="carousel-indicators">
         <button type="button" data-bs-target="#carouselExampleIndicators"
@@ -73,9 +92,14 @@
         </div>
       </div>
     </div>
+    
   </section>
 
-
+<!-- Slide Panel -->
+<div class="slide-panel" [class.open]="isPanelOpen">
+  <button class="close-btn" (click)="closePanel()">✕</button>
+  <router-outlet></router-outlet>
+</div>
 
 
 
@@ -113,7 +137,7 @@
     <div class="fixed-hierarchy-wrapper">
 
       <div class="hierarchy-level level-architect">
-        <div class="contributor-node architect-node animated-node-fade-in" style="--node-delay: 0s;">
+        <div class="contributor-node architect-node animated-node-fade-in" style="--node-delay: 0s;" (click)="selectPerson(contributors[0]); $event.stopPropagation()">
           <div class="node-image-wrapper">
             <img [src]="contributors[0].imageSrc" [alt]="contributors[0].name" class="node-image">
           </div>
@@ -127,10 +151,10 @@
 
    <div class="hierarchy-level level-team-leads">
   <div class="team-leads-carousel">
-    <div class="team-leads-track">
+    <div class="team-leads-track" [class.paused]="isTeamLeadsPaused">
       <!-- First set -->
       <ng-container *ngFor="let member of teamLeads">
-        <div class="contributor-node lead-node">
+        <div class="contributor-node lead-node" (click)="selectPerson(member)">
           <div class="node-image-wrapper">
             <img [src]="member.imageSrc" [alt]="member.name" class="node-image">
           </div>
@@ -144,7 +168,7 @@
 
       <!-- Duplicate set for smooth looping -->
       <ng-container *ngFor="let member of teamLeads">
-        <div class="contributor-node lead-node">
+        <div class="contributor-node lead-node" (click)="selectPerson(member)">
           <div class="node-image-wrapper">
             <img [src]="member.imageSrc" [alt]="member.name" class="node-image">
           </div>
@@ -162,9 +186,9 @@
 
     </div> 
     <div class="developers-scrolling-container">
-      <div class="developers-marquee-track">
+      <div class="developers-marquee-track" [class.paused]="isDevelopersPaused">
         <ng-container *ngFor="let member of contributors.slice(10); let i = index">
-          <div class="contributor-node developer-node">
+          <div class="contributor-node developer-node" (click)="selectPerson(member)">
             <div class="node-image-wrapper">
               <img [src]="member.imageSrc" [alt]="member.name" class="node-image">
             </div>

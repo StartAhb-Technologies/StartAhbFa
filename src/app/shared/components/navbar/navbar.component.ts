@@ -127,12 +127,6 @@
 //   }
 // }
 
-
-
-
-
-
-
 import {
   Component,
   Output,
@@ -149,7 +143,8 @@ import { environment } from 'src/environments/environment';
 import { Subscription } from 'rxjs';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 import { TokenService } from 'src/app/core/services/tokenservice/token.service'; // Import TokenService
-import { MatSnackBar } from '@angular/material/snack-bar'; // Import MatSnackBar
+import { MatSnackBar } from '@angular/material/snack-bar';
+
 
 @Component({
   selector: 'app-navbar',
@@ -164,6 +159,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   userId: string | null = null;
   status: string = 'ONLINE';
   navbarVisible: boolean = false;
+  accessToken: string | null = null;
 
   private userDataSubscription!: Subscription;
   private statusSubscription!: Subscription;
@@ -179,9 +175,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private userDataService: UserDataService,
     private tokenService: TokenService, // Inject TokenService
-    private snackBar: MatSnackBar // Inject MatSnackBar
-  ) {}
-
+    private snackBar: MatSnackBar
+    
+  ) {
+    this.userId = localStorage.getItem('userId'); // Try to get userId from localStorage
+    this.accessToken = localStorage.getItem('accessToken'); // Get access token from localStorage
+  }
   ngOnInit() {
     this.userId = this.authService.getId(); // Assuming getId() gets the user ID
     if (this.userId) {
@@ -216,6 +215,22 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
     document.addEventListener('mousemove', this.handleMouseMove.bind(this));
   }
+  get emailInitials(): string {
+  const email = this.tokenService.getUsername();
+  if (!email) return '';
+
+  return email.substring(0, 2).toUpperCase();
+}
+
+get showProfile(): boolean {
+  // Existing name logic
+  if (this.firstNameInitial && this.lastNameInitial) {
+    return true;
+  }
+
+  // Fallback to email login
+  return this.tokenService.hasValidToken();
+}
 
   ngOnDestroy() {
     if (this.statusSubscription) this.statusSubscription.unsubscribe();
@@ -277,7 +292,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       },
       (err) => {
         console.error('Error fetching user details:', err);
-        // Handle token expiration or invalid token here, e.g., force logout
+        //   Handle token expiration or invalid token here, e.g., force logout
         if (err.status === 401 || err.status === 403) {
           this.logout();
         }
@@ -290,13 +305,63 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.lastNameInitial = last ? last.charAt(0).toUpperCase() : null;
   }
 
+ getUserRole(): string | null {
+    console.log('Getting user role:', localStorage.getItem('role'));
+  return this.tokenService.getUserRole();
+}
+
+isHr(): boolean {
+  console.log('Checking if user is HR:', this.getUserRole());
+  return this.getUserRole() === 'ROLE_HR';
+}
+
+isAdmin(): boolean {
+  console.log('Checking if user is Admin:', this.getUserRole());
+  return this.getUserRole() === 'ROLE_ADMIN';
+}
+
+isORG(): boolean {
+  console.log('Checking if user is ORG:', this.getUserRole());
+  return this.getUserRole() === 'ROLE_ORG';
+}
+
+isEmployee(): boolean {
+  return this.getUserRole() === 'ROLE_USER';
+}
+
+goToHrPortal() {
+  if (this.isEmployee()) {
+    this.router.navigate(['/my-hr-space']);
+  } else if (this.isHr() || this.isAdmin() || this.isORG()) {
+    console.log('Redirecting to HR Portal');
+    this.router.navigate(['/hr-portal']);
+  } else {
+      this.snackBar.open('You do not have permission to access the HR Portal.', 'close', { duration : 3000, panelClass: ['error-snackbar'] });
+  }
+}
+
   /**
    * Handles the logout functionality.
    * Clears tokens and redirects to the landing page.
    */
   logout(): void {
+
     this.tokenService.clearTokens(); // Clear tokens from local storage
-    this.snackBar.open('You have been logged out.', 'Close', { duration: 3000, panelClass: ['success-snackbar'] }); // Show feedback
-    this.router.navigate(['/']); // Redirect to the landing page (root)
+    localStorage.clear();
+    sessionStorage.clear();
+
+    document.cookie.split(";").forEach((c) => {
+      document.cookie = c
+        .replace(/^ +/, "")
+        .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+    });
+
+    this.accessToken = null;
+    this.firstNameInitial = null;
+    this.lastNameInitial = null;
+    this.userId = null;
+
+    this.snackBar.open('You have been logged out.', 'close', { duration : 3000, panelClass: ['success-snackbar'] }); // Show feedback
+    this.router.navigate(['/login-main']);
   }
 }

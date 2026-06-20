@@ -1,30 +1,41 @@
 import {
+  HttpErrorResponse,
   HttpEvent,
   HttpHandlerFn,
   HttpInterceptorFn,
   HttpRequest,
-  HttpErrorResponse,
 } from '@angular/common/http';
-import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { catchError, switchMap, filter, take } from 'rxjs/operators';
 import { inject } from '@angular/core';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, filter, switchMap, take } from 'rxjs/operators';
 import { AuthService } from '../services/authservice/auth.service';
-import { TokenService } from '../services/tokenservice/token.service'; // ✅ Added
+import { TokenService } from '../services/tokenservice/token.service';
+
+let isRefreshing = false;
+const refreshTokenSubject = new BehaviorSubject<string | null>(null);
+
+const publicAuthRoutes = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/api/hr/signup',
+  '/api/hr/login',
+  '/api/client/register',
+  '/api/client/login',
+];
 
 export const jwtInterceptor: HttpInterceptorFn = (
   req: HttpRequest<any>,
   next: HttpHandlerFn
 ): Observable<HttpEvent<any>> => {
   const authService = inject(AuthService);
-  const tokenService = inject(TokenService); // ✅ Added
-
-  const refreshTokenSubject = new BehaviorSubject<string | null>(null);
-  let isRefreshing = false;
-
-  // ✅ Get token from cookie-based TokenService
+  const tokenService = inject(TokenService);
   const accessToken = tokenService.getAccessToken();
+  const isPublicAuthRequest = publicAuthRoutes.some((route) =>
+    req.url.includes(route)
+  );
 
-  if (accessToken) {
+  if (accessToken && !isPublicAuthRequest) {
     req = req.clone({
       setHeaders: {
         Authorization: `Bearer ${accessToken}`,
@@ -45,10 +56,10 @@ export const jwtInterceptor: HttpInterceptorFn = (
               const newToken = response?.accessToken;
 
               if (newToken) {
-                // ✅ Store new token using TokenService (cookie)
-                tokenService.storeTokens(newToken, tokenService.getRefreshToken() || '');
-
-
+                tokenService.storeTokens(
+                  newToken,
+                  tokenService.getRefreshToken() || ''
+                );
                 refreshTokenSubject.next(newToken);
 
                 const clonedRequest = req.clone({
@@ -56,36 +67,41 @@ export const jwtInterceptor: HttpInterceptorFn = (
                     Authorization: `Bearer ${newToken}`,
                   },
                 });
+
                 return next(clonedRequest);
-              } else {
-                authService.logout();
-                return throwError(() => new Error('Session expired. Please log in again.'));
               }
+
+              authService.logout();
+              return throwError(
+                () => new Error('Session expired. Please log in again.')
+              );
             }),
             catchError((refreshError) => {
               isRefreshing = false;
               console.error('Access token refresh failed:', refreshError);
               authService.logout();
-              return throwError(() => new Error('Session expired. Please log in again.'));
-            })
-          );
-        } else {
-          return refreshTokenSubject.pipe(
-            filter((token) => token != null),
-            take(1),
-            switchMap((token) => {
-              const clonedRequest = req.clone({
-                setHeaders: {
-                  Authorization: `Bearer ${token}`,
-                },
-              });
-              return next(clonedRequest);
+              return throwError(
+                () => new Error('Session expired. Please log in again.')
+              );
             })
           );
         }
-      } else {
-        return throwError(() => error);
+
+        return refreshTokenSubject.pipe(
+          filter((token) => token != null),
+          take(1),
+          switchMap((token) => {
+            const clonedRequest = req.clone({
+              setHeaders: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            return next(clonedRequest);
+          })
+        );
       }
+
+      return throwError(() => error);
     })
   );
 };

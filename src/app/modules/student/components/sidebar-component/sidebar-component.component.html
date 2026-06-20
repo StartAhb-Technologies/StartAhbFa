@@ -59,7 +59,7 @@
       <span class="label">Bio</span>
       <span class="value">{{ userData?.bio || 'No bio available' }}</span>
     </li>
-    <li>
+    <li *ngIf="userData">
       <div class="status-control">
         <span>Status</span>
         <select [(ngModel)]="userData.status" (change)="onStatusChange()">
@@ -69,6 +69,16 @@
         </select>
       </div>
     </li>
+    <!-- <li>
+      <div class="status-control">
+        <span>Status</span>
+        <select [(ngModel)]="userData.status" (change)="onStatusChange()">
+          <option *ngFor="let option of statusOptions" [value]="option">
+            {{ option.replace('_',' ') | titlecase }}
+          </option>
+        </select>
+      </div>
+    </li> -->
     <li>
       <span>Created</span>
       <b>{{ userData?.createdAt }}</b>
