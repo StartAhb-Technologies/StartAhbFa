@@ -30,7 +30,9 @@ export const jwtInterceptor: HttpInterceptorFn = (
 ): Observable<HttpEvent<any>> => {
   const authService = inject(AuthService);
   const tokenService = inject(TokenService);
+
   const accessToken = tokenService.getAccessToken();
+
   const isPublicAuthRequest = publicAuthRoutes.some((route) =>
     req.url.includes(route)
   );
@@ -53,33 +55,35 @@ export const jwtInterceptor: HttpInterceptorFn = (
           return authService.refreshAccessToken().pipe(
             switchMap((response: any) => {
               isRefreshing = false;
+
               const newToken = response?.accessToken;
 
-              if (newToken) {
-                tokenService.storeTokens(
-                  newToken,
-                  tokenService.getRefreshToken() || ''
+              if (!newToken) {
+                authService.logout();
+                return throwError(
+                  () => new Error('Session expired. Please log in again.')
                 );
-                refreshTokenSubject.next(newToken);
-
-                const clonedRequest = req.clone({
-                  setHeaders: {
-                    Authorization: `Bearer ${newToken}`,
-                  },
-                });
-
-                return next(clonedRequest);
               }
 
-              authService.logout();
-              return throwError(
-                () => new Error('Session expired. Please log in again.')
+              tokenService.storeTokens(
+                newToken,
+                tokenService.getRefreshToken() || ''
               );
+
+              refreshTokenSubject.next(newToken);
+
+              const clonedRequest = req.clone({
+                setHeaders: {
+                  Authorization: `Bearer ${newToken}`,
+                },
+              });
+
+              return next(clonedRequest);
             }),
-            catchError((refreshError) => {
+            catchError(() => {
               isRefreshing = false;
-              console.error('Access token refresh failed:', refreshError);
               authService.logout();
+
               return throwError(
                 () => new Error('Session expired. Please log in again.')
               );
@@ -96,6 +100,7 @@ export const jwtInterceptor: HttpInterceptorFn = (
                 Authorization: `Bearer ${token}`,
               },
             });
+
             return next(clonedRequest);
           })
         );
