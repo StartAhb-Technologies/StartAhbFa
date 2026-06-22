@@ -48,7 +48,12 @@ import { RouterModule } from '@angular/router';
   styleUrls: ['./dashboard.component.scss'],
 })
 export class DashboardComponent implements OnInit {
-  username: string | null = null;
+  get username(): string {
+  const email = this.tokenService.getUsername();
+  if (!email) return 'User';
+
+  return email.split('@')[0]; // removes domain
+}
 
   // Define your features with their details and router links
   features = [
@@ -116,6 +121,6 @@ export class DashboardComponent implements OnInit {
   constructor(private tokenService: TokenService) {}
 
   ngOnInit(): void {
-    this.username = this.tokenService['getUsername']();
+   // this.username = this.tokenService['getUsername']();
   }
 }

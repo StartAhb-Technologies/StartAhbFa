@@ -16,12 +16,34 @@ import { CommonModule } from '@angular/common';
   styleUrl: './confirmation-dialog.component.scss'
 })
 export class ConfirmationDialogComponent {
+  get title(): string {
+    return this.data.title || 'Confirmation';
+  }
+
+  get confirmLabel(): string {
+    return this.data.confirmLabel || 'OK';
+  }
+
+  get cancelLabel(): string | null {
+    return this.data.cancelLabel || null;
+  }
+
   constructor(
     private dialogRef: MatDialogRef<ConfirmationDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { message: string }
+    @Inject(MAT_DIALOG_DATA)
+    public data: {
+      message: string;
+      title?: string;
+      confirmLabel?: string;
+      cancelLabel?: string;
+    }
   ) {}
 
-  close(): void {
-    this.dialogRef.close();
+  confirm(): void {
+    this.dialogRef.close(true);
+  }
+
+  cancel(): void {
+    this.dialogRef.close(false);
   }
 }
