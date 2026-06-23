@@ -6,14 +6,15 @@
       </label>
   
       <label>Description:
-        <textarea formControlName="description"></textarea>
+        <div #editorContainer class="quill-editor"></div>
       </label>
   
       <label>Status:
         <select formControlName="status">
-          <option value="OPEN">Open</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="RESOLVED">Closed</option>
+          <option value="TO_DO">TO_DO</option>
+          <option value="IN_PROGRESS">IN_PROGRESS</option>
+          <option value="IN_REVIEW">IN_REVIEW</option>
+          <option value="COMPLETE">COMPLETE</option>
         </select>
       </label>
   
