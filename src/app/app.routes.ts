@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
-import { RoleGuard } from './core/guards/role.guard';
+import { EmployeeHrGuard, RoleGuard } from './core/guards/role.guard';
 
 // Auth & User Access
 import { LoginComponent } from './auth/login/login.component';
@@ -77,6 +77,18 @@ import { ChatSidebarComponent } from './modules/chat/components/chat-sidebar/cha
 import { DirectmessagesComponent } from './modules/chat/components/directmessages/directmessages.component';
 import { ReminderSidebarComponent } from './modules/reminders/reminder-sidebar/reminder-sidebar.component';
 
+
+//organization component
+//import { LoginComponent } from './client/client-login/login/login.component';
+import { SignupComponent } from './client/client-signup/signup/signup.component';
+import { LoginclientComponent } 
+from './client/client-login/loginclient/loginclient.component';
+import { HrportalComponent } from './client/Hr-portal/hrportal/hrportal.component';
+import { HrsignupComponent } from './client/Hr-SignUp/hrsignup/hrsignup.component';
+import { HrloginComponent } from './client/Hr-login/hrlogin/hrlogin.component';
+import { AddEmployeeComponent } from './client/Hr-portal/add-employee/add-employee.component';
+
+
 //Leave-Management Module
 import { NavbarComponentLeaveManagement } from './modules/leave-management/component/navbar-leave-management/navbar-leave-management.component';
 import { EmployeeDashboardComponent } from './modules/leave-management/component/employee-dashboard/employee-dashboard.component';
@@ -88,11 +100,42 @@ import { TaskCardComponent } from './modules/Ticket/components/task-card/task-ca
 import { StatusCardComponent } from './modules/Ticket/components/status-card/status-card.component';
 import { PersonalListComponent } from './modules/Ticket/components/personal-list/personal-list.component';
 import { TeamsComponent } from './modules/Ticket/components/teams/teams.component';
+import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-employee.component';
+
+
 export const routes: Routes = [
-  { path: '', redirectTo: '/login-main', pathMatch: 'full' },
+
+  { path: '', redirectTo: 'login-main', pathMatch: 'full' },
 
   // Auth Routes
-  { path: 'login-main', component: LoginMainComponent },
+ {
+  path: 'login-main',
+  component: LoginMainComponent,
+
+  children: [
+    { path: 'client-signup', component: SignupComponent },
+    { path: 'client-login', component: LoginclientComponent },
+     { path: 'hr-signup', component: HrsignupComponent },
+    { path: 'hr-login', component: HrloginComponent }
+  ]
+},
+{
+  path: 'hr-portal',
+  component: HrportalComponent,
+
+  children: [
+    {
+      path: 'add-employee',
+      component: AddEmployeeComponent
+    },
+    {
+      path: 'view-employees',
+      component:ViewEmployeeComponent
+    }
+  ]
+},
+
+
   { path: 'contributors', component: ContributorsComponent },
   { path: 'forgot-password', component: ForgotPasswordPopupComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
@@ -103,18 +146,20 @@ export const routes: Routes = [
   { path: 'dashboard', component: DashboardComponent },
   // Student Layout
   {
-    path: 'layout',
-    component: LayoutComponent,
-    canActivate: [authGuard, RoleGuard],
-    data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN', 'ROLE_ORG'] },
-    children: [
-      //{ path: 'reminders',component: ReminderLayoutComponent},
-      //{ path: 'reminders',component: ReminderSidebarComponent },
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'dashboard', component: HomeSectionComponent },
-      { path: 'navbar', component: NavbarComponent },
-      { path: 'edit-profile', component: EditProfileComponent },
+  path: 'layout',
+  component: LayoutComponent,
+  canActivate: [authGuard, RoleGuard],
+  data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN','ROLE_ORG'] },
+  children: [
+    { path: 'dashboard', component: DashboardComponent },
 
+    // REMOVE duplicate dashboard route
+    // { path: 'dashboard', component: HomeSectionComponent },
+
+    { path: 'navbar', component: NavbarComponent },
+    { path: 'edit-profile', component: EditProfileComponent },
+
+ 
       {
         path: 'meeting-landing',
         loadComponent: () =>
@@ -292,6 +337,23 @@ export const routes: Routes = [
     ],
   },
 
+  {
+    path: 'my-hr-space',
+    canActivate: [EmployeeHrGuard],
+    loadChildren: () =>
+      import('./modules/employee-hr/employee-hr.routes').then(
+        (m) => m.EMPLOYEE_HR_ROUTES
+      ),
+  },
+
+
+ 
+
+
+
   // Fallback
-  { path: '**', redirectTo: '/login' },
+  
+ // { path: '**', redirectTo: '/login' },
+  { path: '**', redirectTo: 'login-main' },
+
 ];

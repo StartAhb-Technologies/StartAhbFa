@@ -129,7 +129,6 @@ import { Injectable } from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
 import { Role } from 'src/app/role/role.enum';
 import { Router } from '@angular/router';
-import jwtDecode from 'jwt-decode';
 
 @Injectable({
   providedIn: 'root',
@@ -143,8 +142,7 @@ export class TokenService {
 
   /**
    * Stores the access and refresh tokens in cookies.
-   * @param accessToken - The access token to store.
-   * @param refreshToken - The refresh token to store.
+   * ✅ Fixed: removed secure:true — doesn't work on http://localhost
    */
   storeTokens(accessToken: string, refreshToken: string): void {
     if (!accessToken || !refreshToken) {
@@ -152,41 +150,84 @@ export class TokenService {
       return;
     }
     const expirationDate = new Date();
-    expirationDate.setDate(expirationDate.getDate() + 1); // Adjust as needed
+    expirationDate.setDate(expirationDate.getDate() + 1);
 
-    const options = {
-      path: '/',
-      secure: true,
-      sameSite: 'Strict',
-      expires: expirationDate,
-      // httpOnly cannot be set via JavaScript
-    };
-
-    this.cookieService.set(this.accessTokenKey, accessToken);
-    this.cookieService.set(this.refreshTokenKey, refreshToken);
-  }
-   /** ✅ Setter for access token (for external use) */
-  setAccessToken(token: string): void {
-    this.cookieService.set(this.accessTokenKey, token);
+    // ✅ secure: false for localhost (http), SameSite: Lax for compatibility
+    this.cookieService.set(this.accessTokenKey, accessToken, expirationDate, '/', undefined, false, 'Lax');
+    this.cookieService.set(this.refreshTokenKey, refreshToken, expirationDate, '/', undefined, false, 'Lax');
   }
 
-  /** ✅ Setter for refresh token (for external use) */
+  /**
+   * Checks if a valid (non-expired) token exists.
+   */
+  hasValidToken(): boolean {
+    const token = this.getAccessToken();
+    if (!token) return false;
+
+    try {
+      const decoded: any = this.decodeToken(token);
+
+      // ✅ If token has no expiration field, treat as valid
+      if (!decoded?.exp) return true;
+
+      const currentTime = Math.floor(Date.now() / 1000);
+      return currentTime < decoded.exp;
+
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /**
+   * Gets the username from the token (sub or username field).
+   */
+  getUsername(): string | null {
+    const token = this.getAccessToken();
+    if (!token) return null;
+
+    try {
+      const decoded: any = this.decodeToken(token);
+      return decoded?.sub || decoded?.username || null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Sets access token in cookie */
+setAccessToken(token: string): void {
+
+  // ✅ COOKIE
+  this.cookieService.set(
+    this.accessTokenKey,
+    token,
+    undefined,
+    '/',
+    undefined,
+    false,
+    'Lax'
+  );
+
+  // ✅ BACKUP (CRITICAL FIX)
+  localStorage.setItem(this.accessTokenKey, token);
+}
+
+  /** Sets refresh token in cookie */
   setRefreshToken(refreshToken: string): void {
-    this.cookieService.set(this.refreshTokenKey, refreshToken);
+    // ✅ secure: false for localhost
+    this.cookieService.set(this.refreshTokenKey, refreshToken, undefined, '/', undefined, false, 'Lax');
   }
 
   /**
    * Retrieves the stored access token.
-   * @returns The access token or null if not found.
    */
-  getAccessToken(): string | null {
-    const token = this.cookieService.get(this.accessTokenKey);
-    return token ? token : null;
-  }
+getAccessToken(): string | null {
+  return this.cookieService.get(this.accessTokenKey)
+      || localStorage.getItem(this.accessTokenKey)
+      || null;
+}
 
   /**
    * Retrieves the stored refresh token.
-   * @returns The refresh token or null if not found.
    */
   getRefreshToken(): string | null {
     const token = this.cookieService.get(this.refreshTokenKey);
@@ -194,45 +235,57 @@ export class TokenService {
   }
 
   /**
-   * Clears the stored tokens from cookies.
+   * Clears all stored tokens from cookies and localStorage.
+   * ✅ Fixed: delete with all possible path/domain combos to ensure removal
    */
   clearTokens(): void {
+    // Delete with path
     this.cookieService.delete(this.accessTokenKey, '/');
     this.cookieService.delete(this.refreshTokenKey, '/');
+
+    // Delete without path (fallback)
+    this.cookieService.delete(this.accessTokenKey);
+    this.cookieService.delete(this.refreshTokenKey);
+
+    // ✅ Also clear from localStorage in case anything was stored there
+    localStorage.removeItem(this.accessTokenKey);
+    localStorage.removeItem(this.refreshTokenKey);
+    localStorage.removeItem('role');
+    localStorage.removeItem('userId');
   }
 
   /**
-   * Decodes the JWT token.
-   * @param token - The JWT token to decode.
-   * @returns The decoded token payload.
+   * Decodes a JWT token and returns the payload.
    */
   decodeToken(token: string): any {
-    const payload = token.split('.')[1];
-    return JSON.parse(atob(payload));
+    try {
+      const payload = token.split('.')[1];
+      return JSON.parse(atob(payload));
+    } catch {
+      return null;
+    }
   }
 
   /**
-   * Retrieves the user role from the access token.
-   * @returns The user role if it exists in the token or null if not found.
+   * Gets the user role from localStorage (preferred) or decoded token.
    */
   getUserRole(): Role | null {
-  // Prefer the saved role
-  const storedRole = localStorage.getItem('role');
-  if (storedRole) return storedRole as Role;
+    // Prefer the saved role from localStorage
+    const storedRole = localStorage.getItem('role');
+    if (storedRole) return storedRole as Role;
 
-  // Fallback to token decode
-  const token = this.getAccessToken();
-  if (!token) return null;
-  const decoded = this.decodeToken(token);
-  const roles = decoded?.roles || [decoded?.role];
-  if (roles?.length) return this.mapServerRoleToClientRole(roles[0]);
-  return null;
-}
+    // Fallback to token decode
+    const token = this.getAccessToken();
+    if (!token) return null;
 
+    const decoded = this.decodeToken(token);
+    const roles = decoded?.roles || [decoded?.role];
+    if (roles?.length) return this.mapServerRoleToClientRole(roles[0]);
+    return null;
+  }
 
   /**
    * Checks if the access token has expired.
-   * @returns true if the token has expired, false otherwise.
    */
   isAccessTokenExpired(): boolean {
     const token = this.getAccessToken();
@@ -252,7 +305,7 @@ export class TokenService {
   }
 
   /**
-   * Clears expired tokens if found.
+   * Clears tokens if expired.
    */
   clearExpiredTokens(): void {
     if (this.isAccessTokenExpired()) {
@@ -261,41 +314,31 @@ export class TokenService {
     }
   }
 
-/** Check if user has Admin role */
-isAdmin(): boolean {
-  const role = this.getUserRole();
-  return role === Role.Admin;
-}
+  isAdmin(): boolean {
+    return this.getUserRole() === Role.Admin;
+  }
 
-/** Check if user has Manager role */
-isManager(): boolean {
-  const role = this.getUserRole();
-  return role === Role.Manager;
-}
+  isManager(): boolean {
+    return this.getUserRole() === Role.Manager;
+  }
 
-/** Check if user is normal employee */
-isEmployee(): boolean {
-  const role = this.getUserRole();
-  return role === Role.User;
-}
-isorganizer(): boolean {
-  const role = this.getUserRole();
-  return role === Role.Organizer;
-}
+  isEmployee(): boolean {
+    return this.getUserRole() === Role.User;
+  }
 
-/** Decode roles fully */
-getRoles(): string[] {
-  const token = this.getAccessToken();
-  if (!token) return [];
-  const decoded = this.decodeToken(token);
-  return decoded.roles || [decoded.role];
-}
+  isorganizer(): boolean {
+    return this.getUserRole() === Role.Organizer;
+  }
 
+  getRoles(): string[] {
+    const token = this.getAccessToken();
+    if (!token) return [];
+    const decoded = this.decodeToken(token);
+    return decoded?.roles || [decoded?.role] || [];
+  }
 
   /**
    * Maps server role strings to client Role enum.
-   * @param serverRole - The role string from the server.
-   * @returns The corresponding Role enum or null if not found.
    */
   public mapServerRoleToClientRole(serverRole: string): Role | null {
     switch (serverRole) {
@@ -313,4 +356,4 @@ getRoles(): string[] {
         return null;
     }
   }
-} 
+}

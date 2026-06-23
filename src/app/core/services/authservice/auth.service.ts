@@ -12,22 +12,25 @@ import { jwtDecode } from 'jwt-decode';
   providedIn: 'root',
 })
 export class AuthService {
+
   getUsername() {
     throw new Error('Method not implemented.');
   }
-  getUserId(): string | null {
-  const token = this.tokenService.getAccessToken();
-  if (!token) return null;
-  const decoded: any = jwtDecode(token);
-  return decoded.id;
-}
 
-getUserRole(): string | null {
-  const token = this.tokenService.getAccessToken();
-  if (!token) return null;
-  const decoded: any = jwtDecode(token);
-  return decoded.role || (decoded.roles?.length ? decoded.roles[0] : null);
-}
+  getUserId(): string | null {
+    const token = this.tokenService.getAccessToken();
+    if (!token) return null;
+    const decoded: any = jwtDecode(token);
+    return decoded.id;
+  }
+
+  getUserRole(): string | null {
+    const token = this.tokenService.getAccessToken();
+    if (!token) return null;
+    const decoded: any = jwtDecode(token);
+    return decoded.role || (decoded.roles?.length ? decoded.roles[0] : null);
+  }
+
   private apiUrl = environment.apiUrl;
   private courseUrl = environment.courseUrl;
 
@@ -59,11 +62,11 @@ getUserRole(): string | null {
     this.userStatusSubject.next(status);
   }
 
-  postData(data: { name: string; description: string; }): Observable<any> {
+  postData(data: { name: string; description: string }): Observable<any> {
     const token = this.tokenService.getAccessToken();
     const headers = new HttpHeaders({
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     });
     return this.http.post(this.courseUrl, data, { headers });
   }
@@ -83,50 +86,46 @@ getUserRole(): string | null {
     return null;
   }
 
-  register(user: User): Observable<any> {
+  // ✅ Fixed: accepts any object (SignupRequest shape), not just User model
+  register(user: any): Observable<any> {
     return this.http
       .post<any>(`${this.apiUrl}/register`, user, {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
       })
       .pipe(
         map((response) => response),
-        catchError(this.handleError)
+        catchError((error) => this.handleError(error))  // ✅ Fixed: arrow function preserves 'this'
       );
   }
 
   login(credentials: { username: string; password: string }): Observable<any> {
     return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
-    map((response: any) => {
-      // Handle different response structures safely
-      const data = response?.data || response;
-      const accessToken = data?.accessToken;
-      const refreshToken = data?.refreshToken;
-      const role = data?.role;
-      
-      // ✅ Store tokens
-      if (accessToken && refreshToken) {
-        this.tokenService.storeTokens(accessToken, refreshToken);
-      }
+      map((response: any) => {
+        const data = response?.data || response;
+        const accessToken = data?.accessToken;
+        const refreshToken = data?.refreshToken;
+        const role = data?.role;
 
-      // ✅ Store role in localStorage for RoleGuard
-      if (role) {
-        localStorage.setItem('role', role);
-      }
+        if (accessToken && refreshToken) {
+          this.tokenService.storeTokens(accessToken, refreshToken);
+        }
 
-       // ⭐ EXTRACT USER ID FROM TOKEN
-      const userId = this.getId();
-      if (userId) {
-      localStorage.setItem('userId', userId);
-      }
+        if (role) {
+          localStorage.setItem('role', role);
+        }
 
-      // ✅ Optional: set current user observable
-      this.setCurrentUser({ username: credentials.username, role });
+        const userId = this.getId();
+        if (userId) {
+          localStorage.setItem('userId', userId);
+        }
 
-      return response;
-    }),
-    catchError(this.handleError)
-  );
-}
+        this.setCurrentUser({ username: credentials.username, role });
+        return response;
+      }),
+      catchError((error) => this.handleError(error))  // ✅ Fixed: arrow function preserves 'this'
+    );
+  }
+
   refreshAccessToken(): Observable<any> {
     const refreshToken = this.tokenService.getRefreshToken();
     if (!refreshToken) {
@@ -135,24 +134,32 @@ getUserRole(): string | null {
     }
 
     return this.http
-      .post<any>(`${this.apiUrl}/refresh-token`, { refreshToken }, {
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
-      })
+      .post<any>(
+        `${this.apiUrl}/refresh-token`,
+        { refreshToken },
+        { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) }
+      )
       .pipe(
         map((response) => {
-          this.tokenService.storeTokens(response.accessToken, response.refreshToken);
+          this.tokenService.storeTokens(
+            response.accessToken,
+            response.refreshToken
+          );
           return response;
         }),
         catchError((error) => {
           this.logout();
-          return throwError(() => new Error('Session expired. Please log in again.'));
+          return throwError(
+            () => new Error('Session expired. Please log in again.')
+          );
         })
       );
   }
-getUserDetails() {
-  const user = localStorage.getItem("user");
-  return user ? JSON.parse(user) : null;
-}
+
+  getUserDetails() {
+    const user = localStorage.getItem('user');
+    return user ? JSON.parse(user) : null;
+  }
 
   getAccessToken(): string | null {
     const token = this.tokenService.getAccessToken();
@@ -192,47 +199,71 @@ getUserDetails() {
     this.router.navigate(['/login']);
   }
 
+  // ✅ Fixed: now shows the REAL backend error message instead of a generic one
   public handleError(error: HttpErrorResponse): Observable<never> {
-    console.error('HTTP Error:', error);
+    console.error('HTTP Error Status:', error.status);
+    console.error('HTTP Error Body:', error.error);   // ✅ Shows actual backend response
+    console.error('Full Error:', error);
+
     let errorMessage = 'An unknown error occurred';
+
     if (error.error instanceof ErrorEvent) {
+      // Client-side / network error
       errorMessage = `Client-side Error: ${error.error.message}`;
     } else {
-      errorMessage = `Server-side Error: ${error.status} - ${error.message}`;
-      if (error.status === 401 && error.error?.message) {
-        errorMessage = `${error.error.message}`;
-      } else if (error.status === 500) {
-        errorMessage = 'Server error occurred. Please try again later.';
-      }
+      // ✅ Try to extract real backend message in order of priority
+      errorMessage =
+        error.error?.message ||          // Spring Boot ApiResponse.message
+        error.error?.error ||            // Spring Boot default error field
+        error.error?.details ||          // Custom error details
+        (typeof error.error === 'string' ? error.error : null) ||
+        `Server error (${error.status})`;
     }
+
     return throwError(() => new Error(errorMessage));
   }
 
   googleLogin(googleToken: string): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/google`, { googleToken }, {
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
-    }).pipe(
-      map((response) => {
-        this.tokenService.storeTokens(response.data.accessToken, response.data.refreshToken);
-        return response;
-      }),
-      catchError(this.handleError)
-    );
+    return this.http
+      .post<any>(
+        `${this.apiUrl}/google`,
+        { googleToken },
+        { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) }
+      )
+      .pipe(
+        map((response) => {
+          this.tokenService.storeTokens(
+            response.data.accessToken,
+            response.data.refreshToken
+          );
+          return response;
+        }),
+        catchError((error) => this.handleError(error))
+      );
   }
 
-  switchAccount(credentials: { username: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/switch-account`, credentials, {
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
-    }).pipe(
-      map((response: any) => {
-        if (response.data && response.data.token && response.data.refreshToken) {
-          this.setToken(response.data.token);
-          this.setRefreshToken(response.data.refreshToken);
-          this.setCurrentUser({ token: response.data.token });
-        }
-        return response;
-      }),
-      catchError(this.handleError)
-    );
+  switchAccount(credentials: {
+    username: string;
+    password: string;
+  }): Observable<any> {
+    return this.http
+      .post(`${this.apiUrl}/switch-account`, credentials, {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+      })
+      .pipe(
+        map((response: any) => {
+          if (
+            response.data &&
+            response.data.token &&
+            response.data.refreshToken
+          ) {
+            this.setToken(response.data.token);
+            this.setRefreshToken(response.data.refreshToken);
+            this.setCurrentUser({ token: response.data.token });
+          }
+          return response;
+        }),
+        catchError((error) => this.handleError(error))
+      );
   }
 }

@@ -11,7 +11,9 @@ import {
   Renderer2,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Router } from '@angular/router';
+import { Router ,ActivatedRoute} from '@angular/router';
+import { RouterModule } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import {
   MatDialog,
   MatDialogModule,
@@ -27,6 +29,7 @@ import { LoginComponent } from '../login/login.component';
 import { RegisterComponent } from '../register/register.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TeamCardModalComponent } from './team-card-modal/team-card-modal.component';
 import { NgClass } from '@angular/common'; // Import NgClass for conditional classes
 
 
@@ -43,6 +46,7 @@ declare var bootstrap: any; // Declare bootstrap to avoid TypeScript errors if n
     //RegisterComponent,
     CommonModule,
     FormsModule,
+    RouterModule
    // NgClass,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -54,6 +58,10 @@ currentIndex = 0;
 cardWidth = 280;
 gap = 20;
 
+isTeamLeadsPaused: boolean = false;
+isDevelopersPaused: boolean = false;
+private scrollInterval: any;
+
   switchTab(arg0: string) {
     throw new Error('Method not implemented.');
   } // Implement AfterViewInit
@@ -62,8 +70,7 @@ gap = 20;
     this.router.navigate(['/contributors']);  
   }
 
-  isLoggedIn = false;
-  username = 'User';
+
   private lastScrollTop = 0; // For header hide/show on scroll
 
   // --- New Property and Method for Contributors Section ---
@@ -71,6 +78,29 @@ gap = 20;
 
   toggleContributors(): void {
     this.showContributors = !this.showContributors;
+  }
+
+  selectPerson(person: any): void {
+    // Determine which carousel to pause based on the person's role
+    if (person.role.includes('Team Lead')) {
+      this.isTeamLeadsPaused = true;
+    } else if (person.role === 'Developer') {
+      this.isDevelopersPaused = true;
+    }
+    
+    const dialogRef = this.dialog.open(TeamCardModalComponent, {
+      data: { person },
+      width: '600px',
+      maxWidth: '90vw',
+      panelClass: 'team-card-dialog-panel',
+      disableClose: false,
+      hasBackdrop: true,
+      backdropClass: 'team-card-backdrop'
+    });
+    dialogRef.afterClosed().subscribe(() => {
+      this.isTeamLeadsPaused = false;
+      this.isDevelopersPaused = false;
+    });
   }
 
  // --- Data Array for All Contributors (1 Architect, 3 Team Leads, 10 Developers) ---
@@ -116,12 +146,15 @@ teamLeads = this.contributors.filter(c =>
   c.role.includes('Team Lead') 
 );
 
-
+developers = this.contributors.filter(c => c.role === 'Developer');
 
   
 
+
+
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private dialog: MatDialog,
     private http: HttpClient,
     private ngZone: NgZone,
@@ -132,14 +165,28 @@ teamLeads = this.contributors.filter(c =>
     private el: ElementRef, // Inject ElementRef
     private renderer: Renderer2
   ) {}
+  get isLoggedIn(): boolean {
+  return this.tokenService.hasValidToken();
+}
+
+get username(): string {
+  return this.tokenService.getUsername() || 'User';
+}
+
 
   ngOnInit(): void {
-    setInterval(() => {
-    this.currentIndex = (this.currentIndex + 1) % this.teamLeads.length;
+     // ✅ BLOCK login page if already logged in
+  if (this.tokenService.hasValidToken()) {
+    const returnUrl = this.route.snapshot.queryParams['returnUrl'] || 'layout/dashboard';
+    this.router.navigateByUrl(returnUrl);
+    return; // stop executing remaining code
+  }
+    
+  this.scrollInterval = setInterval(() => {
+    if(!this.isTeamLeadsPaused) {
+       this.currentIndex = (this.currentIndex + 1) % this.teamLeads.length;
+    }
   }, 3000); // scroll every 3s
-
-    this.isLoggedIn = (this.tokenService as any).hasValidToken();
-    this.username = (this.tokenService as any).getUsername() || 'User';
 
     if (window.google && window.google.accounts?.id) {
       window.google.accounts.id.initialize({
@@ -151,6 +198,7 @@ teamLeads = this.contributors.filter(c =>
       console.warn('Google Sign-In SDK not loaded.');
     }
   }
+  
 
   ngAfterViewInit(): void {
     // Initialize Bootstrap Carousel after the view has been initialized
@@ -171,16 +219,18 @@ teamLeads = this.contributors.filter(c =>
 
   // HostListener for scroll event to hide/show header
   @HostListener('window:scroll', ['$event'])
-  onWindowScroll() {
+  onWindowScroll(event : Event) {
     const st = window.pageYOffset || document.documentElement.scrollTop;
     const header = this.el.nativeElement.querySelector('.header');
 
-    if (st > this.lastScrollTop && st > header.offsetHeight) {
-      // Downscroll, hide header
-      header.classList.add('hidden');
-    } else {
-      // Upscroll or at the very top, show header
-      header.classList.remove('hidden');
+    if(header) {
+      if (st > this.lastScrollTop && st > header.offsetHeight) {
+        // Downscroll, hide header
+        header.classList.add(header, 'hidden');
+      } else {
+        // Upscroll or at the very top, show header
+        header.classList.remove(header, 'hidden');
+      }
     }
     this.lastScrollTop = st <= 0 ? 0 : st; // For Mobile or negative scrolling
   }
@@ -216,13 +266,13 @@ teamLeads = this.contributors.filter(c =>
       next: (response: any) => {
         console.log('Login Success:', response);
         this.tokenService.storeTokens(
-          response.data.accessToken,
-          response.data.refreshToken
-        );
-        this.isLoggedIn = true;
-        this.username = response.data.username || 'User';
-        this.snackBar.open('Login Successful!', 'Close', { duration: 3000 });
-        this.navigateToDashboard();
+  response.data.accessToken,
+  response.data.refreshToken
+);
+
+this.snackBar.open('Login Successful!', 'Close', { duration: 3000 });
+this.navigateToDashboard();
+
       },
       error: (error) => {
         console.error('Login Failed:', error);
@@ -232,6 +282,54 @@ teamLeads = this.contributors.filter(c =>
       },
     });
   }
+  //organization drop down code
+  isOrgDropdownOpen = false;
+
+toggleOrgDropdown(event: Event) {
+  event.stopPropagation();
+  this.isOrgDropdownOpen = !this.isOrgDropdownOpen;
+}
+get isChildRouteActive(): boolean {
+  return this.route.firstChild !== null;
+}
+
+isPanelOpen = false;
+
+goToClientLogin() {
+  this.isOrgDropdownOpen = false;
+
+  this.router.navigate(['client-login'], { relativeTo: this.route });
+  this.isPanelOpen = true;
+}
+
+goToClientSignup() {
+  this.isOrgDropdownOpen = false;
+
+  this.router.navigate(['client-signup'], { relativeTo: this.route });
+  this.isPanelOpen = true;
+}
+goToHrLogin() {
+  this.isOrgDropdownOpen = false;
+  this.router.navigate(['hr-login'], { relativeTo: this.route })
+    .then(() => {
+      this.isPanelOpen = true;
+    });
+}
+
+goToHrSignup() {
+  this.isOrgDropdownOpen = false;
+  this.router.navigate(['hr-signup'], { relativeTo: this.route })
+    .then(() => {
+      this.isPanelOpen = true;
+    });
+}
+
+
+closePanel() {
+  this.isPanelOpen = false;
+  this.router.navigate(['/login-main']);
+}
+
 
   LogInToDifferentAccount(): void {
     this.dialog.open(LoginToDiffAccPopupComponent, {
@@ -268,12 +366,27 @@ teamLeads = this.contributors.filter(c =>
     });
   }
 
+  // logout() {
+  //   this.tokenService.clearTokens();
+  //   this.snackBar.open('Logged out successfully.', 'Close', { duration: 10000 });
+  //   this.router.navigate(['/login-main']);
+  // }
+
+
   logout() {
-    this.tokenService.clearTokens();
-    this.isLoggedIn = false;
-    this.username = 'User';
-    this.snackBar.open('Logged out successfully.', 'Close', { duration: 3000 });
-    this.router.navigate(['/']);
+  this.tokenService.clearTokens();
+  localStorage.clear();
+  sessionStorage.clear();
+
+  document.cookie.split(";").forEach((c) => {
+      document.cookie = c
+        .replace(/^ +/, "")
+        .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+    });
+
+  this.snackBar.open('Logged out successfully.', 'Close', { duration: 3000 });
+  this.router.navigateByUrl('/login-main');
+
   }
 
   features = [

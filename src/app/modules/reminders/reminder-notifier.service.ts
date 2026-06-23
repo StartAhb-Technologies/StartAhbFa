@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ReminderService } from './reminder.service';
 import { Reminder } from '../../models/reminder.model';
+import { catchError, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ReminderNotifierService {
@@ -21,12 +22,17 @@ export class ReminderNotifierService {
       }, { once: true });
     }
 
-    setInterval(() => this.checkReminders(), 5000);
+    // setInterval(() => this.checkReminders(), 5000);
   }
 
   private checkReminders(): void {
     const now = new Date();
-    this.reminderService.getReminders().subscribe(reminders => {
+    this.reminderService.getReminders().pipe(
+      catchError(err => {
+        console.error('Error fetching reminders:', err);
+        return of([]);
+      })
+    ).subscribe(reminders => {
       for (const r of reminders) {
         const due = new Date(r.dueDateTime);
         const notifyAt = new Date(due.getTime() - r.notifyBeforeMinutes * 60000);
