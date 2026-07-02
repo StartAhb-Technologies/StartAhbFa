@@ -1,14 +1,15 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ClientService {
-  private readonly registerUrl = 'http://localhost:8080/api/client/register';
-  private readonly loginUrl = 'http://localhost:8088/api/client/login';
-  private readonly profileUrl = 'http://localhost:8080/api/client/profile';
+  private readonly registerUrl = environment.clientRegisterUrl ?? `${environment.baseUrl ?? 'http://localhost:8888'}/api/client/register`;
+  private readonly loginUrl = environment.clientLoginUrl ?? `${environment.baseUrl ?? 'http://localhost:8888'}/api/client/login`;
+  private readonly profileUrl = `${environment.baseUrl ?? 'http://localhost:8888'}/api/client/profile`;
 
   private publicHttp: HttpClient;
 

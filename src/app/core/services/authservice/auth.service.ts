@@ -31,7 +31,7 @@ export class AuthService {
     return decoded.role || (decoded.roles?.length ? decoded.roles[0] : null);
   }
 
-  private apiUrl = environment.apiUrl;
+  private authApiUrl = environment.apiUrl ?? `${environment.baseUrl ?? 'http://localhost:8888'}/auth`;
   private courseUrl = environment.courseUrl;
 
   private userStatusSubject = new BehaviorSubject<string>('ONLINE');
@@ -89,7 +89,7 @@ export class AuthService {
   // ✅ Fixed: accepts any object (SignupRequest shape), not just User model
   register(user: any): Observable<any> {
     return this.http
-      .post<any>(`${this.apiUrl}/register`, user, {
+      .post<any>(`${this.authApiUrl}/register`, user, {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
       })
       .pipe(
@@ -99,7 +99,7 @@ export class AuthService {
   }
 
   login(credentials: { username: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
+    return this.http.post(`${this.authApiUrl}/login`, credentials).pipe(
       map((response: any) => {
         const data = response?.data || response;
         const accessToken = data?.accessToken;
@@ -135,7 +135,7 @@ export class AuthService {
 
     return this.http
       .post<any>(
-        `${this.apiUrl}/refresh-token`,
+        `${this.authApiUrl}/refresh-token`,
         { refreshToken },
         { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) }
       )
@@ -182,7 +182,7 @@ export class AuthService {
 
   refreshToken(): Observable<any> {
     const refreshToken = this.tokenService.getRefreshToken();
-    return this.http.post(`${this.apiUrl}/refresh-token`, { refreshToken });
+    return this.http.post(`${this.authApiUrl}/refresh-token`, { refreshToken });
   }
 
   hasRefreshToken(): boolean {
@@ -226,7 +226,7 @@ export class AuthService {
   googleLogin(googleToken: string): Observable<any> {
     return this.http
       .post<any>(
-        `${this.apiUrl}/google`,
+        `${this.authApiUrl}/google`,
         { googleToken },
         { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) }
       )
@@ -247,7 +247,7 @@ export class AuthService {
     password: string;
   }): Observable<any> {
     return this.http
-      .post(`${this.apiUrl}/switch-account`, credentials, {
+      .post(`${this.authApiUrl}/switch-account`, credentials, {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
       })
       .pipe(
