@@ -5,18 +5,28 @@ import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 import { jwtDecode } from 'jwt-decode';  // ✅ Correct import
 import { Role } from 'src/app/role/role.enum';
 
+import { TimesheetSubNavComponent } from '../timesheet-sub-nav/timesheet-sub-nav.component';
+import { LeaveSubNavComponent } from 'src/app/modules/leave-management/component/leave-sub-nav/leave-sub-nav.component';
+
 @Component({
   selector: 'app-timesheet-navbar',
   standalone: true,
-  imports: [RouterModule, CommonModule],
-  templateUrl: './timesheet-navbar.component.html',
+  imports: [RouterModule, CommonModule, TimesheetSubNavComponent, LeaveSubNavComponent],
+  templateUrl: './timesheet-navbar.component.html', 
   styleUrls: ['./timesheet-navbar.component.scss']
 })
 export class TimesheetNavbarComponent implements OnInit {
-  topNavbarVisible: boolean = true;
-  currentUserRoles: string[] = [];
+  public topNavbarVisible: boolean = true;
+  public currentUserRoles: string[] = [];
+  public activeTab: string = 'home';
+  public activeSubTab: string = 'attendance';
+  public activeLeaveSubTab: string = 'apply-leave';
 
   constructor(private tokenService: TokenService) {}
+
+  public setActiveTab(tabId: string): void {
+    this.activeTab = tabId;
+  }
 
   ngOnInit(): void {
     const token = this.tokenService.getAccessToken();
@@ -79,3 +89,4 @@ export class TimesheetNavbarComponent implements OnInit {
     return this.isAdmin() || this.isManager();
   }
 }
+
