@@ -17,5 +17,9 @@ export const environment = {
   // ✅ Courses
   courseUrl: `${DEFAULT_BASE_URL}/courses`,
   courseModuleUrl: `${DEFAULT_BASE_URL}/api/course-modules`,
-  lessonUrl: `${DEFAULT_BASE_URL}/api/lessons`
+  lessonUrl: `${DEFAULT_BASE_URL}/api/lessons`,
+
+  //personal information
+  personalInformationUrl: `${DEFAULT_BASE_URL}/api/employees`
+  
 };
