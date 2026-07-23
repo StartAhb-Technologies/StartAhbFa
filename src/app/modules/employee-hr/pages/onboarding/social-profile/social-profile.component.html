@@ -1,0 +1,213 @@
+<div class="social-profile-container" *ngIf="employee; else loadingTemplate">
+
+  <!-- LEFT SECTION -->
+  <div class="left-section">
+
+    <!-- Profile Card -->
+    <div class="card profile-card">
+
+      <div class="profile-avatar">
+        {{ getAvatarLetters() }}
+      </div>
+
+      <h2>{{ employee.employeeName }}</h2>
+
+      <h3>{{ employee.company }}</h3>
+
+      <p>{{ employee.department }}</p>
+
+      <h4>{{ employee.employeeCode }}</h4>
+
+      <span>{{ employee.designation }}</span>
+
+    </div>
+
+    <!-- Basic Information -->
+    <div class="card basic-card">
+
+      <h2 class="section-title">
+        Basic Information
+      </h2>
+
+      <div class="signature">
+
+        <label>Signature</label>
+
+        <div class="signature-box">
+
+          {{ employee.signature }}
+
+        </div>
+
+      </div>
+
+      <div class="info-item">
+        <label>Prefix</label>
+        <span>{{ employee.prefix }}</span>
+      </div>
+
+      <div class="info-item">
+        <label>First Name</label>
+        <span>{{ employee.firstName }}</span>
+      </div>
+
+      <div class="info-item">
+        <label>Middle Name</label>
+        <span>{{ employee.middleName || '-' }}</span>
+      </div>
+
+      <div class="info-item">
+        <label>Last Name</label>
+        <span>{{ employee.lastName || '-' }}</span>
+      </div>
+
+      <div class="info-item">
+        <label>Employee Code</label>
+        <span>{{ employee.employeeCode }}</span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT SECTION -->
+
+  <div class="right-section">
+
+    <!-- ABOUT -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <h2>About</h2>
+
+        <button class="menu-btn">
+          ⋮
+        </button>
+
+      </div>
+
+      <p class="about-text">
+
+        {{ employee.about }}
+
+      </p>
+
+    </div>
+
+    <!-- WORK EXPERIENCE -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <h2>Work Experience</h2>
+
+        <button class="menu-btn">
+          ⋮
+        </button>
+
+      </div>
+
+      <p>
+
+        <strong>Total Experience :</strong>
+
+        {{ employee.experience }}
+
+      </p>
+
+      <div class="work-item">
+
+        <strong>
+
+          🏢 {{ employee.workCompany }}
+
+        </strong>
+
+        <span>
+
+          {{ employee.designation }}
+
+        </span>
+
+      </div>
+
+    </div>
+
+    <!-- EDUCATION -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <h2>Education</h2>
+
+        <button class="menu-btn">
+          ⋮
+        </button>
+
+      </div>
+
+      <div class="education-item">
+
+        <strong>
+
+          🎓 {{ employee.education }}
+
+        </strong>
+
+        <span>
+
+          {{ employee.qualification }}
+
+        </span>
+
+        <small>
+
+          Year Of Passing {{ employee.passingYear }}
+
+        </small>
+
+      </div>
+
+    </div>
+
+    <!-- HOBBIES -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <h2>Hobbies</h2>
+
+        <button class="menu-btn">
+          ⋮
+        </button>
+
+      </div>
+
+      <ul class="hobby-list">
+
+        <li *ngFor="let hobby of getHobbies()">
+          {{ hobby }}
+        </li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</div>
+
+<ng-template #loadingTemplate>
+
+  <div style="padding:40px;text-align:center">
+
+    Loading Social Profile...
+
+  </div>
+
+</ng-template>
