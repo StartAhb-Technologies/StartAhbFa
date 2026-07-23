@@ -9,7 +9,7 @@ import {
 import { Router } from '@angular/router';
 import { ClientService } from 'src/app/core/services/client/clientservice.service';
 import { TokenService } from 'src/app/core/services/tokenservice/token.service';
-import { jwtDecode } from 'jwt-decode';
+import {jwtDecode} from 'jwt-decode';
 
 @Component({
   selector: 'app-loginclient',
@@ -76,10 +76,11 @@ export class LoginclientComponent implements OnInit {
           localStorage.setItem('role', role);
         }
 
+        // ✅ Extract and save userId so page endpoints don't request '/null'
         try {
-          const decoded: any = jwtDecode(token);
-          if (decoded && decoded.id) {
-            localStorage.setItem('userId', decoded.id);
+          const decodedToken: any = jwtDecode(token);
+          if (decodedToken && decodedToken.id) {
+            localStorage.setItem('userId', decodedToken.id);
           }
         } catch (e) {
           console.error('Failed to decode JWT token', e);
