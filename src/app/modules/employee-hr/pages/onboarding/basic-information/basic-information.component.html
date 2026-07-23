@@ -1,1 +1,629 @@
-<p>basic-information works!</p>
+<div class="basic-information-page">
+
+  <!-- ==========================================
+       LEFT PROFILE CARD
+  =========================================== -->
+
+  <aside class="profile-card">
+
+    <!-- Profile Image -->
+
+    <div class="profile-image-section">
+
+      <div class="profile-image-wrapper">
+
+        <img
+          class="profile-image"
+          [src]="employee.profileImage || defaultProfileImage"
+          alt="Employee Photo"
+        />
+
+        <!-- Upload -->
+
+        <label
+          *ngIf="isEditMode"
+          class="upload-photo-btn"
+          title="Upload Photo">
+
+          📷
+
+          <input
+            hidden
+            type="file"
+            accept="image/*"
+            (change)="onImageSelected($event)" />
+
+        </label>
+
+        <!-- Delete -->
+
+        <button
+          *ngIf="
+            isEditMode &&
+            employee.profileImage !== defaultProfileImage
+          "
+          type="button"
+          class="remove-photo-btn"
+          (click)="deleteProfileImage()">
+
+          ✕
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Employee Details -->
+
+    <div class="employee-details">
+
+      <h2>
+
+        {{ employee.firstName || 'Employee' }}
+
+        {{ employee.lastName }}
+
+      </h2>
+
+      <p class="company-name">
+
+        Purview India Consulting & Services LLP
+
+      </p>
+
+      <span class="employee-code">
+
+        {{ employee.employeeCode || '--' }}
+
+      </span>
+
+    </div>
+
+    <!-- Divider -->
+
+    <div class="profile-divider"></div>
+
+    <!-- Signature -->
+
+    <div class="signature-section">
+
+      <div class="signature-header">
+
+        <div>
+
+          <h3>Signature</h3>
+
+          <small>
+            Digital Signature
+          </small>
+
+        </div>
+
+        <button
+          *ngIf="
+            isEditMode &&
+            !isSignatureEditMode
+          "
+          class="signature-edit-btn"
+          (click)="editSignature()">
+
+          Edit
+
+        </button>
+
+      </div>
+
+      <!-- Preview -->
+
+      <div class="signature-preview">
+
+        <img
+          *ngIf="employee.signature"
+          [src]="employee.signature"
+          class="signature-image"
+          alt="Signature">
+
+        <div
+          *ngIf="!employee.signature"
+          class="empty-signature">
+
+          <span class="signature-icon">
+
+            ✍
+
+          </span>
+
+          <p>
+
+            No Signature Uploaded
+
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- Edit Actions -->
+
+      <div
+        *ngIf="
+          isEditMode &&
+          isSignatureEditMode
+        "
+        class="signature-actions">
+
+        <label class="signature-upload-btn">
+
+          Upload Signature
+
+          <input
+            hidden
+            type="file"
+            accept="image/*"
+            (change)="onSignatureSelected($event)" />
+
+        </label>
+
+        <button
+          class="signature-delete-btn"
+          (click)="deleteSignature()">
+
+          Delete
+
+        </button>
+
+      </div>
+
+      <div
+        *ngIf="
+          isEditMode &&
+          isSignatureEditMode
+        "
+        class="signature-footer">
+
+        <button
+          class="save-signature-btn"
+          (click)="saveSignatureEdit()">
+
+          Save
+
+        </button>
+
+        <button
+          class="cancel-signature-btn"
+          (click)="cancelSignatureEdit()">
+
+          Cancel
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- ==========================================
+       RIGHT CONTENT STARTS HERE
+  =========================================== -->
+
+  <section class="basic-information-card">
+  <!-- ==========================================
+       HEADER
+  =========================================== -->
+
+  <div class="title-bar">
+
+    <div>
+
+      <h2>Basic Information</h2>
+
+      <p>
+        Manage employee personal and professional details.
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- ==========================================
+       SUCCESS MESSAGE
+  =========================================== -->
+
+  <div
+    *ngIf="successMessage"
+    class="success-message">
+
+    ✓ {{ successMessage }}
+
+  </div>
+
+
+  <!-- ==========================================
+       ERROR MESSAGE
+  =========================================== -->
+
+  <div
+    *ngIf="errorMessage"
+    class="error-message">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- ==========================================
+       FORM
+  =========================================== -->
+
+  <div class="basic-form">
+
+
+    <!-- Prefix -->
+
+    <div class="form-group">
+
+      <label>Prefix</label>
+
+      <select
+        [(ngModel)]="employee.prefix"
+        [disabled]="!isEditMode">
+
+        <option
+          *ngFor="let prefix of prefixes"
+          [value]="prefix">
+
+          {{ prefix }}
+
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- First Name -->
+
+    <div class="form-group">
+
+      <label>
+
+        First Name
+
+        <span class="required">*</span>
+
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="employee.firstName"
+        [disabled]="!isEditMode">
+
+    </div>
+
+
+    <!-- Middle Name -->
+
+    <div class="form-group">
+
+      <label>
+
+        Middle Name
+
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="employee.middleName"
+        [disabled]="!isEditMode">
+
+    </div>
+
+
+    <!-- Last Name -->
+
+    <div class="form-group">
+
+      <label>
+
+        Last Name
+
+        <span class="required">*</span>
+
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="employee.lastName"
+        [disabled]="!isEditMode">
+
+    </div>
+
+
+    <!-- Employee Code -->
+
+    <div class="form-group">
+
+      <label>
+
+        Employee Code
+
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="employee.employeeCode"
+        [disabled]="!isEditMode">
+
+    </div>
+
+
+    <!-- Date of Birth -->
+
+    <div class="form-group">
+
+      <label>
+
+        Date of Birth
+
+      </label>
+
+      <input
+        type="date"
+        [(ngModel)]="employee.dateOfBirth"
+        [disabled]="!isEditMode">
+
+    </div>
+
+
+    <!-- Gender -->
+
+    <div class="form-group">
+
+      <label>
+
+        Gender
+
+      </label>
+
+      <select
+        [(ngModel)]="employee.gender"
+        [disabled]="!isEditMode">
+
+        <option
+          *ngFor="let gender of genders"
+          [value]="gender">
+
+          {{ gender }}
+
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Blood Group -->
+
+    <div class="form-group">
+
+      <label>
+
+        Blood Group
+
+      </label>
+
+      <select
+        [(ngModel)]="employee.bloodGroup"
+        [disabled]="!isEditMode">
+
+        <option
+          *ngFor="let group of bloodGroups"
+          [value]="group">
+
+          {{ group }}
+
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Nationality -->
+
+    <div class="form-group">
+
+      <label>
+
+        Nationality
+
+      </label>
+
+      <select
+        [(ngModel)]="employee.nationality"
+        [disabled]="!isEditMode">
+
+        <option
+          *ngFor="let nation of nationalities"
+          [value]="nation">
+
+          {{ nation }}
+
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Work Email -->
+
+    <div class="form-group full-width">
+
+      <label>
+
+        Work Email
+
+      </label>
+
+      <input
+        type="email"
+        [(ngModel)]="employee.workEmail"
+        [disabled]="!isEditMode">
+
+    </div>
+
+
+    <!-- ISD -->
+
+    <div class="form-group">
+
+      <label>
+
+        ISD Code
+
+      </label>
+
+      <select [disabled]="!isEditMode">
+
+        <option
+          *ngFor="let code of isdCodes">
+
+          {{ code }}
+
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Mobile -->
+
+    <div class="form-group">
+
+      <label>
+
+        Mobile Number
+
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="employee.mobileNumber"
+        [disabled]="!isEditMode">
+
+    </div>
+
+
+    <!-- Skill -->
+
+    <div class="form-group">
+
+      <label>
+
+        Skill Type
+
+      </label>
+
+      <select
+        [(ngModel)]="employee.skillType"
+        [disabled]="!isEditMode">
+
+        <option
+          *ngFor="let skill of skillTypes"
+          [value]="skill">
+
+          {{ skill }}
+
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- Biometric -->
+
+    <div class="form-group">
+
+      <label>
+
+        Biometric ID
+
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="employee.biometricId"
+        [disabled]="!isEditMode">
+
+    </div>
+      <!-- ==========================================
+         ACTION BUTTONS
+    =========================================== -->
+
+    <div class="button-section">
+
+      <!-- Edit -->
+
+      <button
+        *ngIf="!isEditMode"
+        type="button"
+        class="edit-btn"
+        (click)="editProfile()">
+
+        Edit Profile
+
+      </button>
+
+
+      <!-- Save / Cancel -->
+
+      <div
+        *ngIf="isEditMode"
+        class="action-buttons">
+
+        <button
+          type="button"
+          class="save-btn"
+          [disabled]="isSaving"
+          (click)="saveProfile()">
+
+          <span *ngIf="!isSaving">
+
+            Save Changes
+
+          </span>
+
+          <span *ngIf="isSaving">
+
+            Saving...
+
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isSaving"
+          (click)="cancelEdit()">
+
+          Cancel
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+</div>  

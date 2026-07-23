@@ -25,10 +25,14 @@
 
   <div class="submenu" *ngIf="isOnboardingOpen">
 
-  <a routerLink="/my-hr-space/basic-information"
-     routerLinkActive="active-link">
-    Basic Information
-  </a>
+  <a
+  routerLink="/my-hr-space/basic-information"
+  routerLinkActive="active-link"
+  [routerLinkActiveOptions]="{ exact: true }"
+  (click)="closeSidebar()"
+>
+  Basic Information
+</a>
 
   <a href="javascript:void(0)">Personal Information</a>
 

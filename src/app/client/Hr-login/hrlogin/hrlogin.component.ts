@@ -9,6 +9,7 @@ import {
 import { Router } from '@angular/router';
 import { HrService } from 'src/app/core/services/hr/hrservice.service';
 import { TokenService } from 'src/app/core/services/tokenservice/token.service';
+import {jwtDecode} from 'jwt-decode';
 
 @Component({
   selector: 'app-hrlogin',
@@ -76,6 +77,18 @@ export class HrloginComponent implements OnInit {
         if (role) {
           localStorage.setItem('role', role);
         }
+
+        // ✅ Extract and save userId so page endpoints don't request '/null'
+        try {
+          const decodedToken: any = jwtDecode(token);
+          if (decodedToken && decodedToken.id) {
+            localStorage.setItem('userId', decodedToken.id);
+          }
+        } catch (e) {
+          console.error('Failed to decode JWT token', e);
+        }
+
+
 
         this.router.navigate(['/layout/dashboard']).then((navigated) => {
           if (!navigated) {

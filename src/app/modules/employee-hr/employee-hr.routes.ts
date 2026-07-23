@@ -33,11 +33,11 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
     data: { animation: 'onboarding' },
   },
   {
-  path: 'basic-information',
+   path: 'basic-information',
   component: BasicInformationComponent,
   data: { animation: 'basic-information' },
-},
-
+  }
+      ,
       {
         path: 'add-user-profile',
         component: AddUserProfileComponent,
