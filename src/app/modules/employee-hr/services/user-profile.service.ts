@@ -21,7 +21,7 @@ import {
   providedIn: 'root',
 })
 export class UserProfileService {
-  private readonly baseUrl = 'http://localhost:8088/api/profile';
+  private readonly baseUrl = 'http://localhost:8888/api/profile';
 
   constructor(private http: HttpClient) {}
 
@@ -168,4 +168,42 @@ export class UserProfileService {
       .post<UserEmergencyResponse>(`${this.baseUrl}/emergency`, payload)
       .pipe(map((res) => this.unwrapResponse<UserEmergencyResponse>(res) as UserEmergencyResponse));
   }
+
+  getMyBank(): Observable<UserBankResponse> {
+    return this.http
+      .get<UserBankResponse>(`${this.baseUrl}/me/bank`)
+      .pipe(map((res) => this.unwrapResponse<UserBankResponse>(res) as UserBankResponse));
+  }
+
+  updateMyBank(payload: UserBankRequest): Observable<UserBankResponse> {
+    return this.http
+      .put<UserBankResponse>(`${this.baseUrl}/me/bank`, payload)
+      .pipe(map((res) => this.unwrapResponse<UserBankResponse>(res) as UserBankResponse));
+  }
+}
+
+export interface BankDetail {
+  payMode: string;
+  bankName: string;
+  branchName: string;
+  ifscCode: string;
+  accountNumber: string;
+}
+
+export interface ReimbursementBankDetail {
+  sameAsSalary: boolean;
+  payMode: string;
+  bankName: string;
+  branchName: string;
+  ifscCode: string;
+  accountNumber: string;
+}
+
+export interface UserBankRequest {
+  salaryBank: BankDetail;
+  reimbursementBank: ReimbursementBankDetail;
+}
+
+export interface UserBankResponse extends UserBankRequest {
+  userId?: number;
 }

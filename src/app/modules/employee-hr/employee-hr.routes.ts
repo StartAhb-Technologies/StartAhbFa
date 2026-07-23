@@ -43,6 +43,11 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
   component: SocialProfileComponent,
   data: { animation: 'social-profile' },
 },
+  {
+    path: 'bank-information',
+    component: BankInformationComponent,
+    data: { animation: 'bank-information' },
+  },
 
       {
         path: 'add-user-profile',
