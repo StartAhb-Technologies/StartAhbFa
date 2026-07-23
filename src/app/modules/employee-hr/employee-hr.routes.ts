@@ -10,7 +10,7 @@ import { AddUserProfileComponent } from './pages/add-user-profile/add-user-profi
 import { UserDetailsComponent } from './pages/user-details/user-details.component';
 import { OnboardingComponent } from './pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './pages/onboarding/basic-information/basic-information.component';
-
+import { EmployeeOtherDetailsComponent } from './pages/onboarding/employee-other-details/employee-other-details.component';
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
     path: '',
@@ -28,15 +28,20 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         data: { animation: 'profile' },
       },
       {
-    path: 'onboarding',
-    component: OnboardingComponent,
-    data: { animation: 'onboarding' },
-  },
-  {
-  path: 'basic-information',
-  component: BasicInformationComponent,
-  data: { animation: 'basic-information' },
-},
+        path: 'onboarding',
+        component: OnboardingComponent,
+        data: { animation: 'onboarding' },
+      },
+      {
+        path: 'basic-information',
+        component: BasicInformationComponent,
+        data: { animation: 'basic-information' },
+      },
+       {
+        path: 'employee-other-details',
+        component: EmployeeOtherDetailsComponent,
+        data: { animation: 'employee-other-details' },
+      },
 
       {
         path: 'add-user-profile',
@@ -68,6 +73,7 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         component: EmployeeHrHelpdeskComponent,
         data: { animation: 'helpdesk' },
       },
+     
     ],
   },
 ];

@@ -24,8 +24,8 @@ const env = environment as EnvironmentLike;
 //   console.log('Resolved Employee HR API Base URL:', resolvedBaseUrl);
 
 
-export const EMPLOYEE_HR_BASE_URL = env.baseUrl;
+export const EMPLOYEE_HR_BASE_URL = environment.baseUrl                                                 ;
 console.log('Employee HR API Base URL from Config:', EMPLOYEE_HR_BASE_URL);
 
-export const EMPLOYEE_HR_ME_BASE_URL = `${EMPLOYEE_HR_BASE_URL}/api/v1/permissions`;
+export const EMPLOYEE_HR_ME_BASE_URL = EMPLOYEE_HR_BASE_URL;
 console.log("Employee HR 'Me' API Base URL:", EMPLOYEE_HR_ME_BASE_URL);
