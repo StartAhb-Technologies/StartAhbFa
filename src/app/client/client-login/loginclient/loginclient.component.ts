@@ -9,6 +9,7 @@ import {
 import { Router } from '@angular/router';
 import { ClientService } from 'src/app/core/services/client/clientservice.service';
 import { TokenService } from 'src/app/core/services/tokenservice/token.service';
+import { jwtDecode } from 'jwt-decode';
 
 @Component({
   selector: 'app-loginclient',
@@ -73,6 +74,15 @@ export class LoginclientComponent implements OnInit {
         const role = this.extractRole(res, token);
         if (role) {
           localStorage.setItem('role', role);
+        }
+
+        try {
+          const decoded: any = jwtDecode(token);
+          if (decoded && decoded.id) {
+            localStorage.setItem('userId', decoded.id);
+          }
+        } catch (e) {
+          console.error('Failed to decode JWT token', e);
         }
 
         const clientCode = res?.data?.clientCode || res?.clientCode;

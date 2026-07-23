@@ -1,0 +1,190 @@
+<div class="bank-info-container">
+  <form [formGroup]="bankForm" (ngSubmit)="onSave()">
+
+    <!-- Section: Bank Information Header -->
+    <div class="section-banner">
+      <span>Bank Information</span>
+    </div>
+
+    <!-- Salary Bank Grid (3 Columns) -->
+    <div class="form-grid" formGroupName="salaryBank">
+      <!-- Salary Pay Mode -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Salary Pay Mode</label>
+        <div class="input-wrapper">
+          <select formControlName="payMode">
+            <option value="" disabled>Select Pay Mode</option>
+            <option *ngFor="let mode of payModes" [value]="mode">{{ mode }}</option>
+          </select>
+          <span class="select-arrow">&#9662;</span>
+        </div>
+        <div *ngIf="salaryGroup.get('payMode')?.touched && salaryGroup.get('payMode')?.invalid" class="error-msg">
+          Pay Mode is required.
+        </div>
+      </div>
+
+      <!-- Salary Bank Name -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Salary Bank Name</label>
+        <div class="input-wrapper">
+          <select formControlName="bankName">
+            <option value="" disabled>Select Bank</option>
+            <option *ngFor="let bank of banks" [value]="bank">{{ bank }}</option>
+          </select>
+          <span class="select-arrow">&#9662;</span>
+        </div>
+        <div *ngIf="salaryGroup.get('bankName')?.touched && salaryGroup.get('bankName')?.invalid" class="error-msg">
+          Bank Name is required.
+        </div>
+      </div>
+
+      <!-- Salary Branch Name -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Salary Branch Name</label>
+        <div class="input-wrapper">
+          <input type="text" formControlName="branchName" placeholder="Enter Branch Name">
+        </div>
+        <div *ngIf="salaryGroup.get('branchName')?.touched && salaryGroup.get('branchName')?.invalid" class="error-msg">
+          Branch Name is required.
+        </div>
+      </div>
+
+      <!-- Salary IFSC Code -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Salary IFSC Code</label>
+        <div class="input-wrapper">
+          <input type="text" formControlName="ifscCode" placeholder="Enter IFSC Code" style="text-transform: uppercase;">
+        </div>
+        <div *ngIf="salaryGroup.get('ifscCode')?.touched" class="error-msg">
+          <span *ngIf="salaryGroup.get('ifscCode')?.errors?.['required']">IFSC Code is required.</span>
+          <span *ngIf="salaryGroup.get('ifscCode')?.errors?.['pattern']">Invalid IFSC Code format.</span>
+        </div>
+      </div>
+
+      <!-- Salary Account Number -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Salary Account Number</label>
+        <div class="input-wrapper">
+          <input [type]="isEditMode ? 'password' : 'text'" formControlName="accountNumber" placeholder="Enter Account Number">
+        </div>
+        <div *ngIf="salaryGroup.get('accountNumber')?.touched" class="error-msg">
+          <span *ngIf="salaryGroup.get('accountNumber')?.errors?.['required']">Account Number is required.</span>
+          <span *ngIf="salaryGroup.get('accountNumber')?.errors?.['pattern']">Account Number must contain digits only.</span>
+        </div>
+      </div>
+
+      <!-- Confirm Salary Account Number -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Confirm Salary Account Number</label>
+        <div class="input-wrapper">
+          <input type="text" formControlName="confirmAccountNumber" placeholder="Confirm Account Number">
+        </div>
+        <div *ngIf="salaryGroup.get('confirmAccountNumber')?.touched" class="error-msg">
+          <span *ngIf="salaryGroup.get('confirmAccountNumber')?.errors?.['required']">Confirm Account Number is required.</span>
+          <span *ngIf="salaryGroup.errors?.['mustMatch'] && !confirmAccountNumberInvalid">Account numbers must match.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Reimbursement Header with Same as salary checkbox -->
+    <div class="section-banner flex-banner" formGroupName="reimbursementBank">
+      <span>Reimbursement</span>
+      <div class="checkbox-container">
+        <input type="checkbox" id="sameAsSalaryCheckbox" formControlName="sameAsSalary">
+        <label for="sameAsSalaryCheckbox" class="checkbox-label">Same as salary</label>
+      </div>
+    </div>
+
+    <!-- Reimbursement Bank Grid (3 Columns) -->
+    <div class="form-grid" formGroupName="reimbursementBank">
+      <!-- Reimbursement Pay Mode -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Reimbursement Pay Mode</label>
+        <div class="input-wrapper">
+          <select formControlName="payMode">
+            <option value="" disabled>Select Pay Mode</option>
+            <option *ngFor="let mode of payModes" [value]="mode">{{ mode }}</option>
+          </select>
+          <span class="select-arrow" *ngIf="isEditMode && !reimbursementGroup.get('sameAsSalary')?.value">&#9662;</span>
+        </div>
+        <div *ngIf="reimbursementGroup.get('payMode')?.touched && reimbursementGroup.get('payMode')?.invalid" class="error-msg">
+          Pay Mode is required.
+        </div>
+      </div>
+
+      <!-- Reimbursement Bank Name -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Reimbursement Bank Name</label>
+        <div class="input-wrapper">
+          <select formControlName="bankName">
+            <option value="" disabled>Select Bank</option>
+            <option *ngFor="let bank of banks" [value]="bank">{{ bank }}</option>
+          </select>
+          <span class="select-arrow" *ngIf="isEditMode && !reimbursementGroup.get('sameAsSalary')?.value">&#9662;</span>
+        </div>
+        <div *ngIf="reimbursementGroup.get('bankName')?.touched && reimbursementGroup.get('bankName')?.invalid" class="error-msg">
+          Bank Name is required.
+        </div>
+      </div>
+
+      <!-- Reimbursement Branch Name -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Reimbursement Branch Name</label>
+        <div class="input-wrapper">
+          <input type="text" formControlName="branchName" placeholder="Enter Branch Name">
+        </div>
+        <div *ngIf="reimbursementGroup.get('branchName')?.touched && reimbursementGroup.get('branchName')?.invalid" class="error-msg">
+          Branch Name is required.
+        </div>
+      </div>
+
+      <!-- Reimbursement IFSC Code -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Reimbursement IFSC Code</label>
+        <div class="input-wrapper">
+          <input type="text" formControlName="ifscCode" placeholder="Enter IFSC Code" style="text-transform: uppercase;">
+        </div>
+        <div *ngIf="reimbursementGroup.get('ifscCode')?.touched" class="error-msg">
+          <span *ngIf="reimbursementGroup.get('ifscCode')?.errors?.['required']">IFSC Code is required.</span>
+          <span *ngIf="reimbursementGroup.get('ifscCode')?.errors?.['pattern']">Invalid IFSC Code format.</span>
+        </div>
+      </div>
+
+      <!-- Reimbursement Account Number -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Reimbursement Account Number</label>
+        <div class="input-wrapper">
+          <input [type]="isEditMode && !reimbursementGroup.get('sameAsSalary')?.value ? 'password' : 'text'" formControlName="accountNumber" placeholder="Enter Account Number">
+        </div>
+        <div *ngIf="reimbursementGroup.get('accountNumber')?.touched" class="error-msg">
+          <span *ngIf="reimbursementGroup.get('accountNumber')?.errors?.['required']">Account Number is required.</span>
+          <span *ngIf="reimbursementGroup.get('accountNumber')?.errors?.['pattern']">Account Number must contain digits only.</span>
+        </div>
+      </div>
+
+      <!-- Confirm Reimbursement Ac Number -->
+      <div class="form-group">
+        <label><span class="asterisk">*</span>Confirm Reimbursement Ac Number</label>
+        <div class="input-wrapper">
+          <input type="text" formControlName="confirmAccountNumber" placeholder="Confirm Account Number">
+        </div>
+        <div *ngIf="reimbursementGroup.get('confirmAccountNumber')?.touched" class="error-msg">
+          <span *ngIf="reimbursementGroup.get('confirmAccountNumber')?.errors?.['required']">Confirm Account Number is required.</span>
+          <span *ngIf="reimbursementGroup.errors?.['mustMatch'] && !reimbursementConfirmInvalid">Account numbers must match.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons (Edit / Save / Cancel) -->
+    <div class="action-row">
+      <button *ngIf="!isEditMode" type="button" class="btn btn-edit" (click)="onEdit()">Edit</button>
+      <ng-container *ngIf="isEditMode">
+        <button type="submit" class="btn btn-save" [disabled]="isSaving || bankForm.invalid">
+          {{ isSaving ? 'Saving...' : 'Save' }}
+        </button>
+        <button type="button" class="btn btn-cancel" (click)="onCancel()" [disabled]="isSaving">Cancel</button>
+      </ng-container>
+    </div>
+
+  </form>
+</div>

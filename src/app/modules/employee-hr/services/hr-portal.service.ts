@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, EMPTY } from 'rxjs';
 import { EMPLOYEE_HR_ME_BASE_URL } from '../config/employee-hr-api.config';
 
 export type LeaveType = 'Sick' | 'Casual' | 'Earned';
@@ -130,30 +130,50 @@ export class HrPortalService {
   
   constructor(private readonly http: HttpClient) {}
 
+  private getValidUserId(): string | null {
+    const id = localStorage.getItem('userId');
+    if (!id || id === 'null' || id === 'undefined') {
+      console.warn('[HrPortalService] No valid userId found in localStorage. Request cancelled.');
+      return null;
+    }
+    return id;
+  }
+
   getMyProfile(): Observable<EmployeeProfile> {
-    console.log('Fetching employee profile from API:', `${this.employeeMeBase}/employee/${localStorage.getItem('userId')}/sections`);
-    return this.http.get<EmployeeProfile>(`${this.employeeMeBase}/employee/${localStorage.getItem('userId')}/sections`);
+    const userId = this.getValidUserId();
+    if (!userId) return EMPTY;
+    return this.http.get<EmployeeProfile>(`${this.employeeMeBase}/employee/${userId}/sections`);
   }
 
   updateMyProfile(payload: EmployeeProfileUpdatePayload): Observable<EmployeeProfile | null> {
-    return this.http.patch<EmployeeProfile | null>(`${this.employeeMeBase}/profile/${localStorage.getItem('userId')}`, payload);
+    const userId = this.getValidUserId();
+    if (!userId) return EMPTY;
+    return this.http.patch<EmployeeProfile | null>(`${this.employeeMeBase}/profile/${userId}`, payload);
   }
 
   getLeaveAndAttendance(): Observable<LeaveAndAttendanceDto> {
-    return this.http.get<LeaveAndAttendanceDto>(`${this.employeeMeBase}/leaves/attendance/${localStorage.getItem('userId')}`);
+    const userId = this.getValidUserId();
+    if (!userId) return EMPTY;
+    return this.http.get<LeaveAndAttendanceDto>(`${this.employeeMeBase}/leaves/attendance/${userId}`);
   }
 
   requestLeave(payload: LeaveRequestPayload): Observable<LeaveRequestResponse> {
-    return this.http.post<LeaveRequestResponse>(`${this.employeeMeBase}/leaves/request/${localStorage.getItem('userId')}`, payload);
+    const userId = this.getValidUserId();
+    if (!userId) return EMPTY;
+    return this.http.post<LeaveRequestResponse>(`${this.employeeMeBase}/leaves/request/${userId}`, payload);
   }
 
   getPayrollPayslips(lastMonths: number = 12): Observable<PayslipDto[]> {
+    const userId = this.getValidUserId();
+    if (!userId) return EMPTY;
     const params = new HttpParams().set('months', lastMonths);
-    return this.http.get<PayslipDto[]>(`${this.employeeMeBase}/payroll/payslips/${localStorage.getItem('userId')}`, { params });
+    return this.http.get<PayslipDto[]>(`${this.employeeMeBase}/payroll/payslips/${userId}`, { params });
   }
 
   downloadPayslipPdf(payslipId: string): Observable<Blob> {
-    return this.http.get(`${this.employeeMeBase}/payroll/payslips/${localStorage.getItem('userId')}/${payslipId}/download`, {
+    const userId = this.getValidUserId();
+    if (!userId) return EMPTY;
+    return this.http.get(`${this.employeeMeBase}/payroll/payslips/${userId}/${payslipId}/download`, {
       responseType: 'blob',
     });
   }

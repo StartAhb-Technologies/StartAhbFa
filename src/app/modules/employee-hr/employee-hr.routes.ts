@@ -10,6 +10,7 @@ import { AddUserProfileComponent } from './pages/add-user-profile/add-user-profi
 import { UserDetailsComponent } from './pages/user-details/user-details.component';
 import { OnboardingComponent } from './pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './pages/onboarding/basic-information/basic-information.component';
+import { BankInformationComponent } from './pages/onboarding/bank-information/bank-information.component';
 
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
@@ -37,6 +38,11 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
   component: BasicInformationComponent,
   data: { animation: 'basic-information' },
 },
+  {
+    path: 'bank-information',
+    component: BankInformationComponent,
+    data: { animation: 'bank-information' },
+  },
 
       {
         path: 'add-user-profile',
