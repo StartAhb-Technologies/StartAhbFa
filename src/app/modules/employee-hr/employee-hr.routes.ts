@@ -11,6 +11,7 @@ import { UserDetailsComponent } from './pages/user-details/user-details.componen
 import { OnboardingComponent } from './pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './pages/onboarding/basic-information/basic-information.component';
 import { PersonalInformationComponent } from './pages/onboarding/personal-information/personal-information.component';
+import { SocialProfileComponent } from './pages/onboarding/social-profile/social-profile.component';
 
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
@@ -38,6 +39,16 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
   component: BasicInformationComponent,
   data: { animation: 'basic-information' },
 },
+{
+  path: 'social-profile',
+  component: SocialProfileComponent,
+  data: { animation: 'social-profile' },
+},
+  {
+    path: 'bank-information',
+    component: BankInformationComponent,
+    data: { animation: 'bank-information' },
+  },
 
       {
         path: 'add-user-profile',

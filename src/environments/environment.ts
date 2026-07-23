@@ -22,4 +22,6 @@ export const environment = {
   //personal information
   personalInformationUrl: `${DEFAULT_BASE_URL}/api/employees`
   
+  // ✅ Social Profile
+  socialProfileUrl: `${DEFAULT_BASE_URL}/api/social-profile`
 };
