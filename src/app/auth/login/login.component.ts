@@ -120,7 +120,16 @@ export class LoginComponent implements OnInit, AfterViewInit {
           // Store tokens
           const data = response?.data || response;
           this.tokenService.storeTokens(data.accessToken, data.refreshToken);
+          const token = data.accessToken;
 
+const decoded: any = jwtDecode(token);
+
+console.log('Decoded JWT', decoded);
+
+localStorage.setItem(
+  'loggedUser',
+  JSON.stringify(decoded)
+);
           this.snackBar.open('Login Successful!', 'Close', {
             duration: 3000,
             panelClass: ['success-snackbar'],
