@@ -34,7 +34,11 @@
   Basic Information
 </a>
 
-  <a href="javascript:void(0)">Personal Information</a>
+  <a routerLink="/my-hr-space/personal-information"
+     routerLinkActive="active-link"
+     (click)="closeSidebar()">
+     Personal Information
+  </a>
 
   <a href="javascript:void(0)">Family Information</a>
 
@@ -44,11 +48,19 @@
 
   <a href="javascript:void(0)">Employee Other Details</a>
 
-  <a href="javascript:void(0)">Bank</a>
+  <a routerLink="/my-hr-space/bank-information" routerLinkActive="active-link">
+    Bank
+  </a>
 
   <a href="javascript:void(0)">Previous Employer Details</a>
 
-  <a href="javascript:void(0)">Social Profile</a>
+  <a
+  routerLink="/my-hr-space/social-profile"
+  routerLinkActive="active-link"
+  (click)="closeSidebar()"
+>
+  Social Profile
+</a>
 
 </div>
 
