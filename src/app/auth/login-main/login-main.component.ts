@@ -226,10 +226,10 @@ get username(): string {
     if(header) {
       if (st > this.lastScrollTop && st > header.offsetHeight) {
         // Downscroll, hide header
-        header.classList.add(header, 'hidden');
+        header.classList.add('hidden');
       } else {
         // Upscroll or at the very top, show header
-        header.classList.remove(header, 'hidden');
+        header.classList.remove('hidden');
       }
     }
     this.lastScrollTop = st <= 0 ? 0 : st; // For Mobile or negative scrolling

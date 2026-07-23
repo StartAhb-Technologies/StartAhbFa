@@ -16,6 +16,42 @@
 
       <nav class="sidebar-nav" aria-label="My HR Space menu">
         <a routerLink="/my-hr-space/home" routerLinkActive="active-link" (click)="closeSidebar()">Home</a>
+        <div class="dropdown">
+
+  <a class="dropdown-title" (click)="toggleOnboarding()">
+  <span>Onboarding</span>
+  <span>{{ isOnboardingOpen ? '▲' : '▼' }}</span>
+</a>
+
+  <div class="submenu" *ngIf="isOnboardingOpen">
+
+  <a routerLink="/my-hr-space/basic-information"
+     routerLinkActive="active-link">
+    Basic Information
+  </a>
+
+  <a href="javascript:void(0)">Personal Information</a>
+
+  <a href="javascript:void(0)">Family Information</a>
+
+  <a href="javascript:void(0)">Professional Information</a>
+
+  <a href="javascript:void(0)">Health Insurance</a>
+
+  <a href="javascript:void(0)">Employee Other Details</a>
+
+  <a routerLink="/my-hr-space/bank-information" routerLinkActive="active-link">
+    Bank
+  </a>
+
+  <a href="javascript:void(0)">Previous Employer Details</a>
+
+  <a href="javascript:void(0)">Social Profile</a>
+
+</div>
+
+</div>
+        
         <a routerLink="/my-hr-space/profile" routerLinkActive="active-link" (click)="closeSidebar()">Profile</a>
         <a routerLink="/my-hr-space/add-user-profile" routerLinkActive="active-link" (click)="closeSidebar()">Add User Profile</a>
         <a routerLink="/my-hr-space/user-details" routerLinkActive="active-link" (click)="closeSidebar()">Get User Details</a>

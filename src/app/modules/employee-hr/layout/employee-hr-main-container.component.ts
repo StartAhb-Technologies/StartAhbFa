@@ -13,6 +13,10 @@ import { routeFadeAnimation } from 'src/app/shared/animations/route-animations';
 })
 export class EmployeeHrMainContainerComponent {
   isSidebarOpen = false;
+   isOnboardingOpen = false;
+   toggleOnboarding() {
+    this.isOnboardingOpen = !this.isOnboardingOpen;
+  }
 
   toggleSidebar(): void {
     this.isSidebarOpen = !this.isSidebarOpen;

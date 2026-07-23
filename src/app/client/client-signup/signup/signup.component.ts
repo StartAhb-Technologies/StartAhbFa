@@ -87,22 +87,31 @@ export class SignupComponent implements OnInit {
     }
 
     const formData = new FormData();
+    const companyName = this.clientForm.value.companyName?.trim() ?? '';
+    const email = this.clientForm.value.email?.trim() ?? '';
+    const countryCode = this.clientForm.value.countryCode ?? '';
+    const mobile = this.clientForm.value.mobile?.trim() ?? '';
+    const fullMobile = `${countryCode}${mobile}`;
 
-    formData.append('companyName', this.clientForm.value.companyName);
-    formData.append('email', this.clientForm.value.email);
+    this.appendText(formData, 'companyName', companyName);
+    this.appendText(formData, 'email', email);
+    this.appendText(formData, 'countryCode', countryCode);
+    this.appendText(formData, 'mobile', mobile);
+    this.appendText(formData, 'mobileNumber', fullMobile);
+    this.appendText(formData, 'phoneNumber', fullMobile);
 
-    const fullMobile =
-      this.clientForm.value.countryCode + this.clientForm.value.mobile;
-
-    formData.append('mobileNumber', fullMobile);
-    formData.append('password', this.clientForm.value.password);
-    formData.append('domain', this.clientForm.value.domain);
-    formData.append('address', this.clientForm.value.address);
-    formData.append('country', this.clientForm.value.country);
-    formData.append('state', this.clientForm.value.state);
-    formData.append('postalCode', this.clientForm.value.postalCode);
-    formData.append('certificateFile', this.certificateFile);
-    formData.append('logoFile', this.logoFile);
+    this.appendText(formData, 'password', this.clientForm.value.password ?? '');
+    this.appendText(formData, 'domain', this.clientForm.value.domain ?? '');
+    this.appendText(formData, 'address', this.clientForm.value.address ?? '');
+    this.appendText(formData, 'country', this.clientForm.value.country ?? '');
+    this.appendText(formData, 'state', this.clientForm.value.state ?? '');
+    this.appendText(formData, 'postalCode', this.clientForm.value.postalCode ?? '');
+    this.appendFile(formData, 'certificateFile', this.certificateFile);
+    this.appendFile(formData, 'certificate', this.certificateFile);
+    this.appendFile(formData, 'companyCertificate', this.certificateFile);
+    this.appendFile(formData, 'logoFile', this.logoFile);
+    this.appendFile(formData, 'logo', this.logoFile);
+    this.appendFile(formData, 'companyLogo', this.logoFile);
 
     this.clientService.registerClient(formData).subscribe({
       
@@ -117,7 +126,12 @@ export class SignupComponent implements OnInit {
 
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Login failed. Please try again.';
+        console.error('Client registration failed:', err);
+        this.errorMessage =
+          err.error?.message ||
+          err.error?.error ||
+          err.message ||
+          'Registration failed. Please try again.';
         setTimeout(() => { this.errorMessage = null;}, 4000);
       }
     });
@@ -136,5 +150,13 @@ export class SignupComponent implements OnInit {
     this.clientForm.reset();
     this.certificateFileName = '';
     this.logoFileName = '';
+  }
+
+  private appendText(formData: FormData, key: string, value: string): void {
+    formData.append(key, value);
+  }
+
+  private appendFile(formData: FormData, key: string, file: File): void {
+    formData.append(key, file, file.name);
   }
 }

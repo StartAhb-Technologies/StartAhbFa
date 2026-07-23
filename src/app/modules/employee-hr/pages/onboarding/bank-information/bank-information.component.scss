@@ -1,0 +1,209 @@
+.bank-info-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font-family: Arial, sans-serif;
+  background-color: #ffffff;
+
+  // Header Banner Styling (Grey bar matching the screenshot)
+  .section-banner {
+    background-color: #f2f2f2;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #555555;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+
+    &.flex-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  // Same as salary Checkbox Alignments
+  .checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .checkbox-label {
+      font-size: 12px;
+      color: #333333;
+      font-weight: normal;
+      cursor: pointer;
+      text-transform: none;
+    }
+  }
+
+  // 3-Column layout spacing
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem 3rem;
+    margin-bottom: 2rem;
+  }
+
+  // Form input field styling (Matching dashed underline and clean typography)
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #333333;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+
+      .asterisk {
+        color: #d9534f; // Red color for asterisk
+        font-weight: bold;
+        margin-right: 2px;
+      }
+    }
+
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      border: none;
+      border-bottom: 1px dashed #888888; // Dashed underline style
+      background: transparent;
+      padding: 6px 0;
+      font-size: 13.5px;
+      color: #111111;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-bottom-color 0.2s;
+
+      &:focus {
+        border-bottom-color: #2b6cb0; // Color highlight on focus
+      }
+
+      &:disabled {
+        color: #555555;
+        border-bottom-style: dotted; // Dotted line when inputs are locked
+        cursor: not-allowed;
+      }
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 1.5rem;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 0;
+      bottom: 8px;
+      font-size: 10px;
+      color: #333333;
+      pointer-events: none;
+    }
+
+    .error-msg {
+      font-size: 11px;
+      color: #d9534f;
+      margin-top: 4px;
+      font-weight: normal;
+    }
+  }
+
+  // Action Buttons Styling
+  .action-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e2e8f0;
+
+    .btn {
+      height: 36px;
+      padding: 0 1.5rem;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.2s;
+
+      &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+    }
+
+    .btn-edit {
+      background-color: #2b6cb0;
+      color: #ffffff;
+      @extend .btn;
+
+      &:hover {
+        background-color: darken(#2b6cb0, 8%);
+      }
+    }
+
+    .btn-save {
+      background-color: #38a169;
+      color: #ffffff;
+      @extend .btn;
+
+      &:hover:not(:disabled) {
+        background-color: darken(#38a169, 8%);
+      }
+    }
+
+    .btn-cancel {
+      background-color: #edf2f7;
+      color: #4a5568;
+      border: 1px solid #cbd5e0;
+      @extend .btn;
+
+      &:hover:not(:disabled) {
+        background-color: darken(#edf2f7, 5%);
+      }
+    }
+  }
+}
+
+// --- Responsive Breakpoints ---
+@media (max-width: 900px) {
+  .bank-info-container {
+    .form-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem 2rem;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .bank-info-container {
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+}

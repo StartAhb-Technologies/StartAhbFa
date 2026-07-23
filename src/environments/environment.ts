@@ -1,19 +1,21 @@
-const BASE_URL = 'http://localhost:8888';
-const AUTH_URL = 'http://localhost:8080';
-
+const DEFAULT_BASE_URL = 'http://localhost:8888';
 export const environment = {
   production: false,
 
-  baseUrl: BASE_URL,
+  // Backward-compatible default for shared/non-auth APIs
+  baseUrl: DEFAULT_BASE_URL,
 
   // ✅ Auth module
-  apiUrl: `${AUTH_URL}/auth`,
+  apiUrl: `${DEFAULT_BASE_URL}/auth`,
 
-  // ✅ HR module
-  hrUrl: `${BASE_URL}/api/hr`,
+  // ✅ Client  module
+  hrUrl: `${DEFAULT_BASE_URL}/api/hr/signup`,
+  hrLoginUrl: `${DEFAULT_BASE_URL}/api/hr/login`,
+  clientRegisterUrl: `${DEFAULT_BASE_URL}/api/client/register`,
+  clientLoginUrl: `${DEFAULT_BASE_URL}/api/client/login`,
 
   // ✅ Courses
-  courseUrl: `${BASE_URL}/courses`,
-  courseModuleUrl: `${BASE_URL}/api/course-modules`,
-  lessonUrl: `${BASE_URL}/api/lessons`
+  courseUrl: `${DEFAULT_BASE_URL}/courses`,
+  courseModuleUrl: `${DEFAULT_BASE_URL}/api/course-modules`,
+  lessonUrl: `${DEFAULT_BASE_URL}/api/lessons`
 };
