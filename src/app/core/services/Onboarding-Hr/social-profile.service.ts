@@ -6,7 +6,7 @@ import { environment } from 'src/environments/environment';
 import {
   SocialProfileRequest,
   SocialProfileResponse
-} from '../models/social-profile.model';
+} from '../../../models/HR_Models/social-profile.model';
 
 @Injectable({
   providedIn: 'root'

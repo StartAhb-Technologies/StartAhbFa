@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { EMPTY, Subject } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
-import { PayrollDashboardData, PayslipRecord } from '../../models/payroll-dashboard.model';
-import { PayrollService } from '../../services/payroll.service';
+import { PayrollDashboardData, PayslipRecord } from '../../../../models/HR_Models/payroll-dashboard.model';
+import { PayrollService } from '../../../../core/services/Onboarding-Hr/payroll.service';
 import { SnackbarService } from 'src/app/shared/snackbar.service';
 
 @Component({

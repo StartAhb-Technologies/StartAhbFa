@@ -1,8 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, EMPTY } from 'rxjs';
-import { EMPLOYEE_HR_ME_BASE_URL } from '../config/employee-hr-api.config';
-
+import { environment } from 'src/environments/environment';
 export type LeaveType = 'Sick' | 'Casual' | 'Earned';
 
 export interface EmployeeAddress {
@@ -125,7 +124,8 @@ export interface HelpdeskTicketDto {
   providedIn: 'root',
 })
 export class HrPortalService {
-  private readonly employeeMeBase = EMPLOYEE_HR_ME_BASE_URL;
+  private readonly employeeMeBase = `${environment.baseUrl}`;
+
 
   
   constructor(private readonly http: HttpClient) {}

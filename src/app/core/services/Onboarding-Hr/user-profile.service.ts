@@ -15,7 +15,8 @@ import {
   UserPersonalRequest,
   UserPersonalResponse,
   UserProfileResponse,
-} from '../models/user-profile-api.model';
+} from '../../../models/HR_Models/user-profile-api.model';
+
 
 @Injectable({
   providedIn: 'root',

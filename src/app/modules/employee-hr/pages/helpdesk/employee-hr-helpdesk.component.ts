@@ -3,9 +3,9 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BehaviorSubject, EMPTY, Subject, map } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
-import { PaginatedResponse, Ticket, TicketDetails, TicketStatus } from '../../models/helpdesk-ticket.model';
+import { PaginatedResponse, Ticket, TicketDetails, TicketStatus } from '../../../../models/HR_Models/helpdesk-ticket.model';
 import { TicketDetailComponent } from './components/ticket-detail/ticket-detail.component';
-import { HelpdeskService } from '../../services/helpdesk.service';
+import { HelpdeskService } from '../../../../core/services/Onboarding-Hr/helpdesk.service';
 import { SnackbarService } from 'src/app/shared/snackbar.service';
 
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;

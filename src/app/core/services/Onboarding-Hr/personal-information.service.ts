@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { PersonalInformation } from '../models/personal-information.model';
+import { PersonalInformation } from '../../../models/HR_Models/personal-information.model';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
