@@ -1,0 +1,49 @@
+
+<div class="employee-other-details">
+
+  <!-- Customer ID -->
+  <div class="form-section">
+
+    <div class="label-box">
+      Customer ID
+    </div>
+
+    <div class="field-value">
+      {{ employee?.customerId || '-' }}
+    </div>
+
+  </div>
+
+  <!-- Asset ID -->
+  <div class="form-section">
+
+    <div class="label-box" >
+      Asset ID
+    </div>
+
+    <div class="field-value"  *ngIf="!isEditMode">
+      {{ employee?.assetId || '-' }}
+    </div>
+    <input *ngIf="isEditMode" type="text" [(ngModel)]="editableAssetId" class="asset-input">
+
+  </div>
+
+  <div class="bottom-divider"></div>
+
+  <div class="button-container">
+
+    <button
+      class="edit-btn"
+      (click)="editEmployee()">
+      EDIT
+    </button>
+     <button
+      *ngIf="isEditMode"
+      class="edit-btn"
+      (click)="saveEmployee()">
+      SAVE
+     </button>
+
+  </div>
+
+</div>

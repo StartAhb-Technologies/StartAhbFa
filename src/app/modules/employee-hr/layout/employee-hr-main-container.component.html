@@ -3,7 +3,7 @@
     class="sidebar-overlay"
     type="button"
     [class.show]="isSidebarOpen"
-    aria-label="Close sidebar"
+    aria-label="Close sidebar"  
     (click)="closeSidebar()"
   ></button>
 
@@ -46,7 +46,9 @@
 
   <a href="javascript:void(0)">Health Insurance</a>
 
-  <a href="javascript:void(0)">Employee Other Details</a>
+  <a routerLink="/my-hr-space/employee-other-details"
+     routerLinkActive="active-link"
+     (click)="closeSidebar()">Employee Other Details</a>
 
   <a
   routerLink="/my-hr-space/bank"
