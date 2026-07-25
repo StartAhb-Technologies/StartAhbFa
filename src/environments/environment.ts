@@ -20,6 +20,11 @@ export const environment = {
   courseModuleUrl: `${DEFAULT_BASE_URL}/api/course-modules`,
   lessonUrl: `${DEFAULT_BASE_URL}/api/lessons`,
 
-  // Employee Other Details
-  employeeOtherDetailsUrl: `${DEFAULT_BASE_URL}/api/employee-other-details`
+
+  //Onboarding Module
+ 
+  employeeOtherDetailsUrl: `${DEFAULT_BASE_URL}/api/employee-other-details`,
+  basicInformationUrl: `${DEFAULT_BASE_URL}/api/basic-information`,
+  personalInformationUrl: `${DEFAULT_BASE_URL}/api/employees`,
+  socialProfileUrl: `${DEFAULT_BASE_URL}/api/social-profile`
 };

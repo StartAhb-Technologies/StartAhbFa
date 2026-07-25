@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import { AttendanceAnomaly, AttendanceLogEntry } from 'src/app/modules/employee-hr/models/leave-attendance.model';
+import { AttendanceAnomaly, AttendanceLogEntry } from 'src/app/models/HR_Models/leave-attendance.model';
 
 @Component({
   selector: 'app-attendance-logs-zone',

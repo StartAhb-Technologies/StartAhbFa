@@ -1,0 +1,260 @@
+* {
+  box-sizing: border-box;
+}
+
+.social-profile-container {
+  display: flex;
+  gap: 24px;
+  padding: 20px;
+  background: #f7f9fc;
+  min-height: 100vh;
+}
+
+.left-section {
+  width: 38%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.right-section {
+  width: 62%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* CARD */
+
+.card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e6edf5;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+/* PROFILE CARD */
+
+.profile-card {
+  text-align: center;
+}
+
+.profile-avatar {
+  width: 95px;
+  height: 95px;
+  margin: auto;
+  border-radius: 50%;
+  background: #45c458;
+  color: white;
+  font-size: 42px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-card h2 {
+  margin-top: 20px;
+  color: #1d3557;
+  font-size: 30px;
+}
+
+.profile-card h3 {
+  margin-top: 15px;
+  color: #222;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.profile-card p {
+  margin-top: 12px;
+  font-size: 19px;
+  color: #666;
+}
+
+.profile-card h4 {
+  margin-top: 10px;
+  font-size: 22px;
+  color: #1d3557;
+}
+
+.profile-card span {
+  display: block;
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* HEADINGS */
+
+.section-title {
+  font-size: 30px;
+  color: #1d3557;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 30px;
+  color: #1d3557;
+}
+
+.menu-btn {
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  cursor: pointer;
+  color: #555;
+}
+
+/* ABOUT */
+
+.about-text {
+  line-height: 1.8;
+  color: #444;
+  font-size: 17px;
+}
+
+/* BASIC INFO */
+
+.signature {
+  margin-bottom: 20px;
+}
+
+.signature label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.signature-box {
+  width: 120px;
+  height: 55px;
+  background: #ececec;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.signature-box img {
+  width: 70px;
+}
+
+.info-item {
+  margin-bottom: 16px;
+}
+
+.info-item label {
+  display: block;
+  color: #666;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+.info-item span {
+  font-size: 17px;
+  font-weight: 600;
+  color: #222;
+}
+
+/* WORK */
+
+.work-item strong {
+  display: block;
+  color: #222;
+  margin-top: 8px;
+  font-size: 17px;
+}
+
+.work-item span {
+  display: block;
+  color: #777;
+  margin-top: 5px;
+}
+
+.work-item small {
+  display: block;
+  color: #9c9c9c;
+  margin-top: 4px;
+}
+
+/* EDUCATION */
+
+.education-item strong {
+  display: block;
+  font-size: 17px;
+  color: #222;
+}
+
+.education-item span {
+  display: block;
+  margin-top: 5px;
+  color: #777;
+}
+
+.education-item small {
+  display: block;
+  margin-top: 5px;
+  color: #9d9d9d;
+}
+
+/* HOBBIES */
+
+.hobby-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.hobby-list li {
+  margin-bottom: 10px;
+  color: #444;
+}
+
+/* HOVER */
+
+.card:hover {
+  transform: translateY(-2px);
+  transition: .25s;
+  box-shadow: 0 8px 18px rgba(0,0,0,.08);
+}
+
+/* RESPONSIVE */
+
+@media (max-width:1100px){
+
+.social-profile-container{
+flex-direction:column;
+}
+
+.left-section,
+.right-section{
+width:100%;
+}
+
+}
+
+@media (max-width:768px){
+
+.profile-card h2{
+font-size:24px;
+}
+
+.card-header h2,
+.section-title{
+font-size:24px;
+}
+
+.about-text{
+font-size:15px;
+}
+
+}

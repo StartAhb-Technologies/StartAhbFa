@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EMPLOYEE_HR_ME_BASE_URL } from '../config/employee-hr-api.config';
+//import { EMPLOYEE_HR_ME_BASE_URL } from '../config/employee-hr-api.config';
 import {
   EmployeeOtherDetailsRequest,
   EmployeeOtherDetailsResponse
-} from '../models/employee-other-details.model';
+} from 'src/app/models/HR_Models/employee-other-details.model';
 import { environment } from 'src/environments/environment';
 
 @Injectable({

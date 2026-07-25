@@ -2,11 +2,11 @@ import { Component,OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { EmployeeOtherDetailsService } from 'src/app/modules/employee-hr/services/employee-other-details.service';
+import { EmployeeOtherDetailsService } from 'src/app/core/services/Onboarding-Hr/employee-other-details.service';
 import {
   EmployeeOtherDetailsRequest,
   EmployeeOtherDetailsResponse
-} from 'src/app/modules/employee-hr/models/employee-other-details.model';
+} from 'src/app/models/HR_Models/employee-other-details.model';
 
 
 
