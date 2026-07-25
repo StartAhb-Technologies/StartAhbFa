@@ -106,7 +106,7 @@ import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-emp
 //Hr Routes
 import { EmployeeHrMainContainerComponent } from './modules/employee-hr/layout/employee-hr-main-container.component';
 import { EmployeeHrHomeComponent } from './modules/employee-hr/pages/home/employee-hr-home.component';
-import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
+//import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
 import { OnboardingComponent } from './modules/employee-hr/pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './modules/employee-hr/pages/onboarding/basic-information/basic-information.component';
 import { AddUserProfileComponent } from './modules/employee-hr/pages/add-user-profile/add-user-profile.component';
@@ -115,6 +115,10 @@ import { EmployeeHrLeavesComponent } from './modules/employee-hr/pages/leaves/em
 import { EmployeeHrPayrollComponent } from './modules/employee-hr/pages/payroll/employee-hr-payroll.component';
 import { EmployeeHrPoliciesComponent } from './modules/employee-hr/pages/policies/employee-hr-policies.component';
 import { EmployeeHrHelpdeskComponent } from './modules/employee-hr/pages/helpdesk/employee-hr-helpdesk.component';
+import { BankInformationComponent } from './modules/employee-hr/pages/onboarding/bank-information/bank-information.component';
+import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
+import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
+//import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
 
 export const routes: Routes = [
 
@@ -360,16 +364,19 @@ export const routes: Routes = [
   children: [
     { path: '', redirectTo: 'home', pathMatch: 'full' },
     { path: 'home', component: EmployeeHrHomeComponent },
-    { path: 'profile', component: EmployeeHrProfileComponent },
+    // { path: 'profile', component: EmployeeHrProfileComponent },
     { path: 'onboarding', component: OnboardingComponent },
     { path: 'basic-information', component: BasicInformationComponent },
-    { path: 'add-user-profile', component: AddUserProfileComponent },
-    { path: 'user-details', component: UserDetailsComponent },
+    // { path: 'add-user-profile', component: AddUserProfileComponent },
+    // { path: 'user-details', component: UserDetailsComponent },
     { path: 'leaves', component: EmployeeHrLeavesComponent },
     { path: 'payroll', component: EmployeeHrPayrollComponent },
     { path: 'policies', component: EmployeeHrPoliciesComponent },
     { path: 'helpdesk', component: EmployeeHrHelpdeskComponent },
-  ]
+    { path: 'bank', component: BankInformationComponent },
+    { path: 'social-profile', component: SocialProfileComponent },
+    { path: 'personal-information', component: PersonalInformationComponent }
+  ],
 },
 
 

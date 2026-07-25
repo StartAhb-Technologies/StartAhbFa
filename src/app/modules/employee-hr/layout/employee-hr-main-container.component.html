@@ -48,9 +48,13 @@
 
   <a href="javascript:void(0)">Employee Other Details</a>
 
-  <a routerLink="/my-hr-space/bank-information" routerLinkActive="active-link">
-    Bank
-  </a>
+  <a
+  routerLink="/my-hr-space/bank"
+  routerLinkActive="active-link"
+  (click)="closeSidebar()"
+>
+  Bank
+</a>
 
   <a href="javascript:void(0)">Previous Employer Details</a>
 
@@ -66,9 +70,9 @@
 
 </div>
         
-        <a routerLink="/my-hr-space/profile" routerLinkActive="active-link" (click)="closeSidebar()">Profile</a>
+        <!-- <a routerLink="/my-hr-space/profile" routerLinkActive="active-link" (click)="closeSidebar()">Profile</a>
         <a routerLink="/my-hr-space/add-user-profile" routerLinkActive="active-link" (click)="closeSidebar()">Add User Profile</a>
-        <a routerLink="/my-hr-space/user-details" routerLinkActive="active-link" (click)="closeSidebar()">Get User Details</a>
+        <a routerLink="/my-hr-space/user-details" routerLinkActive="active-link" (click)="closeSidebar()">Get User Details</a> -->
         <a routerLink="/my-hr-space/leaves" routerLinkActive="active-link" (click)="closeSidebar()">Leave and Attendance</a>
         <a routerLink="/my-hr-space/payroll" routerLinkActive="active-link" (click)="closeSidebar()">Payroll and Compensation</a>
         <a routerLink="/my-hr-space/policies" routerLinkActive="active-link" (click)="closeSidebar()">Policies</a>

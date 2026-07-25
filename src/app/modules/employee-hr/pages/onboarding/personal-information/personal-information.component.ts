@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { PersonalInformationService } from 'src/app/modules/employee-hr/services/personal-information.service';
+import { PersonalInformationService } from 'src/app/core/services/Onboarding-Hr/personal-information.service';
 
 @Component({
   selector: 'app-personal-information',

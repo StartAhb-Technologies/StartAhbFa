@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SocialProfileService } from '../../../services/social-profile.service';
-import { SocialProfileResponse } from '../../../models/social-profile.model';
+import { SocialProfileService } from 'src/app/core/services/Onboarding-Hr/social-profile.service';
+import { SocialProfileResponse } from 'src/app/models/HR_Models/social-profile.model';
 
 @Component({
   selector: 'app-social-profile',

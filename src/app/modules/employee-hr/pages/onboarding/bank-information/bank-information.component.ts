@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { UserProfileService } from '../../../services/user-profile.service';
+import { UserProfileService } from 'src/app/core/services/Onboarding-Hr/user-profile.service';
 /**
  * Validator matching logic for Account Number and Confirm Account Number fields
  */

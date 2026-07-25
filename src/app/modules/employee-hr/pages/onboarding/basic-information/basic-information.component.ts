@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import {
   BasicInformationService,
   EmployeeBasicInformation
-} from './basic-information.service';
+} from '../../../../../core/services/Onboarding-Hr/basic-information.service';
 
 import { AuthService } from 'src/app/core/services/authservice/auth.service';
 

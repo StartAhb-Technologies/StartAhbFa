@@ -9,7 +9,7 @@ import {
 
 import {
   BasicInformationService
-} from './basic-information.service';
+} from '../../../../../core/services/Onboarding-Hr/basic-information.service';
 
 import {
   HttpClientTestingModule
