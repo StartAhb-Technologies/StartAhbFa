@@ -26,5 +26,6 @@ export const environment = {
   employeeOtherDetailsUrl: `${DEFAULT_BASE_URL}/api/employee-other-details`,
   basicInformationUrl: `${DEFAULT_BASE_URL}/api/basic-information`,
   personalInformationUrl: `${DEFAULT_BASE_URL}/api/employees`,
-  socialProfileUrl: `${DEFAULT_BASE_URL}/api/social-profile`
+  socialProfileUrl: `${DEFAULT_BASE_URL}/api/social-profile`,
+  familyInfoUrl: `${DEFAULT_BASE_URL}/api/family-info`
 };

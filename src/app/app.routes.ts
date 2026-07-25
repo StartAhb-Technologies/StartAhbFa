@@ -118,8 +118,8 @@ import { EmployeeHrHelpdeskComponent } from './modules/employee-hr/pages/helpdes
 import { BankInformationComponent } from './modules/employee-hr/pages/onboarding/bank-information/bank-information.component';
 import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
 import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
-//import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
-
+import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
+import { EmployeeOtherDetailsComponent } from './modules/employee-hr/pages/onboarding/employee-other-details/employee-other-details.component';
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -375,7 +375,10 @@ export const routes: Routes = [
     { path: 'helpdesk', component: EmployeeHrHelpdeskComponent },
     { path: 'bank', component: BankInformationComponent },
     { path: 'social-profile', component: SocialProfileComponent },
-    { path: 'personal-information', component: PersonalInformationComponent }
+    { path: 'personal-information', component: PersonalInformationComponent },
+    { path: 'family-info',component: FamilyInfoComponent },
+    { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
+       
   ],
 },
 

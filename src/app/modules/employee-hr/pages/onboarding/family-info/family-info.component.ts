@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { FamilyInfoService } from '../../../services/family-info.service';
+import { FamilyInfoService } from 'src/app/core/services/Onboarding-Hr/family-info.service';
 
 @Component({
   selector: 'app-family-info',
