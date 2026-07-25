@@ -13,6 +13,7 @@ import { BasicInformationComponent } from './pages/onboarding/basic-information/
 import { FamilyInfoComponent } from './pages/onboarding/family-info/family-info.component';
 import { animation } from '@angular/animations';
 
+import { EmployeeOtherDetailsComponent } from './pages/onboarding/employee-other-details/employee-other-details.component';
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
     path: '',
@@ -45,6 +46,20 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
   component: FamilyInfoComponent,
   data: {animation: 'family-info'}
 },
+        path: 'onboarding',
+        component: OnboardingComponent,
+        data: { animation: 'onboarding' },
+      },
+      {
+        path: 'basic-information',
+        component: BasicInformationComponent,
+        data: { animation: 'basic-information' },
+      },
+       {
+        path: 'employee-other-details',
+        component: EmployeeOtherDetailsComponent,
+        data: { animation: 'employee-other-details' },
+      },
 
       {
         path: 'add-user-profile',
@@ -76,6 +91,7 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         component: EmployeeHrHelpdeskComponent,
         data: { animation: 'helpdesk' },
       },
+     
     ],
   },
 ];

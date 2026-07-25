@@ -1,14 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EMPLOYEE_HR_ME_BASE_URL } from '../config/employee-hr-api.config';
-import { PayrollDashboardData } from '../models/payroll-dashboard.model';
+import { environment } from 'src/environments/environment';
+import { PayrollDashboardData } from '../../../models/HR_Models/payroll-dashboard.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PayrollService {
-  private readonly payrollBaseUrl = `${EMPLOYEE_HR_ME_BASE_URL}/payroll`;
+  private readonly payrollBaseUrl =
+  `${environment.baseUrl}/payroll`;
+
 
   constructor(private readonly http: HttpClient) {}
 

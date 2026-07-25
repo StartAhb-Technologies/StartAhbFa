@@ -4,8 +4,8 @@ import { FormControl } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, startWith, takeUntil } from 'rxjs/operators';
-import { GroupedPolicies, PolicyDocument } from '../../models/policy-document.model';
-import { PolicyService } from '../../services/policy.service';
+import { GroupedPolicies, PolicyDocument } from '../../../../models/HR_Models/policy-document.model';
+import { PolicyService } from '../../../../core/services/Onboarding-Hr/policy.service';
 import { SnackbarService } from 'src/app/shared/snackbar.service';
 
 @Component({

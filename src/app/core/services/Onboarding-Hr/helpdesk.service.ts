@@ -1,14 +1,15 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EMPLOYEE_HR_ME_BASE_URL } from '../config/employee-hr-api.config';
-import { PaginatedResponse, Ticket, TicketDetails } from '../models/helpdesk-ticket.model';
+import { environment } from 'src/environments/environment';
+import { PaginatedResponse, Ticket, TicketDetails } from '../../../models/HR_Models/helpdesk-ticket.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class HelpdeskService {
-  private readonly helpdeskBaseUrl = `${EMPLOYEE_HR_ME_BASE_URL}/helpdesk/tickets`;
+ private readonly helpdeskBaseUrl =
+  `${environment.baseUrl}/api/v1/permissions/helpdesk/tickets`;
 
   constructor(private readonly http: HttpClient) {}
 

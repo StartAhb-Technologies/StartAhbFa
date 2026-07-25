@@ -7,12 +7,12 @@ import {
   HolidayCalendarItem,
   LeaveBalanceMetric,
   LeaveHistoryPage,
-} from '../../models/leave-attendance.model';
+} from '../../../../models/HR_Models/leave-attendance.model';
 import { AttendanceLogsZoneComponent } from './components/attendance-logs-zone/attendance-logs-zone.component';
 import { HolidayCalendarZoneComponent } from './components/holiday-calendar-zone/holiday-calendar-zone.component';
 import { LeaveHistoryZoneComponent } from './components/leave-history-zone/leave-history-zone.component';
 import { LeaveBalanceZoneComponent } from './components/leave-balance-zone/leave-balance-zone.component';
-import { LeaveAttendanceService } from '../../services/leave-attendance.service';
+import { LeaveAttendanceService } from '../../../../core/services/Onboarding-Hr/leave-attendance.service';
 
 @Component({
   selector: 'app-employee-hr-leaves',

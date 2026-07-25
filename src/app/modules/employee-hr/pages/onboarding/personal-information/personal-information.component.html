@@ -1,0 +1,543 @@
+<div class="personal-information-page">
+
+  <form
+    [formGroup]="personalInformationForm"
+    (ngSubmit)="savePersonalInformation()"
+    class="personal-information-layout"
+  >
+
+    <!-- EMPLOYEE PROFILE -->
+
+    <aside class="employee-profile-section">
+
+  <!-- Profile Photo -->
+
+  <div class="employee-avatar">
+
+    <img
+      *ngIf="profilePhotoPreview"
+      [src]="profilePhotoPreview"
+      class="profile-photo"
+      alt="Profile Photo"
+    />
+
+    <div
+      *ngIf="!profilePhotoPreview && !isEditMode"
+      class="employee-initials"
+    >
+      {{ employeeInitials }}
+    </div>
+
+
+
+    <input
+      #profilePhotoInput
+      type="file"
+      hidden
+      accept=".png,.jpg,.jpeg"
+      (change)="onProfilePhotoSelected($event)"
+    />
+
+  </div>
+
+  <div
+  *ngIf="isEditMode && !profilePhotoPreview"
+  class="change-photo"
+  (click)="profilePhotoInput.click()"
+>
+  📷 Change Photo
+</div>
+
+<div
+  *ngIf="isEditMode && profilePhotoPreview"
+  class="change-photo remove-photo"
+  (click)="removeProfilePhoto()"
+>
+  ✖ Remove Photo
+</div>
+
+  <div
+    *ngIf="profilePhotoErrorMessage"
+    class="profile-photo-error"
+  >
+    {{ profilePhotoErrorMessage }}
+  </div>
+
+  <!-- Employee Details -->
+
+<div class="employee-profile-content">
+
+    <h2>{{ employeeName }}</h2>
+
+    <p class="company-name">
+      Purview India Consulting and Services LLP
+    </p>
+
+    <p>IT</p>
+
+    <p>PLT018</p>
+
+</div>
+
+  <!-- Signature -->
+
+  <div class="signature-section">
+
+    <label class="signature-title">
+      Signature
+    </label>
+
+    <div
+      class="signature-box"
+      (mouseenter)="showSignatureActions = isEditMode"
+      (mouseleave)="showSignatureActions = false"
+    >
+
+      <img
+        *ngIf="signaturePreview"
+        [src]="signaturePreview"
+        class="signature-image"
+      />
+
+      <span
+  *ngIf="!signaturePreview && !showSignatureActions"
+  class="default-signature"
+>
+  No Signature
+</span>
+
+      <div
+        *ngIf="showSignatureActions && !signaturePreview"
+        class="signature-upload-overlay"
+        (click)="signatureInput.click()"
+      >
+        📷
+      </div>
+
+      <div
+        *ngIf="showSignatureActions && signaturePreview"
+        class="signature-remove-overlay"
+        (click)="removeSignature()"
+      >
+        ✕
+      </div>
+
+    </div>
+
+    <input
+      #signatureInput
+      hidden
+      type="file"
+      accept=".png,.jpg,.jpeg"
+      (change)="onSignatureSelected($event)"
+    />
+
+    <div
+      *ngIf="signatureErrorMessage"
+      class="signature-error-message"
+    >
+      {{ signatureErrorMessage }}
+    </div>
+
+  </div>
+
+</aside>
+
+
+    <!-- PERSONAL INFORMATION CONTENT -->
+
+    <section class="personal-details-section">
+
+      <div
+        *ngIf="successMessage"
+        class="success-message"
+      >
+        {{ successMessage }}
+      </div>
+
+      <div
+        *ngIf="errorMessage"
+        class="profile-photo-error"
+        style="margin-bottom: 15px; font-size: 14px;"
+      >
+        {{ errorMessage }}
+      </div>
+
+
+      <!-- IDENTIFICATION DETAILS -->
+
+      <section class="information-section">
+
+        <h2 class="section-title">
+          Identification Details
+        </h2>
+
+        <div class="form-grid">
+
+          <div class="form-field">
+
+            <label>PAN no.</label>
+
+            <input
+              type="text"
+              formControlName="panNumber"
+            />
+
+            <small
+              *ngIf="
+                formControls['panNumber'].touched &&
+                formControls['panNumber'].invalid
+              "
+            >
+              Enter a valid PAN number.
+            </small>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>Aadhar no.</label>
+
+            <input
+              type="text"
+              formControlName="aadhaarNumber"
+            />
+
+            <small
+              *ngIf="
+                formControls['aadhaarNumber'].touched &&
+                formControls['aadhaarNumber'].invalid
+              "
+            >
+              Aadhaar number must contain 12 digits.
+            </small>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>Passport no.</label>
+
+            <input
+              type="text"
+              formControlName="passportNumber"
+            />
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>Passport Expiry Date</label>
+
+            <input
+             type="date"
+             formControlName="passportExpiryDate"
+             [min]="todayDate"
+            />
+
+            <small
+              *ngIf="
+              formControls['passportExpiryDate'].value &&
+              formControls['passportExpiryDate'].value < todayDate
+              ">
+              Passport expiry date cannot be in the past.
+            </small>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>Driving License no.</label>
+
+            <input
+              type="text"
+              formControlName="drivingLicenseNumber"
+            />
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>Driving License Expiry Date</label>
+
+            <input
+            type="date"
+            formControlName="drivingLicenseExpiryDate"
+            [min]="todayDate"
+            />
+
+            <small
+            *ngIf="
+            formControls['drivingLicenseExpiryDate'].value &&
+            formControls['drivingLicenseExpiryDate'].value < todayDate
+            ">
+            Driving licence expiry date cannot be in the past.
+            </small>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- CONTACT DETAILS -->
+
+      <section class="information-section">
+
+        <h2 class="section-title">
+          Contact Details
+        </h2>
+
+        <div class="form-grid">
+
+          <div class="form-field">
+
+            <label>
+              <span class="required">*</span>
+              Personal email
+            </label>
+
+            <input
+              type="email"
+              formControlName="personalEmail"
+            />
+
+            <small
+            *ngIf="
+              formControls['personalEmail'].touched &&
+              formControls['personalEmail'].hasError('required')
+            "
+             >
+               Personal Email is required.
+            </small>
+
+            <small
+            *ngIf="
+              formControls['personalEmail'].touched &&
+              formControls['personalEmail'].hasError('email')
+            "
+             >
+               Please enter a valid email address.
+            </small>
+
+            </div>
+
+
+          <div class="form-field">
+
+            <label>
+              <span class="required">*</span>
+              Emergency contact name
+            </label>
+
+            <input
+              type="text"
+              formControlName="emergencyContactName"
+            />
+
+            <small
+              *ngIf="
+                formControls['emergencyContactName'].touched &&
+                formControls['emergencyContactName'].invalid
+              "
+            >
+              Emergency contact name is required.
+            </small>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>ISD Code Emergency Contact</label>
+
+            <select
+            formControlName="isdCode"
+            (change)="onIsdCodeChange()">
+
+              <option
+                *ngFor="let code of isdCodes"
+                [value]="code"
+              >
+                {{ code }}
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>
+              <span class="required">*</span>
+              Emergency contact no.
+            </label>
+
+            <input
+              type="text"
+              formControlName="emergencyContactNumber"
+            />
+
+            <small
+              *ngIf="
+                formControls['emergencyContactNumber'].touched &&
+                formControls['emergencyContactNumber'].hasError('required')
+              "
+            >
+              Emergency Contact Number is required.
+            </small>
+
+            <small
+              *ngIf="
+                formControls['emergencyContactNumber'].touched &&
+                formControls['emergencyContactNumber'].hasError('pattern')
+              "
+            >
+              Emergency Contact Number should contain
+              {{ phoneLengthByIsd[personalInformationForm.get('isdCode')?.value] }}
+              digits.
+            </small>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>
+              <span class="required">*</span>
+              Relation
+            </label>
+
+            <select formControlName="relationship">
+
+              <option
+                *ngFor="let relationship of relationships"
+                [value]="relationship"
+              >
+                {{ relationship }}
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- PRESENT RESIDENCE -->
+
+      <section class="information-section">
+
+        <h2 class="section-title">
+          Present Residence
+        </h2>
+
+        <div class="form-grid residence-grid">
+
+          <div class="form-field">
+
+            <label>Current Address</label>
+
+            <textarea
+              rows="2"
+              formControlName="currentAddress"
+            ></textarea>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>Current country</label>
+
+            <select formControlName="currentCountry"
+              (change)="onCountryChange($event)"
+            >
+
+              <option
+                *ngFor="let country of countries"
+                [value]="country"
+              >
+                {{ country }}
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div class="form-field">
+
+            <label>Current state</label>
+
+            <select formControlName="currentState">
+
+              <option value="">
+                Select State
+              </option>
+          
+              <option
+                *ngFor="let state of states"
+                [value]="state"
+              >
+                {{ state }}
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- ACTION BUTTONS -->
+
+      <div class="action-buttons">
+
+        <button
+          *ngIf="!isEditMode"
+          type="button"
+          class="edit-button"
+          (click)="enableEditMode()"
+        >
+          EDIT
+        </button>
+
+        <ng-container *ngIf="isEditMode">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="cancelEdit()"
+          >
+            CANCEL
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="!isFormChanged"
+          >
+            SAVE
+          </button>
+
+        </ng-container>
+
+      </div>
+
+    </section>
+
+  </form>
+
+</div>
