@@ -1,0 +1,190 @@
+<div class="profile-card">
+  <form [formGroup]="professionalForm">
+    <div class="two-column">
+      <!-- LEFT COLUMN - Photo & Profile Sections -->
+      <div class="left-col">
+        <div class="photo-block">
+          <!-- Profile Photo -->
+          <div class="avatar-frame"
+               (mouseenter)="setHover(true)"
+               (mouseleave)="setHover(false)"
+               (click)="toggleProfilePhoto()">
+            
+            <img *ngIf="employeeData.profilePhoto" 
+                 [src]="employeeData.profilePhoto" 
+                 alt="Profile Photo" 
+                 class="profile-photo">
+            
+            <i *ngIf="!employeeData.profilePhoto && !isHoveringProfile" 
+               class="fas fa-user-circle"></i>
+            
+            <div *ngIf="isHoveringProfile" class="upload-overlay">
+              <ng-container *ngIf="employeeData.profilePhoto; else addPhotoTemplate">
+                <i class="fas fa-trash-alt"></i>
+                <span>Remove Photo</span>
+              </ng-container>
+              <ng-template #addPhotoTemplate>
+                <i class="fas fa-camera"></i>
+                <span>Upload Photo</span>
+              </ng-template>
+            </div>
+            
+            <input type="file" 
+                   id="profilePhotoInput"
+                   (change)="onProfilePhotoUpload($event)" 
+                   accept="image/*"
+                   style="display: none;">
+          </div>
+          <h3>{{ employeeData.name }}</h3>
+          <div class="employee-companyName">
+            <h3>{{employeeData.companyName}}</h3>
+          </div>
+          <div class="employee-id-badge">
+            {{ employeeData.employeeId }}
+          </div>
+
+          <!-- ✅ Signature with Toggle (Add/Remove) -->
+          <div class="signature-line"
+               (mouseenter)="setSignatureHover(true)"
+               (mouseleave)="setSignatureHover(false)"
+               (click)="toggleSignature()">
+            
+            <i class="fas fa-pen-fancy"></i> Signature: 
+            
+            <!-- Show signature if exists -->
+            <span *ngIf="employeeData.signature" class="signature-wrapper">
+              <img [src]="employeeData.signature" alt="Signature" class="signature-img">
+            </span>
+            
+            <!-- Show upload option if no signature -->
+            <span *ngIf="!employeeData.signature && !isHoveringSignature" class="signature-placeholder">
+              <span class="text-muted">No signature</span>
+            </span>
+            
+            <!-- Show upload/remove on hover -->
+            <span *ngIf="isHoveringSignature" class="signature-action">
+              <ng-container *ngIf="employeeData.signature; else addSignatureTemplate">
+                <i class="fas fa-trash-alt"></i>
+                <span>Remove</span>
+              </ng-container>
+              <ng-template #addSignatureTemplate>
+                <i class="fas fa-upload"></i>
+                <span>Upload</span>
+              </ng-template>
+            </span>
+            
+            <!-- Hidden file input for signature -->
+            <input type="file" 
+                   id="signatureInput"
+                   (change)="onSignatureUpload($event)" 
+                   accept="image/*"
+                   style="display: none;">
+          </div>
+        </div>
+
+        <!-- Profile Sections -->
+        
+      </div>
+
+      <!-- RIGHT COLUMN - Work Experience & Education -->
+      <div class="right-col">
+        
+        <!-- Work Experience -->
+        <div class="work-experience-section">
+          <div class="section-header">
+            <i class="fas fa-briefcase"></i>
+            <h4>Work Experience</h4>
+          </div>
+          
+          <div class="fresher-checkbox">
+            <label>
+              <input type="checkbox" formControlName="isFresher">
+              <i class="fas fa-graduation-cap"></i> I am a fresher
+            </label>
+          </div>
+
+          <div formArrayName="workExperiences">
+            <div *ngFor="let exp of workExperiences.controls; let i = index" 
+                 [formGroupName]="i" 
+                 class="experience-item">
+              
+              <div class="exp-header">
+                <span class="exp-number">{{ i + 1 }}</span>
+                <div class="exp-actions">
+                  <i class="fas fa-plus-circle add-icon" (click)="addWorkExperience()" title="Add"></i>
+                  <i class="fas fa-minus-circle delete-icon" (click)="removeWorkExperience(i)" title="Remove" *ngIf="workExperiences.length > 1"></i>
+                </div>
+              </div>
+
+              <div class="exp-field">
+                <label>Previous Company</label>
+                <input type="text" formControlName="company" placeholder="Enter company name">
+              </div>
+              
+              <div class="exp-field">
+                <label>Previous Designation</label>
+                <input type="text" formControlName="designation" placeholder="Enter designation">
+              </div>
+              
+              <div class="exp-field-row">
+                <div class="exp-field">
+                  <label>From Date</label>
+                  <input type="date" formControlName="fromDate">
+                </div>
+                <div class="exp-field">
+                  <label>To Date</label>
+                  <input type="date" formControlName="toDate">
+                </div>
+                <div class="exp-field">
+                  <label>Number of Months</label>
+                  <input type="number" formControlName="numberOfMonths" placeholder="Months">
+                </div>
+              </div>
+              
+              <div class="exp-field">
+                <label>Job Description</label>
+                <input type="text" formControlName="jobDescription" placeholder="Enter job description">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="education-section">
+          <div class="section-header">
+            <i class="fas fa-graduation-cap"></i>
+            <h4>Education</h4>
+          </div>
+          
+          <div formGroupName="education" class="education-fields">
+            <div class="edu-field">
+              <label>Highest Qualification</label>
+              <input type="text" formControlName="degree" placeholder="e.g., B.Tech">
+            </div>
+            <div class="edu-field">
+              <label>Specialisation</label>
+              <input type="text" formControlName="field" placeholder="e.g., Computer Science">
+            </div>
+            <div class="edu-field-row">
+              <div class="edu-field">
+                <label>University</label>
+                <input type="text" formControlName="University" placeholder="ABC University">
+              </div>
+              <div class="edu-field">
+                <label>Year</label>
+                <input type="number" formContolName="Year" placeholder="year">
+              </div>
+            </div>
+           </div>
+        </div>
+
+        <!-- Edit Button -->
+        <div class="edit-btn-wrapper">
+          <button class="edit-btn" (click)="onEdit()">
+            <i class="fas fa-pen"></i> Edit
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
