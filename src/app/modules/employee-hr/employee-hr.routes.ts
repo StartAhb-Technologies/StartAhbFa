@@ -10,6 +10,9 @@ import { AddUserProfileComponent } from './pages/add-user-profile/add-user-profi
 import { UserDetailsComponent } from './pages/user-details/user-details.component';
 import { OnboardingComponent } from './pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './pages/onboarding/basic-information/basic-information.component';
+import { FamilyInfoComponent } from './pages/onboarding/family-info/family-info.component';
+import { animation } from '@angular/animations';
+
 import { EmployeeOtherDetailsComponent } from './pages/onboarding/employee-other-details/employee-other-details.component';
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
@@ -28,6 +31,21 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         data: { animation: 'profile' },
       },
       {
+    path: 'onboarding',
+    component: OnboardingComponent,
+    data: { animation: 'onboarding' },
+  },
+  {
+  path: 'basic-information',
+  component: BasicInformationComponent,
+  data: { animation: 'basic-information' },
+},
+ // Routing for Family-Info Component
+{
+  path: 'family-info',
+  component: FamilyInfoComponent,
+  data: {animation: 'family-info'}
+},
         path: 'onboarding',
         component: OnboardingComponent,
         data: { animation: 'onboarding' },
