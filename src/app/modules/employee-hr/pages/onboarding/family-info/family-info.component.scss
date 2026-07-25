@@ -1,0 +1,22 @@
+/* Overrides standard Bootstrap input to be bottom-dashed only */
+.custom-input {
+  border: none;
+  border-bottom: 1px dashed #ced4da;
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+  background-color: transparent;
+  box-shadow: none !important;
+  
+  &:focus {
+    border-bottom: 1px solid #7da295;
+    outline: none;
+  }
+}
+
+/* Adds the red asterisk automatically to specific labels */
+.required::before {
+  content: "*";
+  color: #dc3545; /* Bootstrap danger red */
+  margin-right: 4px;
+}
