@@ -43,7 +43,7 @@
             {{ employeeData.employeeId }}
           </div>
 
-          <!-- ✅ Signature with Toggle (Add/Remove) -->
+          <!-- Signature with Toggle -->
           <div class="signature-line"
                (mouseenter)="setSignatureHover(true)"
                (mouseleave)="setSignatureHover(false)"
@@ -51,17 +51,14 @@
             
             <i class="fas fa-pen-fancy"></i> Signature: 
             
-            <!-- Show signature if exists -->
             <span *ngIf="employeeData.signature" class="signature-wrapper">
               <img [src]="employeeData.signature" alt="Signature" class="signature-img">
             </span>
             
-            <!-- Show upload option if no signature -->
             <span *ngIf="!employeeData.signature && !isHoveringSignature" class="signature-placeholder">
               <span class="text-muted">No signature</span>
             </span>
             
-            <!-- Show upload/remove on hover -->
             <span *ngIf="isHoveringSignature" class="signature-action">
               <ng-container *ngIf="employeeData.signature; else addSignatureTemplate">
                 <i class="fas fa-trash-alt"></i>
@@ -73,7 +70,6 @@
               </ng-template>
             </span>
             
-            <!-- Hidden file input for signature -->
             <input type="file" 
                    id="signatureInput"
                    (change)="onSignatureUpload($event)" 
@@ -81,10 +77,7 @@
                    style="display: none;">
           </div>
         </div>
-
-        <!-- Profile Sections -->
-        
-      </div>
+        </div>
 
       <!-- RIGHT COLUMN - Work Experience & Education -->
       <div class="right-col">
@@ -118,12 +111,12 @@
 
               <div class="exp-field">
                 <label>Previous Company</label>
-                <input type="text" formControlName="company" placeholder="Enter company name">
+                <input type="text" formControlName="previousCompany" placeholder="Enter company name">
               </div>
               
               <div class="exp-field">
                 <label>Previous Designation</label>
-                <input type="text" formControlName="designation" placeholder="Enter designation">
+                <input type="text" formControlName="previousDesignation" placeholder="Enter designation">
               </div>
               
               <div class="exp-field-row">
@@ -137,7 +130,7 @@
                 </div>
                 <div class="exp-field">
                   <label>Number of Months</label>
-                  <input type="number" formControlName="numberOfMonths" placeholder="Months">
+                  <input type="number" formControlName="noOfMonths" placeholder="Months">
                 </div>
               </div>
               
@@ -167,24 +160,30 @@
             </div>
             <div class="edu-field-row">
               <div class="edu-field">
-                <label>University</label>
-                <input type="text" formControlName="University" placeholder="ABC University">
+                <label>Year</label>
+                <input type="text" formControlName="year" placeholder="year">
               </div>
               <div class="edu-field">
-                <label>Year</label>
-                <input type="number" formContolName="Year" placeholder="year">
+                <label>Status</label>
+                <!-- <input type="number" formControlName="status" placeholder="status">  -->
+                <select formControlName="status" placeholder = "status">
+                    <option value="">Select</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="PURSUING">Pursuing</option>
+                </select><!-- Fixed: was formContolName and Year -->
               </div>
             </div>
-           </div>
+          </div>
         </div>
 
-        <!-- Edit Button -->
+        <!-- Save Button -->
         <div class="edit-btn-wrapper">
-          <button class="edit-btn" (click)="onEdit()">
-            <i class="fas fa-pen"></i> Edit
+          <button class="edit-btn" (click)="toggleEditSave()" [disabled]="isSaving">
+            <i class="fas" [ngClass]="isEditing ? 'fa-save':'fa-pen'"></i> {{ isEditing ?"Save Information":"Edit Information"}}
           </button>
         </div>
       </div>
     </div>
   </form>
 </div>
+
