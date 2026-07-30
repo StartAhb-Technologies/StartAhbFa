@@ -51,8 +51,8 @@ export interface WorkExperienceResponse {
 export interface EmployeeCardResponse {
   id: number;
   employeeId: number;
-  photoUrl?: string;
-  signatureUrl?: string;
+  photo:boolean;
+  signature:boolean;
 }
 
 export interface EmployeeEducationResponse {
@@ -189,6 +189,17 @@ uploadPhoto(employeeId: number, photo: File): Observable<EmployeeCardResponse> {
     return this.http.get<EmployeeCardResponse>(
       `${this.ApiUrl}/employeeCard/${employeeId}`
     );
+  }
+  getPhoto(employeeId: number): Observable<Blob> {
+    return this.http.get(`${this.ApiUrl}/employeeCard/photo/${employeeId}`, {
+      responseType: 'blob'
+    });
+  }
+
+  getSignature(employeeId: number): Observable<Blob> {
+    return this.http.get(`${this.ApiUrl}/employeeCard/signature/${employeeId}`, {
+      responseType: 'blob'
+    });
   }
   /**
    * DELETE /api/employees/employeeCard/photo/{id}

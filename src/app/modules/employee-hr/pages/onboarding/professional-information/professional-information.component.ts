@@ -46,6 +46,8 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   isDeleting: boolean = false;
   isEditing: boolean = false;
   
+  hasPhoto : boolean = false;
+  hasSignature : boolean = false;
   existingWorkExperiences: WorkExperienceResponse[] = [];
   existingEducation: EmployeeEducationResponse | null = null;
 
@@ -165,7 +167,45 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   // ============================================
   // LOAD DATA FROM BACKEND - FIXED
   // ============================================
-  
+
+  loadPhotoFromBackend(): void {
+  const sub = this.professionalService.getPhoto(this.actualEmployeeId).subscribe({
+    next: (blob) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        this.employeeData.profilePhoto = e.target?.result as string;
+      };
+      reader.readAsDataURL(blob);
+    },
+    error: (error) => {
+      console.error('Error loading photo:', error);
+      if (error.status === 404) {
+        this.hasPhoto = false;
+      }
+    }
+  });
+  this.subscriptions.add(sub);
+}
+
+loadSignatureFromBackend(): void {
+  const sub = this.professionalService.getSignature(this.actualEmployeeId).subscribe({
+    next: (blob) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        this.employeeData.signature = e.target?.result as string;
+      };
+      reader.readAsDataURL(blob);
+    },
+    error: (error) => {
+      console.error('Error loading signature:', error);
+      if (error.status === 404) {
+        this.hasSignature = false;
+      }
+    }
+  });
+  this.subscriptions.add(sub);
+}
+
   loadProfessionalData(): void {
     this.isLoading = true;
     
@@ -215,6 +255,27 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
       }
     });
     this.subscriptions.add(eduSub);
+    const cardSub = this.professionalService.getEmployeeCard(this.actualEmployeeId).subscribe({
+      next: (card) => {
+        this.hasPhoto = card.photo || false;
+        this.hasSignature = card.signature || false;
+        
+        if (this.hasPhoto) {
+          this.loadPhotoFromBackend();
+        }
+        if (this.hasSignature) {
+          this.loadSignatureFromBackend();
+        }
+      },
+      error: (error) => {
+        console.error('Error loading employee card:', error);
+        if (error.status === 404) {
+          this.hasPhoto = false;
+          this.hasSignature = false;
+        }
+      }
+    });
+    this.subscriptions.add(cardSub);
   }
 
   populateWorkExperiences(experiences: WorkExperienceResponse[]): void {
@@ -499,121 +560,120 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   // PHOTO AND SIGNATURE UPLOAD
   // ============================================
   
-  onProfilePhotoUpload(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      
-      if (!file.type.startsWith('image/')) {
-        alert('⚠️ Please select an image file.');
-        return;
-      }
-      
-      if (file.size > 5 * 1024 * 1024) {
-        alert('⚠️ File size should be less than 5MB.');
-        return;
-      }
-      
-      this.isSaving = true;
-      
-      const sub = this.professionalService.uploadPhoto(this.actualEmployeeId, file).subscribe({
-        next: (response) => {
-          console.log('✅ Photo uploaded successfully:', response);
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            this.employeeData.profilePhoto = e.target?.result as string;
-            this.isSaving = false;
-          };
-          reader.readAsDataURL(file);
-        },
-        error: (error) => {
-          console.error('❌ Error uploading photo:', error);
-          this.isSaving = false;
-          alert('⚠️ Failed to upload photo');
-        }
-      });
-      this.subscriptions.add(sub);
-    }
-    input.value = '';
-  }
-
-  onSignatureUpload(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      
-      if (!file.type.startsWith('image/')) {
-        alert('⚠️ Please select an image file.');
-        return;
-      }
-      
-      if (file.size > 2 * 1024 * 1024) {
-        alert('⚠️ File size should be less than 2MB.');
-        return;
-      }
-      
-      this.isSaving = true;
-      
-      const sub = this.professionalService.uploadSignature(this.actualEmployeeId, file).subscribe({
-        next: (response) => {
-          console.log('✅ Signature uploaded successfully:', response);
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            this.employeeData.signature = e.target?.result as string;
-            this.isSaving = false;
-          };
-          reader.readAsDataURL(file);
-        },
-        error: (error) => {
-          console.error('❌ Error uploading signature:', error);
-          this.isSaving = false;
-          alert('⚠️ Failed to upload signature');
-        }
-      });
-      this.subscriptions.add(sub);
-    }
-    input.value = '';
-  }
-
-  removeProfilePhoto(): void {
-    if (!confirm('Are you sure you want to remove your profile photo?')) return;
+  // Replace onProfilePhotoUpload with this
+onProfilePhotoUpload(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  if (input.files && input.files.length > 0) {
+    const file = input.files[0];
     
-    this.isDeleting = true;
+    if (!file.type.startsWith('image/')) {
+      alert('⚠️ Please select an image file.');
+      return;
+    }
     
-    const sub = this.professionalService.deleteEmployeeCardPhoto(this.actualEmployeeId).subscribe({
-      next: () => {
-        console.log('✅ Photo removed');
-        this.employeeData.profilePhoto = '';
-        this.isDeleting = false;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('⚠️ File size should be less than 5MB.');
+      return;
+    }
+    
+    this.isSaving = true;
+    
+    const sub = this.professionalService.uploadPhoto(this.actualEmployeeId, file).subscribe({
+      next: (response) => {
+        console.log('✅ Photo uploaded successfully:', response);
+        this.hasPhoto = response.photo || false;
+        this.loadPhotoFromBackend(); // ✅ Load from backend instead of local
+        this.isSaving = false;
       },
       error: (error) => {
-        console.error('❌ Error removing photo:', error);
-        this.isDeleting = false;
-        alert('⚠️ Failed to remove photo');
+        console.error('❌ Error uploading photo:', error);
+        this.isSaving = false;
+        alert('⚠️ Failed to upload photo');
       }
     });
     this.subscriptions.add(sub);
   }
+  input.value = '';
+}
 
-  removeSignature(): void {
-    if (!confirm('Are you sure you want to remove your signature?')) return;
+// Replace onSignatureUpload with this
+onSignatureUpload(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  if (input.files && input.files.length > 0) {
+    const file = input.files[0];
     
-    this.isDeleting = true;
+    if (!file.type.startsWith('image/')) {
+      alert('⚠️ Please select an image file.');
+      return;
+    }
     
-    const sub = this.professionalService.deleteEmployeeCardSignature(this.actualEmployeeId).subscribe({
-      next: () => {
-        console.log('✅ Signature removed');
-        this.employeeData.signature = '';
-        this.isDeleting = false;
+    if (file.size > 2 * 1024 * 1024) {
+      alert('⚠️ File size should be less than 2MB.');
+      return;
+    }
+    
+    this.isSaving = true;
+    
+    const sub = this.professionalService.uploadSignature(this.actualEmployeeId, file).subscribe({
+      next: (response) => {
+        console.log('✅ Signature uploaded successfully:', response);
+        this.hasSignature = response.signature || false;
+        this.loadSignatureFromBackend(); // ✅ Load from backend instead of local
+        this.isSaving = false;
       },
       error: (error) => {
-        console.error('❌ Error removing signature:', error);
-        this.isDeleting = false;
-        alert('⚠️ Failed to remove signature');
+        console.error('❌ Error uploading signature:', error);
+        this.isSaving = false;
+        alert('⚠️ Failed to upload signature');
       }
     });
     this.subscriptions.add(sub);
   }
+  input.value = '';
+}
+// Replace removeProfilePhoto with this
+removeProfilePhoto(): void {
+  if (!confirm('Are you sure you want to remove your profile photo?')) return;
+  
+  this.isDeleting = true;
+  
+  const sub = this.professionalService.deleteEmployeeCardPhoto(this.actualEmployeeId).subscribe({
+    next: (response) => {
+      console.log('✅ Photo removed:', response);
+      this.hasPhoto = false;
+      this.employeeData.profilePhoto = '';
+      this.isDeleting = false;
+    },
+    error: (error) => {
+      console.error('❌ Error removing photo:', error);
+      this.isDeleting = false;
+      alert('⚠️ Failed to remove photo');
+    }
+  });
+  this.subscriptions.add(sub);
+}
+
+// Replace removeSignature with this
+removeSignature(): void {
+  if (!confirm('Are you sure you want to remove your signature?')) return;
+  
+  this.isDeleting = true;
+  
+  const sub = this.professionalService.deleteEmployeeCardSignature(this.actualEmployeeId).subscribe({
+    next: (response) => {
+      console.log('✅ Signature removed:', response);
+      this.hasSignature = false;
+      this.employeeData.signature = '';
+      this.isDeleting = false;
+    },
+    error: (error) => {
+      console.error('❌ Error removing signature:', error);
+      this.isDeleting = false;
+      alert('⚠️ Failed to remove signature');
+    }
+  });
+  this.subscriptions.add(sub);
+}
 
   // ============================================
   // HELPER METHODS
