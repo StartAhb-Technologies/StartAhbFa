@@ -18,8 +18,11 @@ private fb = inject(FormBuilder);
   profileForm!: FormGroup;
   isSubmitting = false;
 
+  userId: string | null = null;
+
   ngOnInit(): void {
     this.initForm();
+    this.userId = this.familyService.userId;
   }
 
   initForm(): void {
@@ -66,13 +69,13 @@ private fb = inject(FormBuilder);
     this.isSubmitting = true;
     const rawFormData = this.profileForm.value;
 
-    // Bundle the form values and the numerical userId into a single payload
-  const data = {
-    ...rawFormData,
-    userId: 1122 // Extracted as a number
-  };
+    // 3. Use the dynamic userId instead of the hardcoded 1122
+    const data = {
+      ...rawFormData,
+      userId: this.userId ? Number(this.userId) : null 
+    };
 
-    this.familyService.saveFamilyInfo(rawFormData).subscribe({
+    this.familyService.saveFamilyInfo(data).subscribe({
       next: (response) => {
         console.log('Data saved successfully:', response);
         this.isSubmitting = false;
