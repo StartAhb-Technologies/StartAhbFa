@@ -1,6 +1,9 @@
 export interface PersonalInformation {
 
   id?: number;
+  firstName?: string;
+  lastName?: string;
+  designation?: string;
 
   panNumber: string;
   aadhaarNumber: string;

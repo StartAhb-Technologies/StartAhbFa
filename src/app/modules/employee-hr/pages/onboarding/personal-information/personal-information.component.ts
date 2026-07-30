@@ -20,7 +20,7 @@ import { PersonalInformationService } from 'src/app/core/services/Onboarding-Hr/
 })
 export class PersonalInformationComponent implements OnInit {
 
-  employeeId = 1;
+  employeeId = Number(localStorage.getItem('userId'));
 
   personalInformationForm: FormGroup;
   isEditMode = false;
@@ -347,6 +347,12 @@ loadPersonalInformation(): void {
       next: (response) => {
 
   console.log('Personal Information:', response);
+  this.employeeName =
+`${response.firstName ?? ''} ${response.lastName ?? ''}`.trim();
+
+console.log("Employee Name:", this.employeeName);
+
+this.generateEmployeeInitials();
   
   this.states =
     this.countryStateMap[response.country] || [];
@@ -375,9 +381,20 @@ loadPersonalInformation(): void {
 
       error: (error) => {
 
-        console.error('Error loading personal information:', error);
+  if (error.status === 404) {
 
-      }
+    console.log("Personal details not found");
+
+    this.personalInformationForm.enable();
+
+    this.personalInformationForm.reset();
+
+    return;
+  }
+
+  console.error(error);
+
+}
 
     });
 

@@ -81,8 +81,11 @@ export class HrloginComponent implements OnInit {
         // ✅ Extract and save userId so page endpoints don't request '/null'
         try {
           const decodedToken: any = jwtDecode(token);
-          if (decodedToken && decodedToken.id) {
-            localStorage.setItem('userId', decodedToken.id);
+
+  console.log('Decoded Token:', decodedToken);
+
+  if (decodedToken && decodedToken.userId) {
+    localStorage.setItem('userId', decodedToken.userId.toString());
           }
         } catch (e) {
           console.error('Failed to decode JWT token', e);

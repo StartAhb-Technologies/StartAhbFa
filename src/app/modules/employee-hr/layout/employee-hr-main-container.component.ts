@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { routeFadeAnimation } from 'src/app/shared/animations/route-animations';
+import { AfterViewInit, ViewChild } from '@angular/core';
 
 @Component({
   selector: 'app-employee-hr-main-container',
@@ -11,9 +12,23 @@ import { routeFadeAnimation } from 'src/app/shared/animations/route-animations';
   styleUrls: ['./employee-hr-main-container.component.scss'],
   animations: [routeFadeAnimation],
 })
-export class EmployeeHrMainContainerComponent {
+export class EmployeeHrMainContainerComponent implements AfterViewInit {
+
+  @ViewChild(RouterOutlet)
+outlet!: RouterOutlet;
+
+routeAnimation = 'root';
   isSidebarOpen = false;
    isOnboardingOpen = false;
+
+ngAfterViewInit(): void {
+
+  queueMicrotask(() => {
+    this.routeAnimation = this.getRouteKey(this.outlet);
+  });
+
+}
+
    toggleOnboarding() {
     this.isOnboardingOpen = !this.isOnboardingOpen;
   }
