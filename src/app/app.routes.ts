@@ -107,6 +107,7 @@ import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-emp
 import { EmployeeHrMainContainerComponent } from './modules/employee-hr/layout/employee-hr-main-container.component';
 import { EmployeeHrHomeComponent } from './modules/employee-hr/pages/home/employee-hr-home.component';
 //import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
+import { HrEmailComponent } from './modules/employee-hr/hr-email/hr-email.component';
 import { OnboardingComponent } from './modules/employee-hr/pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './modules/employee-hr/pages/onboarding/basic-information/basic-information.component';
 import { AddUserProfileComponent } from './modules/employee-hr/pages/add-user-profile/add-user-profile.component';
@@ -137,8 +138,13 @@ export const routes: Routes = [
   ]
 },
 {
+  path: 'hr-email',
+  component: HrEmailComponent
+},
+{
   path: 'hr-portal',
   component: HrportalComponent,
+
 
   children: [
     {
