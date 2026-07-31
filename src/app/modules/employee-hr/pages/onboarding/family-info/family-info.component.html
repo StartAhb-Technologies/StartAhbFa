@@ -75,13 +75,13 @@
                             <option value="Spouse">Spouse</option>
                         </select>
                     </div>
-                    <div class="col-12 col-md-4 position-relative">
+                    <div class="col-12 col-md-4 mb-5 position-relative">
                         <label class="form-label text-dark fw-medium small required">Dependent Date of Birth</label>
                         <input type="date" class="form-control custom-input pe-5" formControlName="dependentDob">
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row align-items-end">
                     <div class="col-12 col-md-4 mb-3 mb-md-0">
                         <label class="form-label text-dark fw-medium small required">Dependent Gender</label>
                         <select class="form-select custom-input" formControlName="dependentGender">
@@ -91,15 +91,20 @@
                             <option value="Other">Other</option>
                         </select>
                     </div>
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-5 mb-3 mb-md-0">
                         <label class="form-label text-dark fw-medium small">Dependent Remarks</label>
                         <input type="text" class="form-control custom-input" formControlName="dependentRemarks">
                     </div>
+
+                    <div class="col-12 col-md-3 d-flex justify-content-md-end align-items-center mb-1">
+                        <button type="button"
+                            class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-3"
+                            (click)="removeDependent(i)" title="Remove Dependent">
+                            <i class="bi bi-trash"></i>
+                            <span>Remove</span>
+                        </button>
+                    </div>
                 </div>
-                <button type="button"
-                        class="btn btn-link bi bi-trash text-danger position-absolute end-0 bottom-0 mb-1 text-decoration-none fs-5"
-                        (click)="removeDependent(i)" title="Remove">
-                    </button>
                 <hr class="mt-4 text-muted" *ngIf="i !== dependents.controls.length - 1">
             </div>
         </div>
@@ -110,6 +115,5 @@
                 {{ isSubmitting ? 'SAVING...' : 'SAVE' }}
             </button>
         </div>
-
     </form>
 </div>
