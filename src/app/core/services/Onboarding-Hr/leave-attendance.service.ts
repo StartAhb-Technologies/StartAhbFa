@@ -1,20 +1,21 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest, map } from 'rxjs';
-import { EMPLOYEE_HR_ME_BASE_URL } from '../config/employee-hr-api.config';
+import { environment } from 'src/environments/environment';
 import {
   AttendanceLogEntry,
   HolidayCalendarItem,
   LeaveAttendanceDashboardData,
   LeaveBalanceMetric,
   LeaveHistoryPage,
-} from '../models/leave-attendance.model';
+} from '../../../models/HR_Models/leave-attendance.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LeaveAttendanceService {
-  private readonly baseUrl = `${EMPLOYEE_HR_ME_BASE_URL}/leaves`;
+  private readonly baseUrl = `${environment.baseUrl}/leaves`;
+
 
   constructor(private readonly http: HttpClient) {}
 

@@ -73,6 +73,29 @@ export interface UserProfileResponse {
   designation?: string;
   employeeId?: string;
   email?: string;
-  
+  bank? : UserBankResponse;
 
+}
+
+export interface BankDetail {
+  payMode: string;
+  bankName: string;
+  branchName: string;
+  ifscCode: string;
+  accountNumber: string;
+}
+export interface ReimbursementBankDetail {
+  sameAsSalary: boolean;
+  payMode: string;
+  bankName: string;
+  branchName: string;
+  ifscCode: string;
+  accountNumber: string;
+}
+export interface UserBankRequest {
+  salaryBank: BankDetail;
+  reimbursementBank: ReimbursementBankDetail;
+}
+export interface UserBankResponse extends UserBankRequest {
+  userId?: number;
 }

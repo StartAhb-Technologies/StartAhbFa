@@ -1,83 +1,172 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TicketService } from 'src/app/core/services/Ticket/ticket.service';
 import { ActivatedRoute } from '@angular/router';
+import Quill from 'quill';
+import { QuillStorageService } from 'src/app/core/services/Ticket/quill-storage.service';
+import { UserService } from 'src/app/core/services/userservice/user.service';
+import { AuthService } from 'src/app/core/services/authservice/auth.service';
 
 @Component({
   selector: 'app-raise-ticket',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './raise-ticket.component.html',
   styleUrls: ['./raise-ticket.component.scss']
 })
-export class RaiseTicketComponent implements OnInit {
+export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
+  usersList: any[] = [];
+  currentUserId: number = 0;
+  usersMap: any = {};
   ticketForm!: FormGroup;
+  searchText: string = '';
+  filteredUsers: any[] = [];
+  showDropdown: boolean = false;
+
+  @ViewChild('editorContainer')
+  editorContainer!: ElementRef;
+
+  private quill!: Quill;
 
   constructor(
     private fb: FormBuilder,
     private ticketService: TicketService,
-    private route: ActivatedRoute
-  ) {}
+    private route: ActivatedRoute,
+    private quillStorage: QuillStorageService,
+    private userService: UserService,
+    private authService: AuthService,
+  ) { }
 
-  ngOnInit(): void {
-
-    // 1️⃣ Create form
-    this.ticketForm = this.fb.group({
-      title: ['', [Validators.required, Validators.minLength(3)]],
-      description: ['', [Validators.required, Validators.minLength(5)]], // UI only
-      priority: ['LOW', Validators.required],
-      status: ['TO_DO', Validators.required],
-      type: ['TICKET', Validators.required],
-      parentId: [null]
-    });
-
-    // 2️⃣ Read status from query param
-    this.route.queryParams.subscribe(params => {
-      const status = params['status'] || 'TO_DO';
-
-      this.ticketForm.patchValue({
-        status: status
-      });
+  ngAfterViewInit(): void {
+    this.quill = new Quill(this.editorContainer.nativeElement, {
+      theme: 'snow'
     });
   }
 
+  @HostListener('document:click', ['$event'])
+  handleClickOutside(event: any) {
+    this.showDropdown = false;
+  }
+
+  ngOnInit(): void {
+    const userId = this.authService.getUserId();
+    this.currentUserId = Number(userId);
+
+    this.ticketForm = this.fb.group({
+      title: ['', [Validators.required, Validators.minLength(3)]],
+      priority: ['LOW', Validators.required],
+      status: ['TO_DO', Validators.required],
+      type: ['TICKET', Validators.required],
+      parentId: [null],
+      dueDate: [null, Validators.required],
+      assignedTo: [this.currentUserId, Validators.required],
+    });
+
+    this.route.queryParams.subscribe(params => {
+
+      if (params['type'] === 'PERSONAL') {
+        this.ticketForm.patchValue({
+          type: 'PERSONAL'
+        });
+      }
+
+      // Existing status logic
+      const allowedStatuses = ['TO_DO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETE'];
+      let status = params['status'];
+      if (!allowedStatuses.includes(status)) {
+        status = 'TO_DO';
+      }
+      this.ticketForm.patchValue({ status });
+    });
+    this.loadUsers();
+  }
+
+  // ================= USERS =================
+  loadUsers(): void {
+    this.userService.getAllUsers().subscribe({
+      next: (res: any) => {
+
+        this.usersList = Array.isArray(res) ? res : (res.data || []);
+        this.filteredUsers = [...this.usersList];
+
+        this.usersMap = {};
+        this.usersList.forEach((u: any) => {
+          this.usersMap[u.id] =
+            (u.firstName || '') + ' ' + (u.lastName || '');
+        });
+      },
+      error: (err) => {
+        console.error('Error loading users:', err);
+      }
+    });
+  }
+
+  // ================= VALIDATION =================
   isFieldInvalid(field: string): boolean {
     const control = this.ticketForm.get(field);
     return !!(control && control.invalid && control.touched);
   }
 
-  onSubmit(): void {
+  searchUsers(): void {
+    const text = this.searchText.toLowerCase();
+    this.filteredUsers = this.usersList.filter((u: any) =>
+      (`${u.firstName} ${u.lastName}`).toLowerCase().includes(text)
+    );
+    if (!text) {
+      this.filteredUsers = [...this.usersList];
+    }
+  }
 
+  // SELECT USER
+  selectUser(user: any): void {
+    console.log("CLICKED:", user); // debug
+    this.ticketForm.patchValue({
+      assignedTo: user.id
+    });
+    this.searchText = user.firstName + ' ' + user.lastName;
+    this.showDropdown = false;
+  }
+
+
+  onSubmit(): void {
     if (this.ticketForm.invalid) {
       this.ticketForm.markAllAsTouched();
       return;
     }
 
-    // 3️⃣ Remove description before sending to backend
-    const { description, ...request } = this.ticketForm.value;
+    const formValue = this.ticketForm.value;
 
-    console.log("Sending Request (without description):", request);
+    const request = {
+      ...formValue,
+      assignedTo: formValue.assignedTo ? Number(formValue.assignedTo) : null
+    };
+
+    console.log("FINAL REQUEST:", request);
 
     this.ticketService.createTask(request).subscribe({
-      next: (response) => {
-        console.log("Ticket Created:", response);
-        alert("🎉 Ticket created successfully!");
+      next: async (response) => {
+        const ticketId = response.id;
+        const delta = this.quill.getContents();
+        await this.quillStorage.save(ticketId, delta);
+        console.log('Ticket Created:', response);
+        alert('Task created successfully!');
 
-        // Reset but keep defaults
+        // RESET WITHOUT BREAKING TYPE
         this.ticketForm.reset({
           priority: 'LOW',
           status: 'TO_DO',
-          type: 'TICKET',
-          parentId: null
+          parentId: null,
+          type: this.ticketForm.value.type,   // 🔥 KEEP SAME TYPE
+          assignedTo: this.currentUserId
         });
+        this.quill.setContents([]);
       },
       error: (err) => {
-        console.error("Error creating ticket:", err);
-        alert("⚠️ Failed to create ticket.");
+        console.error('Error creating ticket:', err);
+        alert('⚠️ Failed to create task.');
       }
     });
-    
   }
 }

@@ -3,7 +3,7 @@
     class="sidebar-overlay"
     type="button"
     [class.show]="isSidebarOpen"
-    aria-label="Close sidebar"
+    aria-label="Close sidebar"  
     (click)="closeSidebar()"
   ></button>
 
@@ -16,9 +16,68 @@
 
       <nav class="sidebar-nav" aria-label="My HR Space menu">
         <a routerLink="/my-hr-space/home" routerLinkActive="active-link" (click)="closeSidebar()">Home</a>
-        <a routerLink="/my-hr-space/profile" routerLinkActive="active-link" (click)="closeSidebar()">Profile</a>
+        <div class="dropdown">
+
+  <a class="dropdown-title" (click)="toggleOnboarding()">
+  <span>Onboarding</span>
+  <span>{{ isOnboardingOpen ? '▲' : '▼' }}</span>
+</a>
+
+  <div class="submenu" *ngIf="isOnboardingOpen">
+
+  <a
+  routerLink="/my-hr-space/basic-information"
+  routerLinkActive="active-link"
+  [routerLinkActiveOptions]="{ exact: true }"
+  (click)="closeSidebar()"
+>
+  Basic Information
+</a>
+
+  <a routerLink="/my-hr-space/personal-information"
+     routerLinkActive="active-link"
+     (click)="closeSidebar()">
+     Personal Information
+  </a>
+
+  <a routerLink="/my-hr-space/family-info"
+     routerLinkActive="active-link">
+     Family Information
+    </a>
+
+  <a href="javascript:void(0)">Professional Information</a>
+
+  <a href="javascript:void(0)">Health Insurance</a>
+
+  <a routerLink="/my-hr-space/employee-other-details"
+     routerLinkActive="active-link"
+     (click)="closeSidebar()">Employee Other Details</a>
+
+  <a
+  routerLink="/my-hr-space/bank"
+  routerLinkActive="active-link"
+  (click)="closeSidebar()"
+>
+  Bank
+</a>
+
+  <a href="javascript:void(0)">Previous Employer Details</a>
+
+  <a
+  routerLink="/my-hr-space/social-profile"
+  routerLinkActive="active-link"
+  (click)="closeSidebar()"
+>
+  Social Profile
+</a>
+
+</div>
+
+</div>
+        
+        <!-- <a routerLink="/my-hr-space/profile" routerLinkActive="active-link" (click)="closeSidebar()">Profile</a>
         <a routerLink="/my-hr-space/add-user-profile" routerLinkActive="active-link" (click)="closeSidebar()">Add User Profile</a>
-        <a routerLink="/my-hr-space/user-details" routerLinkActive="active-link" (click)="closeSidebar()">Get User Details</a>
+        <a routerLink="/my-hr-space/user-details" routerLinkActive="active-link" (click)="closeSidebar()">Get User Details</a> -->
         <a routerLink="/my-hr-space/leaves" routerLinkActive="active-link" (click)="closeSidebar()">Leave and Attendance</a>
         <a routerLink="/my-hr-space/payroll" routerLinkActive="active-link" (click)="closeSidebar()">Payroll and Compensation</a>
         <a routerLink="/my-hr-space/policies" routerLinkActive="active-link" (click)="closeSidebar()">Policies</a>

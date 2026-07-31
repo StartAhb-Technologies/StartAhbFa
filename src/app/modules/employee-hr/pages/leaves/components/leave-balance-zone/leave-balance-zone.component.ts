@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import { LeaveBalanceMetric } from 'src/app/modules/employee-hr/models/leave-attendance.model';
+import { LeaveBalanceMetric } from 'src/app/models/HR_Models/leave-attendance.model';
 
 @Component({
   selector: 'app-leave-balance-zone',

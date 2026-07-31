@@ -5,14 +5,14 @@ import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } 
 import { Router, RouterModule } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs/operators';
-import { UserProfileService } from '../../services/user-profile.service';
+import { UserProfileService } from '../../../../core/services/Onboarding-Hr/user-profile.service';
 import {
   UserAddressRequest,
   UserCareerRequest,
   UserEducationRequest,
   UserEmergencyRequest,
   UserPersonalRequest,
-} from '../../models/user-profile-api.model';
+} from '../../../../models/HR_Models/user-profile-api.model';
 
 type PersonalForm = {
   firstName: FormControl<string>;

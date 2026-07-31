@@ -6,9 +6,9 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
-import { EditableSection, EmergencyContactDetails, EmployeeProfilePayload, Gender, MaritalStatus } from '../../models/employee-profile.model';
-import { UserAddressRequest, UserAddressResponse, UserCareerRequest, UserCareerResponse, UserEducationRequest, UserEducationResponse, UserEmergencyRequest, UserEmergencyResponse, UserPersonalRequest, UserPersonalResponse, UserProfileResponse } from '../../models/user-profile-api.model';
-import { UserProfileService } from '../../services/user-profile.service';
+import { EditableSection, EmergencyContactDetails, EmployeeProfilePayload, Gender, MaritalStatus } from '../../../../models/HR_Models/employee-profile.model';
+import { UserAddressRequest, UserAddressResponse, UserCareerRequest, UserCareerResponse, UserEducationRequest, UserEducationResponse, UserEmergencyRequest, UserEmergencyResponse, UserPersonalRequest, UserPersonalResponse, UserProfileResponse } from '../../../../models/HR_Models/user-profile-api.model';
+import { UserProfileService } from '../../../../core/services/Onboarding-Hr/user-profile.service';
 import { ConfirmationDialogComponent } from 'src/app/shared/confirmation-dialog/confirmation-dialog.component';
 
 type BasicDetailsForm = {

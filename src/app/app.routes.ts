@@ -90,15 +90,37 @@ import { AddEmployeeComponent } from './client/Hr-portal/add-employee/add-employ
 
 
 //Leave-Management Module
-import { NavbarComponentLeaveManagement } from './modules/leave-management/component/navbar-leave-management/navbar-leave-management.component'; 
+import { NavbarComponentLeaveManagement } from './modules/leave-management/component/navbar-leave-management/navbar-leave-management.component';
 import { EmployeeDashboardComponent } from './modules/leave-management/component/employee-dashboard/employee-dashboard.component';
 import { ApplyLeaveComponent } from './modules/leave-management/component/apply-leave/apply-leave.component';
-import {MyRequestsComponent} from './modules/leave-management/component/my-requests/my-requests.component';
+import { MyRequestsComponent } from './modules/leave-management/component/my-requests/my-requests.component';
 import { ReportsComponent } from './modules/leave-management/component/reports/reports.component';
 import { ManagerDashboardComponent } from './modules/leave-management/component/manager-dashboard/manager-dashboard.component';
+import { TaskCardComponent } from './modules/Ticket/components/task-card/task-card.component';
+import { StatusCardComponent } from './modules/Ticket/components/status-card/status-card.component';
+import { PersonalListComponent } from './modules/Ticket/components/personal-list/personal-list.component';
+import { TeamsComponent } from './modules/Ticket/components/teams/teams.component';
 import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-employee.component';
 
 
+//Hr Routes
+import { EmployeeHrMainContainerComponent } from './modules/employee-hr/layout/employee-hr-main-container.component';
+import { EmployeeHrHomeComponent } from './modules/employee-hr/pages/home/employee-hr-home.component';
+//import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
+import { HrEmailComponent } from './modules/employee-hr/hr-email/hr-email.component';
+import { OnboardingComponent } from './modules/employee-hr/pages/onboarding/onboarding.component';
+import { BasicInformationComponent } from './modules/employee-hr/pages/onboarding/basic-information/basic-information.component';
+import { AddUserProfileComponent } from './modules/employee-hr/pages/add-user-profile/add-user-profile.component';
+import { UserDetailsComponent } from './modules/employee-hr/pages/user-details/user-details.component';
+import { EmployeeHrLeavesComponent } from './modules/employee-hr/pages/leaves/employee-hr-leaves.component';
+import { EmployeeHrPayrollComponent } from './modules/employee-hr/pages/payroll/employee-hr-payroll.component';
+import { EmployeeHrPoliciesComponent } from './modules/employee-hr/pages/policies/employee-hr-policies.component';
+import { EmployeeHrHelpdeskComponent } from './modules/employee-hr/pages/helpdesk/employee-hr-helpdesk.component';
+import { BankInformationComponent } from './modules/employee-hr/pages/onboarding/bank-information/bank-information.component';
+import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
+import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
+import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
+import { EmployeeOtherDetailsComponent } from './modules/employee-hr/pages/onboarding/employee-other-details/employee-other-details.component';
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -116,8 +138,13 @@ export const routes: Routes = [
   ]
 },
 {
+  path: 'hr-email',
+  component: HrEmailComponent
+},
+{
   path: 'hr-portal',
   component: HrportalComponent,
+
 
   children: [
     {
@@ -179,20 +206,23 @@ export const routes: Routes = [
           ).then((m) => m.ScheduleMeetingComponent),
       },
 
+
+
       {
         path: 'timesheet',
         component: TimesheetNavbarComponent,
         canActivate: [authGuard, RoleGuard],
-         data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN','ROLE_ORG'] },
-        
+        data: { roles: ['ROLE_USER', 'ROLE_MGR', 'ROLE_ADMIN', 'ROLE_ORG'] },
+
         children: [
           { path: '', redirectTo: 'homepage', pathMatch: 'full' },
           { path: 'attendance', component: AttendanceComponent },
           { path: 'myticket', component: MyticketComponent },
           { path: 'homepage', component: HomepageComponent },
-          {path: 'approve-timesheet', component: ApproveTimesheetComponent,
-            canActivate: [authGuard, RoleGuard], data: { roles: ['ROLE_ADMIN','ROLE_MGR','ROLE_ORG'] }
-           },
+          {
+            path: 'approve-timesheet', component: ApproveTimesheetComponent,
+            canActivate: [authGuard, RoleGuard], data: { roles: ['ROLE_ADMIN', 'ROLE_MGR', 'ROLE_ORG'] }
+          },
           {
             path: 'time',
             component: TimeComponent,
@@ -201,20 +231,24 @@ export const routes: Routes = [
               { path: 'logtime', component: TimeLogComponent },
               { path: 'sheet', component: TimesheetComponent }
             ]
-            }
+          }
         ],
       },
-{
-      path: 'ticket',
-      component: TicketLayoutComponent,
-      children: [
-        { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-        { path: 'dashboard', component: TicketDashboardComponent },
-        { path: 'raise', component: RaiseTicketComponent },
-        { path: 'myticket', component: MyticketComponent }
-      ]
-    } ,
-    
+      {
+        path: 'ticket',
+        component: TicketLayoutComponent,
+        children: [
+          { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+          { path: 'dashboard', component: TicketDashboardComponent },
+          { path: 'taskcard', component: TaskCardComponent },
+          { path: 'statuscard', component: StatusCardComponent },
+          { path: 'personallist', component: PersonalListComponent },
+          { path: 'teams', component: TeamsComponent },
+          { path: 'raise', component: RaiseTicketComponent },
+          { path: 'myticket', component: MyticketComponent }
+        ]
+      },
+
       {
         path: 'chat',
         component: ChatSidebarComponent,
@@ -254,7 +288,7 @@ export const routes: Routes = [
         component: MyLearningComponent,
         canActivate: [authGuard],
         children: [
-        
+
           { path: '', component: StudentsAllCoursesComponent },
           { path: 'my-lists', component: StudentsMyListsComponent },
           { path: 'wishlist', component: StudentsWishlistComponent },
@@ -265,30 +299,31 @@ export const routes: Routes = [
 
       { path: 'messages', component: MessagesComponent },
 
-      {path: 'leave-management', component: NavbarComponentLeaveManagement,
-      children: [
-            {path: 'employee-dashboard', component: EmployeeDashboardComponent },
-            {path: 'apply-leave', component: ApplyLeaveComponent },
-            {path: 'my-requests', component: MyRequestsComponent },
-            {path: 'reports', component: ReportsComponent },
-            {path: 'manager-dashboard', component: ManagerDashboardComponent },
-            { path: '', redirectTo: 'employee-dashboard', pathMatch: 'full' }
-          ]
+      {
+        path: 'leave-management', component: NavbarComponentLeaveManagement,
+        children: [
+          { path: 'employee-dashboard', component: EmployeeDashboardComponent },
+          { path: 'apply-leave', component: ApplyLeaveComponent },
+          { path: 'my-requests', component: MyRequestsComponent },
+          { path: 'reports', component: ReportsComponent },
+          { path: 'manager-dashboard', component: ManagerDashboardComponent },
+          { path: '', redirectTo: 'employee-dashboard', pathMatch: 'full' }
+        ]
       },
 
- {
-  path: 'reminders',
-  component: ReminderSidebarComponent, // Layout with sidebar
-  children: [
-    { path: 'list',component: ReminderListComponent },
-    { path: 'new',component: ReminderFormComponent },
-    { path: ':id/edit',component: ReminderFormComponent },
-    { path: '', redirectTo: 'list', pathMatch: 'full' }
-  ]
-}
+      {
+        path: 'reminders',
+        component: ReminderSidebarComponent, // Layout with sidebar
+        children: [
+          { path: 'list', component: ReminderListComponent },
+          { path: 'new', component: ReminderFormComponent },
+          { path: ':id/edit', component: ReminderFormComponent },
+          { path: '', redirectTo: 'list', pathMatch: 'full' }
+        ]
+      }
     ],
   },
-  
+
   // Admin Layout
   {
     path: 'admin-layout',
@@ -325,14 +360,33 @@ export const routes: Routes = [
     ],
   },
 
+
+  //HR MAPPING
+
   {
-    path: 'my-hr-space',
-    canActivate: [EmployeeHrGuard],
-    loadChildren: () =>
-      import('./modules/employee-hr/employee-hr.routes').then(
-        (m) => m.EMPLOYEE_HR_ROUTES
-      ),
-  },
+  path: 'my-hr-space',
+  component: EmployeeHrMainContainerComponent,
+  canActivate: [EmployeeHrGuard],
+  children: [
+    { path: '', redirectTo: 'home', pathMatch: 'full' },
+    { path: 'home', component: EmployeeHrHomeComponent },
+    // { path: 'profile', component: EmployeeHrProfileComponent },
+    { path: 'onboarding', component: OnboardingComponent },
+    { path: 'basic-information', component: BasicInformationComponent },
+    // { path: 'add-user-profile', component: AddUserProfileComponent },
+    // { path: 'user-details', component: UserDetailsComponent },
+    { path: 'leaves', component: EmployeeHrLeavesComponent },
+    { path: 'payroll', component: EmployeeHrPayrollComponent },
+    { path: 'policies', component: EmployeeHrPoliciesComponent },
+    { path: 'helpdesk', component: EmployeeHrHelpdeskComponent },
+    { path: 'bank', component: BankInformationComponent },
+    { path: 'social-profile', component: SocialProfileComponent },
+    { path: 'personal-information', component: PersonalInformationComponent },
+    { path: 'family-info',component: FamilyInfoComponent },
+    { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
+       
+  ],
+},
 
 
  

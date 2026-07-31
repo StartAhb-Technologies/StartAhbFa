@@ -249,3 +249,53 @@
     font-size: 0.82rem;
   }
 }
+/* Dropdown */
+.dropdown {
+  width: 100%;
+}
+
+.dropdown-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  color: #17365d;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.dropdown-title:hover {
+  background: #eaf3ff;
+}
+
+.submenu {
+  margin-left: 18px;
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid #d9e2ef;
+  padding-left: 10px;
+  margin-bottom: 10px;
+}
+
+.submenu a {
+  padding: 8px 10px;
+  margin: 2px 0;
+  color: #4b5563;
+  text-decoration: none;
+  font-size: 14px;
+  border-radius: 6px;
+  transition: all .2s ease;
+}
+
+.submenu a:hover {
+  background: #eef5ff;
+  color: #1565c0;
+}
+
+.submenu a.active-link {
+  background: #dbeafe;
+  color: #1565c0;
+  font-weight: 600;
+}

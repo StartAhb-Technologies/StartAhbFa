@@ -8,7 +8,12 @@ import { EmployeeHrPoliciesComponent } from './pages/policies/employee-hr-polici
 import { EmployeeHrHelpdeskComponent } from './pages/helpdesk/employee-hr-helpdesk.component';
 import { AddUserProfileComponent } from './pages/add-user-profile/add-user-profile.component';
 import { UserDetailsComponent } from './pages/user-details/user-details.component';
+import { OnboardingComponent } from './pages/onboarding/onboarding.component';
+import { BasicInformationComponent } from './pages/onboarding/basic-information/basic-information.component';
+import { FamilyInfoComponent } from './pages/onboarding/family-info/family-info.component';
+import { animation } from '@angular/animations';
 
+import { EmployeeOtherDetailsComponent } from './pages/onboarding/employee-other-details/employee-other-details.component';
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
     path: '',
@@ -25,6 +30,37 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         component: EmployeeHrProfileComponent,
         data: { animation: 'profile' },
       },
+      {
+    path: 'onboarding',
+    component: OnboardingComponent,
+    data: { animation: 'onboarding' },
+  },
+  {
+  path: 'basic-information',
+  component: BasicInformationComponent,
+  data: { animation: 'basic-information' },
+},
+ // Routing for Family-Info Component
+{
+  path: 'family-info',
+  component: FamilyInfoComponent,
+  data: {animation: 'family-info'}
+},
+        path: 'onboarding',
+        component: OnboardingComponent,
+        data: { animation: 'onboarding' },
+      },
+      {
+        path: 'basic-information',
+        component: BasicInformationComponent,
+        data: { animation: 'basic-information' },
+      },
+       {
+        path: 'employee-other-details',
+        component: EmployeeOtherDetailsComponent,
+        data: { animation: 'employee-other-details' },
+      },
+
       {
         path: 'add-user-profile',
         component: AddUserProfileComponent,
@@ -55,6 +91,7 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         component: EmployeeHrHelpdeskComponent,
         data: { animation: 'helpdesk' },
       },
+     
     ],
   },
 ];
