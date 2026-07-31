@@ -7,6 +7,7 @@ import {
   EmployeeOtherDetailsRequest,
   EmployeeOtherDetailsResponse
 } from 'src/app/models/HR_Models/employee-other-details.model';
+import { EmployeeAssetsResponse } from 'src/app/models/HR_Models/EmployeeAssetsResponse.model';
 
 
 
@@ -22,10 +23,13 @@ export class EmployeeOtherDetailsComponent  implements OnInit {
 
 
 
-  employee?: EmployeeOtherDetailsResponse;
+  employee: EmployeeOtherDetailsResponse[]=[];
+  selectedEmployee?: EmployeeOtherDetailsResponse;
+  noAssetsMessage: string = '';
 
   isEditMode = false;
   editableAssetId = ''; 
+  customerId: string = '';
 
   request: EmployeeOtherDetailsRequest = {
     employeeId: 0,
@@ -43,42 +47,45 @@ export class EmployeeOtherDetailsComponent  implements OnInit {
     .getEmployeeOtherDetails()
     .subscribe({
 
-      next: (response: EmployeeOtherDetailsResponse) => {
+      next: (response: EmployeeAssetsResponse) => {
+console.log(response);
+  this.customerId = response.customerId;
+  this.employee = response.assets;
 
-        // Show clientCode as Customer ID
-        response.customerId = response.clientCode;
+    if (response.assets.length === 0) {
+    this.noAssetsMessage = "No Assets Available";
+  }
 
-        this.employee = response;
-        this.editableAssetId = response.assetId;
-
-      },
+},
 
       error: (error) => {
         console.error(error);
+
+        if (error.status === 404) {
+          this.employee = [];
+          this.noAssetsMessage = error.error.message;
+        }
       }
 
     });
 
-}
+}   
 
-  editEmployee(): void {
+editEmployee(): void {
 
-    if (!this.employee) {
-      alert('Employee details not loaded');
-      return;
-    }
-
-    this.isEditMode = true;
+      
+       this.editableAssetId = '';
+      this.isEditMode = true;
 
   }
 
   saveEmployee(): void {
 
-    if (!this.employee) {
+    if (this.employee.length===0) {
       return;
     }
 
-    this.request.employeeId = this.employee.employeeId;
+    this.request.employeeId = this.selectedEmployee?.employeeId || 0;
      this.request.assetId = this.editableAssetId;
 
     this.employeeOtherDetailsService
@@ -89,7 +96,7 @@ export class EmployeeOtherDetailsComponent  implements OnInit {
 
         next: (response: EmployeeOtherDetailsResponse) => {
           response.customerId = response.clientCode;
-          this.employee = response;
+          this.selectedEmployee = undefined;
           this.editableAssetId = response.assetId;
           this.isEditMode = false;
 
