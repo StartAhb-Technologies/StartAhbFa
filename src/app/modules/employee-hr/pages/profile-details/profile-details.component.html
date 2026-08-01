@@ -1,0 +1,145 @@
+<div class="leave-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Leave Management</h2>
+      <p>Manage and track your leave requests</p>
+    </div>
+
+    <div class="view-toggle">
+      <button class="active">Employee</button>
+      <button>Manager</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="leave-tabs">
+    <button class="active">Apply Leave</button>
+    <button>My Requests</button>
+    <button>Reports</button>
+  </div>
+
+  <!-- Leave Summary Cards -->
+  <div class="summary-cards">
+
+    <div class="card">
+      <h3>4.0</h3>
+      <span>Casual left</span>
+    </div>
+
+    <div class="card">
+      <h3>6.0</h3>
+      <span>Sick left</span>
+    </div>
+
+    <div class="card">
+      <h3>1</h3>
+      <span>Bereavement available</span>
+    </div>
+
+    <div class="card danger">
+      <h3>-3</h3>
+      <span>Leave without pay</span>
+    </div>
+
+  </div>
+
+  <!-- Apply Leave Form -->
+  <div class="leave-form-card">
+
+    <div class="form-title">
+      <h4>Apply for Leave</h4>
+      <p>
+        Once approved, matching days are marked on your timesheet and calendar
+        automatically.
+      </p>
+    </div>
+
+    <form>
+
+      <!-- Row 1 -->
+      <div class="form-row">
+
+        <div class="form-group">
+          <label>Leave Type</label>
+          <select>
+            <option>Casual Leave</option>
+            <option>Sick Leave</option>
+            <option>Annual Leave</option>
+            <option>Work From Home</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Leave Duration</label>
+          <select>
+            <option>Full Day</option>
+            <option>Half Day</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Row 2 -->
+      <div class="form-row">
+
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date">
+        </div>
+
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date">
+        </div>
+
+      </div>
+
+      <!-- Reason -->
+      <div class="form-group full-width">
+
+        <label>Reason for Leave</label>
+
+        <textarea
+          rows="5"
+          placeholder="Please provide a reason for your leave request...">
+        </textarea>
+
+      </div>
+
+      <!-- Info -->
+      <div class="info-box">
+
+        <i class="fa fa-user-circle"></i>
+
+        <span>
+          Requests are routed to your reporting manager,
+          <strong>Sarah Johnson</strong>,
+          for approval.
+        </span>
+
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+
+        <button
+          type="button"
+          class="cancel-btn">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="submit-btn">
+          Submit Request
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

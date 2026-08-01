@@ -1,49 +1,335 @@
-<div class="apply-leave-container">
-  <div class="leave-form-container">
-    <h2>Apply for Leave</h2>
-    <form [formGroup]="leaveForm" (ngSubmit)="submitLeave()" class="form-content" >
+<div class="leave-management-container">
 
-      <!-- Leave Type -->
-      <label for="leaveType">Leave Type *</label>
-      <select id="leaveType" formControlName="leaveType">
-        <option value="">Select leave type</option>
-        <option *ngFor="let type of leaveTypes" [value]="type">{{ type }}</option>
-      </select>
+  <!-- Header -->
+  <div class="page-header">
 
-      <!-- Leave Duration (NEW) -->
-<label for="leaveDuration">Leave Duration *</label>
-<select id="leaveDuration" formControlName="leaveDuration">
-  <option value="">Select leave duration</option>
-  <option value="HALF_TIME">Half Time</option>
-  <option value="FULL_TIME">Full Time</option>
-</select>
+    <div class="title-section">
+      <h2>Leave Management</h2>
+      <p>Apply and manage employee leave requests.</p>
+    </div>
+
+    <div class="preview-section">
+
+      <span class="preview-label">
+        Preview As :
+      </span>
+
+      <button
+        class="preview-btn active">
+        Employee
+      </button>
+
+      <button
+        class="preview-btn">
+        Manager
+      </button>
+
+    </div>
+
+  </div>
 
 
-      <!-- Start and End Dates -->
-      <div class="date-container">
-        <div>
-          <label for="startDate">Start Date *</label>
-          <input type="date" id="startDate" formControlName="startDate">
+  <!-- Navigation -->
+
+  <div class="leave-tabs">
+
+    <button
+      class="tab active">
+      Apply Leave
+    </button>
+
+    <button
+      class="tab">
+      My Requests
+    </button>
+
+    <button
+      class="tab">
+      Reports
+    </button>
+
+  </div>
+
+
+  <!-- Leave Balance -->
+
+  <div class="leave-balance">
+
+    <div class="balance-card annual">
+
+      <div class="card-left">
+
+        <div class="icon">
+          <i class="fa fa-calendar"></i>
         </div>
-        <div>
-          <label for="endDate">End Date *</label>
-          <input type="date" id="endDate" formControlName="endDate">
+
+      </div>
+
+      <div class="card-right">
+
+        <span class="title">
+          Annual Leave
+        </span>
+
+        <h3>12</h3>
+
+        <small>Remaining</small>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="balance-card sick">
+
+      <div class="card-left">
+
+        <div class="icon">
+          <i class="fa fa-heartbeat"></i>
         </div>
+
+      </div>
+
+      <div class="card-right">
+
+        <span class="title">
+          Sick Leave
+        </span>
+
+        <h3>6</h3>
+
+        <small>Remaining</small>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="balance-card casual">
+
+      <div class="card-left">
+
+        <div class="icon">
+          <i class="fa fa-user"></i>
+        </div>
+
+      </div>
+
+      <div class="card-right">
+
+        <span class="title">
+          Casual Leave
+        </span>
+
+        <h3>4</h3>
+
+        <small>Remaining</small>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="balance-card total">
+
+      <div class="card-left">
+
+        <div class="icon">
+          <i class="fa fa-list"></i>
+        </div>
+
+      </div>
+
+      <div class="card-right">
+
+        <span class="title">
+          Total Leaves
+        </span>
+
+        <h3>22</h3>
+
+        <small>Available</small>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Apply Leave Card -->
+
+  <div class="apply-card">
+
+    <div class="card-header">
+
+      <h3>
+        Apply Leave
+      </h3>
+
+      <p>
+        Submit a new leave request.
+      </p>
+
+    </div>
+
+    <form>
+
+      <div class="row">
+
+        <div class="form-group">
+
+          <label>
+            Leave Type
+          </label>
+
+          <select>
+
+            <option>
+              Select Leave Type
+            </option>
+
+            <option>
+              Annual Leave
+            </option>
+
+            <option>
+              Sick Leave
+            </option>
+
+            <option>
+              Casual Leave
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label>
+            Start Date
+          </label>
+
+          <input
+            type="date">
+                  </div>
+
+      </div>
+
+      <!-- Second Row -->
+
+      <div class="row">
+
+        <div class="form-group">
+
+          <label>
+            End Date
+          </label>
+
+          <input
+            type="date"
+            formControlName="endDate">
+
+        </div>
+
+        <div class="form-group">
+
+          <label>
+            Duration
+          </label>
+
+          <select formControlName="halfDay">
+
+              <option value="false">
+                  Full Day
+              </option>
+
+              <option value="true">
+                  Half Day
+              </option>
+
+          </select>
+
+        </div>
+
       </div>
 
       <!-- Reason -->
-      <label for="reason">Reason for Leave *</label>
-      <textarea id="reason" formControlName="reason" placeholder="Please provide a reason for your leave request..."></textarea>
 
-      <!-- Attachment -->
-      <label for="attachment">Attachment (Optional)</label>
-      <input type="file" id="attachment" (change)="onFileChange($event)">
+      <div class="form-group">
+
+        <label>
+          Reason
+        </label>
+
+        <textarea
+          rows="5"
+          formControlName="reason"
+          placeholder="Please provide the reason for your leave request">
+        </textarea>
+
+      </div>
+
+      <!-- Information -->
+
+      <div class="info-box">
+
+        <h4>
+          Leave Policy Information
+        </h4>
+
+        <ul>
+
+          <li>
+            Annual Leave: 20 days per year
+          </li>
+
+          <li>
+            Sick Leave: Medical certificate required for more than 2 consecutive days.
+          </li>
+
+          <li>
+            Casual Leave: Subject to manager approval.
+          </li>
+
+          <li>
+            Apply at least 3 working days before planned leave.
+          </li>
+
+        </ul>
+
+      </div>
 
       <!-- Buttons -->
-      <div class="button-container">
-        <button type="submit" [disabled]="leaveForm.invalid" class="submit-btn">Submit Request</button>
-        <button type="button" (click)="cancelLeave()" class="cancel-btn">Cancel</button>
+
+      <div class="button-group">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="resetForm()">
+
+          Cancel
+
+        </button>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          (click)="submitLeave()">
+
+          Submit Leave Request
+
+        </button>
+
       </div>
+
     </form>
+
   </div>
+
 </div>
