@@ -364,6 +364,10 @@ export const routes: Routes = [
   //HR MAPPING
 
   {
+    path: '',
+  component: LayoutComponent,
+  children: [
+    {
   path: 'my-hr-space',
   component: EmployeeHrMainContainerComponent,
   canActivate: [EmployeeHrGuard],
@@ -384,7 +388,8 @@ export const routes: Routes = [
     { path: 'personal-information', component: PersonalInformationComponent },
     { path: 'family-info',component: FamilyInfoComponent },
     { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
-       
+  ],
+}  
   ],
 },
 
