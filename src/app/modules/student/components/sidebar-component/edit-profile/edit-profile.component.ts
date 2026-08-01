@@ -1,13 +1,13 @@
 
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { BrowserModule } from '@angular/platform-browser';
+import { CommonModule } from '@angular/common';
 import { EditProfileService } from 'src/app/core/services/editProfileService/edit-profile-service';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 @Component({
   selector: 'app-edit-profile',
   standalone: true,
-  imports: [BrowserModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './edit-profile.component.html',
   styleUrl: './edit-profile.component.scss'
 })

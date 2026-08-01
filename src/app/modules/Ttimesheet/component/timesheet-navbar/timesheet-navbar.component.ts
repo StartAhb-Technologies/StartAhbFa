@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 import { jwtDecode } from 'jwt-decode';  // ✅ Correct import
@@ -22,10 +22,17 @@ export class TimesheetNavbarComponent implements OnInit {
   public activeSubTab: string = 'attendance';
   public activeLeaveSubTab: string = 'apply-leave';
 
-  constructor(private tokenService: TokenService) {}
+  constructor(
+              private tokenService: TokenService,
+              private router: Router
+              ) {}
 
   public setActiveTab(tabId: string): void {
     this.activeTab = tabId;
+
+    if(tabId === 'profile') {
+      this.router.navigate(['/layout/edit-profile']);
+    }
   }
 
   ngOnInit(): void {

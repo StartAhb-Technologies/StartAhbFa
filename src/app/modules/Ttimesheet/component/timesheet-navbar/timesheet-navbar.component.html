@@ -36,7 +36,7 @@
 
           <!-- Leave Management -->
           <li class="nav-item">
-            <a (click)="setActiveTab('leave')" [class.active]="activeTab === 'leave'" class="nav-link color-yellow" aria-label="Leave Management" role="button" tabindex="0">
+            <a (click)="setActiveTab('leave')" [routerLink]="['/layout/leave-management']" routerLinkActive="active" [class.active]="activeTab === 'leave'" class="nav-link color-yellow" aria-label="leave Management">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"></circle>
                 <polyline points="12 7 12 12 15 15"></polyline>
@@ -86,7 +86,7 @@
 
           <!-- Employee Profile -->
           <li class="nav-item">
-            <a (click)="setActiveTab('profile')" [class.active]="activeTab === 'profile'" class="nav-link color-lavender" aria-label="Employee Profile" role="button" tabindex="0">
+            <a routerLink="/layout/edit-profile" routerLinkActive="active" (click)="setActiveTab('profile')" class="nav-link color-lavender" aria-label="Employee Profile" role="button" tabindex="0">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
