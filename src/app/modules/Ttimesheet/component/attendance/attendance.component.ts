@@ -1,56 +1,44 @@
 import { CommonModule } from '@angular/common';
-import { Component,OnInit } from '@angular/core';
-import { HttpClientModule, HttpClient, HttpHeaders } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
 import { AuthService } from 'src/app/core/services/authservice/auth.service';
-import { RouterModule,Router } from '@angular/router';
-import { environment } from 'src/environments/environment';
+import { TimesheetService } from 'src/app/core/services/timesheet/timesheet.service';
+import { RouterModule, Router } from '@angular/router';
 
 @Component({
   selector: 'app-attendance',
   standalone: true,
-  imports: [CommonModule,HttpClientModule,RouterModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './attendance.component.html',
   styleUrl: './attendance.component.scss'
 })
-
-  
-export class AttendanceComponent implements OnInit{
- weeklyData: any[] = [];
-  // shiftTime = '10:30 - 7:30';
+export class AttendanceComponent implements OnInit {
+  weeklyData: any[] = [];
   showPopup = false;
-  private baseUrl = environment.baseUrl;
-
 
   constructor(
     private authService: AuthService,
-    private router: Router,
-    private http: HttpClient
+    private timesheetService: TimesheetService,
+    private router: Router
   ) {}
 
- ngOnInit(): void {
-  const token = this.authService.getAccessToken();
-  const headers = new HttpHeaders({
-    'Authorization': `Bearer ${token}`
-  });
+  ngOnInit(): void {
+    const token = this.authService.getAccessToken();
 
-  
+    this.timesheetService.getWeeklyAttendance(token).subscribe({
+      next: (data) => {
+        console.log('Weekly Data:', data);
+        this.weeklyData = (data || []).map(item => ({
+          ...item,
+          day: item.date ? new Date(item.date).toLocaleDateString('en-US', { weekday: 'short' }) : '',
+          totalHours: item.total_hours_time || '0:00.00'
+        }));
+      },
+      error: (error) => {
+        console.error('API error:', error);
+      }
+    });
+  }
 
-  const url = `${this.baseUrl}/checkout/weekly`;
-  this.http.get<any[]>(url, { headers }).subscribe({
-    next: (data) => {
-      console.log('Weekly Data:', data);
-      this.weeklyData = data.map(item => ({
-  ...item,
-  day: item.date ? new Date(item.date).toLocaleDateString('en-US', { weekday: 'short' }) : '',
-  totalHours: item.total_hours_time || '0:00.00'
-}));
-
-    },
-    error: (error) => {
-      console.error('API error:', error);
-    }
-  });
-}
   calculateHours(startTime: string, endTime: string): string {
     if (!startTime || !endTime) return '';
     const start = new Date(startTime);
@@ -61,30 +49,20 @@ export class AttendanceComponent implements OnInit{
     return `${hours}:${minutes.toString().padStart(2, '0')}`;
   }
 
- onConfirmAll(): void {
-  console.log('Confirming all records');
-  // Add logic if needed
-   this.showPopup = true;
-}
+  onConfirmAll(): void {
+    console.log('Confirming all records');
+    this.showPopup = true;
+  }
 
   closePopup() {
     this.showPopup = false;
   }
 
-//  redirectToCreateTicket() {
-//     this.router.navigate(['/layout/ticket'],  {
-//       state: { message: 'Submit your timesheet ticket' }
-//   });
-    
-//   }
-redirectToCreateTicket() {
-  this.router.navigate(['/layout/ticket'], {
-   queryParams: { 
-      heading: 'Timesheet Attendance Issue' 
-    }
-  });
+  redirectToCreateTicket() {
+    this.router.navigate(['/layout/ticket'], {
+      queryParams: { 
+        heading: 'Timesheet Attendance Issue' 
+      }
+    });
+  }
 }
-
-
-}
-

@@ -1,98 +1,106 @@
-
 <div class="ts-layout-container">
   <div class="content-wrapper">
     <aside class="sidebar" [ngClass]="{ 'shift-up': !topNavbarVisible }">
-      <!-- Top Module Badge (TS) -->
+      <!-- Top Module Badge (TS) — Static visual logo -->
       <div class="ts-logo-container">
-        <a (click)="setActiveTab('home')" class="ts-badge" title="Timesheet Module" role="button" tabindex="0">
+        <span class="ts-badge" title="Timesheet Module">
           TS
-        </a>
+        </span>
       </div>
 
       <!-- Left Rail Navigation Links -->
       <nav class="nav-container">
         <ul class="nav-links">
-          <!-- Home -->
+          <!-- 1st Icon: Home / Dashboard -->
           <li class="nav-item">
-            <a (click)="setActiveTab('home')" [class.active]="activeTab === 'home'" class="nav-link color-blue" aria-label="Home" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>
-              </svg>
-              <span class="tooltip-text">Home</span>
-            </a>
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/homepage']"
+              routerLinkActive="active"
+              class="nav-link-btn color-blue"
+              aria-label="Home / Dashboard">
+              <mat-icon>dashboard</mat-icon>
+              <span class="tooltip-text">Dashboard</span>
+            </button>
           </li>
 
-          <!-- Timesheet -->
+          <!-- 2nd Icon: Attendance & Timesheets -->
           <li class="nav-item">
-            <a (click)="setActiveTab('timesheet')" [class.active]="activeTab === 'timesheet'" class="nav-link color-green" aria-label="Timesheet" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-                <line x1="10" y1="10" x2="10" y2="20"></line>
-              </svg>
-              <span class="tooltip-text">Timesheet</span>
-            </a>
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/attendance']"
+              routerLinkActive="active"
+              class="nav-link-btn color-green"
+              aria-label="Attendance & Timesheets">
+              <mat-icon>schedule</mat-icon>
+              <span class="tooltip-text">Attendance &amp; Timesheets</span>
+            </button>
           </li>
 
-          <!-- Leave Management -->
+          <!-- 3rd Icon: Leave Management -->
           <li class="nav-item">
-            <a (click)="setActiveTab('leave')" [class.active]="activeTab === 'leave'" class="nav-link color-yellow" aria-label="Leave Management" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <polyline points="12 7 12 12 15 15"></polyline>
-              </svg>
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/leave/apply']"
+              routerLinkActive="active"
+              class="nav-link-btn color-yellow"
+              aria-label="Leave Management">
+              <mat-icon>event_note</mat-icon>
               <span class="tooltip-text">Leave Management</span>
-            </a>
+            </button>
           </li>
 
-          <!-- Calendar View -->
+          <!-- 4th Icon: Calendar View -->
           <li class="nav-item">
-            <a (click)="setActiveTab('calendar')" [class.active]="activeTab === 'calendar'" class="nav-link color-ash" aria-label="Calendar View" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="5" width="18" height="15" rx="3"></rect>
-                <line x1="16" y1="3" x2="16" y2="7"></line>
-                <line x1="8" y1="3" x2="8" y2="7"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/calendar']"
+              routerLinkActive="active"
+              class="nav-link-btn color-ash"
+              aria-label="Calendar View">
+              <mat-icon>calendar_month</mat-icon>
               <span class="tooltip-text">Calendar View</span>
-            </a>
+            </button>
           </li>
 
-          <!-- Team & Organization -->
+          <!-- 5th Icon: Team & Organization -->
           <li class="nav-item">
-            <a (click)="setActiveTab('team')" [class.active]="activeTab === 'team'" class="nav-link color-teal" aria-label="Team & Organization" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M9 21v-2a4 4 0 0 1 4-4h.5"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <circle cx="19" cy="11" r="3"></circle>
-              </svg>
-              <span class="tooltip-text">Team & Organization</span>
-            </a>
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/teams-ts']"
+              routerLinkActive="active"
+              class="nav-link-btn color-teal"
+              aria-label="Team & Organization">
+              <mat-icon>groups</mat-icon>
+              <span class="tooltip-text">My Team &amp; Organization</span>
+            </button>
           </li>
 
-          <!-- Timesheet Management (Manager) -->
-          <li class="nav-item">
-            <a (click)="setActiveTab('manager')" [class.active]="activeTab === 'manager'" class="nav-link color-amber" aria-label="Timesheet Management (Manager)" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 11l3 3L22 4"></path>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-              </svg>
+          <!-- 6th Icon: Approvals (Admin / Manager Only) -->
+          <li class="nav-item" *ngIf="isApprover()">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/approve-timesheet']"
+              routerLinkActive="active"
+              class="nav-link-btn color-amber"
+              aria-label="Approvals Queue">
+              <mat-icon>fact_check</mat-icon>
               <span class="notification-dot"></span>
-              <span class="tooltip-text">Timesheet Management (Manager)</span>
-            </a>
+              <span class="tooltip-text">Approvals Queue</span>
+            </button>
           </li>
 
-          <!-- Employee Profile -->
+          <!-- Last Icon: Employee Profile -->
           <li class="nav-item">
-            <a (click)="setActiveTab('profile')" [class.active]="activeTab === 'profile'" class="nav-link color-lavender" aria-label="Employee Profile" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/profile']"
+              routerLinkActive="active"
+              class="nav-link-btn color-lavender"
+              aria-label="Employee Profile">
+              <mat-icon>person</mat-icon>
               <span class="tooltip-text">Employee Profile</span>
-            </a>
+            </button>
           </li>
         </ul>
       </nav>
@@ -104,30 +112,32 @@
     </aside>
 
     <div class="main-content">
-      <!-- Page Section — only visible on Timesheet tab -->
+      <!-- Attendance Section Header & Sub-Nav Bar -->
       <div class="page-section" *ngIf="activeTab === 'timesheet'">
         <h1 class="page-title">Timesheets &amp; Attendance</h1>
         <p class="page-subtitle">Check in/out, review your week, and track submission history — all in one place</p>
 
-        <!-- Sub Navigation Tabs -->
+        <!-- Sub Navigation Tabs (Attendance, Time Log, Timesheets) -->
         <app-timesheet-sub-nav
           [activeTab]="activeSubTab"
-          (activeTabChange)="activeSubTab = $event">
+          (activeTabChange)="onTimesheetSubTabChange($event)">
         </app-timesheet-sub-nav>
       </div>
 
-      <!-- Leave Section — only visible on Leave tab -->
+      <!-- Leave Section Header & Sub-Nav Bar -->
       <div class="page-section" *ngIf="activeTab === 'leave'">
         <h1 class="page-title">Leave Management</h1>
         <p class="page-subtitle">Manage and track your leave requests</p>
 
-        <!-- Leave Sub Navigation Tabs -->
+        <!-- Leave Sub Navigation Tabs (Apply Leave, My Requests, Reports) -->
         <app-leave-sub-nav
           [activeTab]="activeLeaveSubTab"
-          (activeTabChange)="activeLeaveSubTab = $event">
+          (activeTabChange)="onLeaveSubTabChange($event)">
         </app-leave-sub-nav>
       </div>
+
+      <!-- Router Outlet for Child Route Components -->
+      <router-outlet></router-outlet>
     </div>
   </div>
 </div>
-

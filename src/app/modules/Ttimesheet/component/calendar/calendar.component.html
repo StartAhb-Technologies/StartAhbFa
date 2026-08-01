@@ -1,0 +1,76 @@
+<div class="calendar-wrapper">
+  
+  <!-- Header -->
+  <div class="page-header-group">
+    <h1 class="page-title">Timesheet Calendar</h1>
+    <p class="page-subtitle">Company holidays, your leave, team events — full month view, any month of the year</p>
+  </div>
+
+  <!-- Controls & Legend Bar -->
+  <div class="controls-legend-bar">
+    <div class="controls-group">
+      <select class="select-dropdown" [(ngModel)]="selectedMonth" (change)="onMonthOrYearChange()">
+        <option *ngFor="let month of months; let i = index" [value]="i">{{ month }}</option>
+      </select>
+
+      <select class="select-dropdown" [(ngModel)]="selectedYear" (change)="onMonthOrYearChange()">
+        <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+      </select>
+
+      <button type="button" class="btn-today" (click)="goToToday()">Today</button>
+    </div>
+
+    <!-- Status Legend -->
+    <div class="legend-group">
+      <div class="legend-item">
+        <span class="dot dot-green"></span>
+        <span class="legend-text">Present</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-red"></span>
+        <span class="legend-text">Absent</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-purple"></span>
+        <span class="legend-text">Team Event</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-blue"></span>
+        <span class="legend-text">Holiday</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-amber"></span>
+        <span class="legend-text">On Leave</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot dot-gray"></span>
+        <span class="legend-text">Weekend</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Grid -->
+  <div class="calendar-grid-card">
+    <div class="grid-header">
+      <div *ngFor="let day of weekDays" class="header-cell">{{ day }}</div>
+    </div>
+
+    <div class="grid-body">
+      <div *ngFor="let week of calendarTable" class="grid-week">
+        <div 
+          *ngFor="let cell of week" 
+          class="grid-day-cell"
+          [ngClass]="'cell-' + cell.cellType">
+
+          <div class="day-number">{{ cell.dayNumber }}</div>
+
+          <div class="status-chip" *ngIf="cell.statusLabel">
+            <span class="chip-title">{{ cell.statusLabel }}</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

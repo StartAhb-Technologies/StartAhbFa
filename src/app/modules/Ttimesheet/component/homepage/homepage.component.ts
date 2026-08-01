@@ -1,33 +1,61 @@
 import { CommonModule, NgClass, NgIf } from '@angular/common';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from 'src/app/core/services/authservice/auth.service';
-import { environment } from 'src/environments/environment';
 import { UserService } from 'src/app/core/services/userservice/user.service';
-import { TimesheetHomeComponent } from '../timesheet-home/timesheet-home.component';
+import { LeaveService } from 'src/app/core/services/leave/leave.service';
+import { TimesheetService } from 'src/app/core/services/timesheet/timesheet.service';
 
 @Component({
   selector: 'app-homepage',
   standalone: true,
-  imports: [NgIf, NgClass, CommonModule,TimesheetHomeComponent],
+  imports: [NgIf, NgClass, CommonModule, RouterModule, MatIconModule],
   templateUrl: './homepage.component.html',
   styleUrl: './homepage.component.scss',
 })
 export class HomepageComponent implements OnInit {
-  private baseUrl = environment.baseUrl;
-
   userData: any = null;
   isLoading: boolean = true;
   userId: any;
   status: string = 'OUT';
   checkInTime: string = '00:00:00';
+  todayDate: Date = new Date();
   private timerInterval: any;
   private elapsedSeconds: number = 0;
 
+  pendingApprovals: any[] = [];
+
+  public get userInitials(): string {
+    if (!this.userData) return 'DA';
+    const first = this.userData.firstName ? this.userData.firstName.charAt(0).toUpperCase() : '';
+    const last = this.userData.lastName ? this.userData.lastName.charAt(0).toUpperCase() : '';
+    return (first + last) || 'DA';
+  }
+
+  public get greetingTime(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
+  public get userDisplayName(): string {
+    if (!this.userData) return 'User';
+    return `${this.userData.firstName || ''} ${this.userData.lastName || ''}`.trim() || 'User';
+  }
+
+  public get isAdminOrManager(): boolean {
+    const role = this.authService.getUserRole() || localStorage.getItem('role') || (this.userData?.role || '');
+    const upperRole = String(role).toUpperCase();
+    return upperRole.includes('ADMIN') || upperRole.includes('MGR') || upperRole.includes('MANAGER') || upperRole.includes('HR');
+  }
+
   constructor(
     private authService: AuthService,
-    private http: HttpClient,
-    private userService: UserService
+    private userService: UserService,
+    private leaveService: LeaveService,
+    private timesheetService: TimesheetService
   ) {}
 
   ngOnInit() {
@@ -36,6 +64,9 @@ export class HomepageComponent implements OnInit {
 
     this.loadUserProfile();
     this.loadStatus();
+    if (this.isAdminOrManager) {
+      this.loadPendingApprovals();
+    }
   }
 
   loadUserProfile() {
@@ -52,6 +83,101 @@ export class HomepageComponent implements OnInit {
         this.isLoading = false;
       }
     );
+  }
+
+  loadPendingApprovals() {
+    const token = this.authService.getAccessToken();
+    this.pendingApprovals = [];
+
+    // 1. Fetch pending leave requests from real backend LeaveService API (GET /api/leaves/team?status=PENDING)
+    this.leaveService.getTeamLeaves('PENDING', token).subscribe({
+      next: (res: any) => {
+        const leavesList = Array.isArray(res) ? res : (res?.data || res?.leaves || []);
+        const leaveItems = leavesList.map((item: any) => {
+          const empName = item.employeeName || item.username || `Employee #${item.employeeId || item.userId || ''}`.trim();
+          const initials = empName.split(' ').map((n: string) => n.charAt(0)).join('').toUpperCase().substring(0, 2) || 'LV';
+          return {
+            id: item.id || item.leaveId,
+            type: 'LEAVE',
+            employeeName: empName,
+            initials: initials,
+            avatarClass: 'avatar-purple',
+            requestType: item.leaveTypeName || item.leaveType || 'Leave Request',
+            dateRange: `${item.startDate || ''} – ${item.endDate || ''}`,
+            submittedDate: item.appliedDate || item.createdAt || 'Recent'
+          };
+        });
+        this.pendingApprovals = [...this.pendingApprovals, ...leaveItems];
+      },
+      error: (err) => console.warn('Could not load pending leaves from backend', err)
+    });
+
+    // 2. Fetch pending timesheet submissions from real backend TimesheetService API (GET /timesheet/history/all)
+    this.timesheetService.getAllTimesheets(token).subscribe({
+      next: (res: any) => {
+        const tsList = Array.isArray(res) ? res : (res?.data || res?.timesheets || []);
+        const pendingTs = tsList.filter((t: any) => !t.status || t.status === 'PENDING' || t.status === 'SUBMITTED');
+        const tsItems = pendingTs.map((item: any) => {
+          const empName = item.username || item.employeeName || `Employee #${item.userId || ''}`.trim();
+          const initials = empName.split(' ').map((n: string) => n.charAt(0)).join('').toUpperCase().substring(0, 2) || 'TS';
+          return {
+            id: item.id || item.timesheetId,
+            type: 'TIMESHEET',
+            employeeName: empName,
+            initials: initials,
+            avatarClass: 'avatar-pink',
+            requestType: 'Timesheet',
+            dateRange: item.dateRange || item.period || 'Weekly Log',
+            submittedDate: item.submittedDate || item.createdAt || 'Recent'
+          };
+        });
+        this.pendingApprovals = [...this.pendingApprovals, ...tsItems];
+      },
+      error: (err) => console.warn('Could not load pending timesheets from backend', err)
+    });
+  }
+
+  approveRequest(item: any) {
+    const token = this.authService.getAccessToken();
+    if (item.type === 'LEAVE') {
+      this.leaveService.approveLeave(item.id, 'Approved via Homepage', token).subscribe({
+        next: () => {
+          alert(`Successfully approved leave request for ${item.employeeName}`);
+          this.pendingApprovals = this.pendingApprovals.filter(p => p.id !== item.id);
+        },
+        error: (err) => alert(`Failed to approve leave: ${err.message || 'Error'}`)
+      });
+    } else {
+      this.timesheetService.approveTimesheet(item.id, token).subscribe({
+        next: () => {
+          alert(`Successfully approved timesheet for ${item.employeeName}`);
+          this.pendingApprovals = this.pendingApprovals.filter(p => p.id !== item.id);
+        },
+        error: (err) => alert(`Failed to approve timesheet: ${err.message || 'Error'}`)
+      });
+    }
+  }
+
+  rejectRequest(item: any) {
+    const token = this.authService.getAccessToken();
+    const reason = prompt(`Enter rejection reason for ${item.employeeName}:`) || 'Rejected';
+    if (item.type === 'LEAVE') {
+      this.leaveService.rejectLeave(item.id, reason, token).subscribe({
+        next: () => {
+          alert(`Rejected leave request for ${item.employeeName}`);
+          this.pendingApprovals = this.pendingApprovals.filter(p => p.id !== item.id);
+        },
+        error: (err) => alert(`Failed to reject leave: ${err.message || 'Error'}`)
+      });
+    } else {
+      this.timesheetService.rejectTimesheet(item.id, reason, token).subscribe({
+        next: () => {
+          alert(`Rejected timesheet for ${item.employeeName}`);
+          this.pendingApprovals = this.pendingApprovals.filter(p => p.id !== item.id);
+        },
+        error: (err) => alert(`Failed to reject timesheet: ${err.message || 'Error'}`)
+      });
+    }
   }
 
   toggleStatus() {
@@ -99,7 +225,6 @@ export class HomepageComponent implements OnInit {
   }
 
   checkIn() {
-    const url = `${this.baseUrl}/checkout/checkin`;
     const token = this.authService.getAccessToken();
 
     if (!token) {
@@ -107,11 +232,7 @@ export class HomepageComponent implements OnInit {
       return;
     }
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
-
-    this.http.post<any>(url, {}, { headers }).subscribe(
+    this.timesheetService.checkIn(token).subscribe(
       (response) => {
         console.log('Checked in successfully');
         this.status = 'IN';
@@ -129,7 +250,6 @@ export class HomepageComponent implements OnInit {
   }
 
   checkOut() {
-    const url = `${this.baseUrl}/checkout?totalHours=${this.checkInTime}`;
     const token = this.authService.getAccessToken();
 
     if (!token) {
@@ -137,11 +257,7 @@ export class HomepageComponent implements OnInit {
       return;
     }
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
-
-    this.http.post<any>(url, null, { headers }).subscribe(
+    this.timesheetService.checkOut(this.checkInTime, token).subscribe(
       (response) => {
         console.log('Checked out successfully');
         this.status = 'OUT';
@@ -154,7 +270,6 @@ export class HomepageComponent implements OnInit {
   }
 
   loadStatus() {
-    const url = `${this.baseUrl}/checkout/status`;
     const token = this.authService.getAccessToken();
 
     if (!token) {
@@ -162,11 +277,7 @@ export class HomepageComponent implements OnInit {
       return;
     }
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
-
-    this.http.get<any>(url, { headers }).subscribe(
+    this.timesheetService.getCheckoutStatus(token).subscribe(
       (response) => {
         console.log(response);
         this.status = response.status;

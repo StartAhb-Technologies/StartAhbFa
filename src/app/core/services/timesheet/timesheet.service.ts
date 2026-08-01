@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TimesheetRequest } from 'src/app/models/timesheet-request.model';
-import { ApiResponse } from 'src/app/models/api-response.model'; // ✅ import added
+import { ApiResponse } from 'src/app/models/api-response.model';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -10,7 +10,8 @@ import { environment } from 'src/environments/environment';
 })
 export class TimesheetService {
   private http = inject(HttpClient);
-  private baseUrl = (environment.baseUrl ?? 'http://localhost:8888') + '/timesheet';
+  private baseUrl = `${environment.baseUrl}/timesheet`;
+  private rootUrl = environment.baseUrl;
 
   private authHeaders(token?: string | null) {
     return token ? { headers: { Authorization: `Bearer ${token}` } as any } : {};
@@ -53,5 +54,38 @@ export class TimesheetService {
     const qs = reason ? `?reason=${encodeURIComponent(reason)}` : '';
     const url = `${this.baseUrl}/${id}/reject${qs}`;
     return this.http.post<ApiResponse<void>>(url, {}, this.authHeaders(token));
+  }
+
+  /** POST /checkout/checkin */
+  checkIn(token?: string | null): Observable<any> {
+    const url = `${this.rootUrl}/checkout/checkin`;
+    return this.http.post<any>(url, {}, this.authHeaders(token));
+  }
+
+  /** POST /checkout?totalHours= */
+  checkOut(totalHours: string, token?: string | null): Observable<any> {
+    const url = `${this.rootUrl}/checkout?totalHours=${totalHours}`;
+    return this.http.post<any>(url, null, this.authHeaders(token));
+  }
+
+  /** GET /checkout/status */
+  getCheckoutStatus(token?: string | null): Observable<any> {
+    const url = `${this.rootUrl}/checkout/status`;
+    return this.http.get<any>(url, this.authHeaders(token));
+  }
+
+  /** GET /checkout/weekly */
+  getWeeklyAttendance(token?: string | null): Observable<any[]> {
+    const url = `${this.rootUrl}/checkout/weekly`;
+    return this.http.get<any[]>(url, this.authHeaders(token));
+  }
+
+  /** GET /checkout/monthly?year=YYYY&month=MM */
+  getMonthlyAttendance(year: number, month: number, token?: string | null): Observable<any> {
+    const url = `${this.rootUrl}/checkout/monthly`;
+    return this.http.get<any>(url, {
+      params: { year, month },
+      ...this.authHeaders(token)
+    });
   }
 }

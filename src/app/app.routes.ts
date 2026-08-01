@@ -53,6 +53,8 @@ import { ApproveTimesheetComponent } from './modules/Ttimesheet/component/approv
 import { TimeComponent } from './modules/Ttimesheet/component/time/time.component';
 import { TimeLogComponent } from './modules/Ttimesheet/component/time-log/time-log.component';
 import { TimesheetComponent } from './modules/Ttimesheet/component/timesheet/timesheet.component';
+import { TimesheetHomeComponent } from './modules/Ttimesheet/component/timesheet-home/timesheet-home.component';
+import { CalendarComponent } from './modules/Ttimesheet/component/calendar/calendar.component';
 // Ticketing Module
 import { DashboardComponent as TicketDashboardComponent } from './modules/Ticket/components/dashboard/dashboard.component';
 import { SideNavbarComponent } from './modules/Ticket/components/sideNavbar/sideNavbar.component';
@@ -90,18 +92,15 @@ import { AddEmployeeComponent } from './client/Hr-portal/add-employee/add-employ
 
 
 //Leave-Management Module
-import { NavbarComponentLeaveManagement } from './modules/leave-management/component/navbar-leave-management/navbar-leave-management.component';
-import { EmployeeDashboardComponent } from './modules/leave-management/component/employee-dashboard/employee-dashboard.component';
 import { ApplyLeaveComponent } from './modules/leave-management/component/apply-leave/apply-leave.component';
 import { MyRequestsComponent } from './modules/leave-management/component/my-requests/my-requests.component';
 import { ReportsComponent } from './modules/leave-management/component/reports/reports.component';
-import { ManagerDashboardComponent } from './modules/leave-management/component/manager-dashboard/manager-dashboard.component';
 import { TaskCardComponent } from './modules/Ticket/components/task-card/task-card.component';
 import { StatusCardComponent } from './modules/Ticket/components/status-card/status-card.component';
 import { PersonalListComponent } from './modules/Ticket/components/personal-list/personal-list.component';
 import { TeamsComponent } from './modules/Ticket/components/teams/teams.component';
 import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-employee.component';
-
+import { TeamsTsComponent } from './modules/Ttimesheet/component/teams-ts/teams-ts.component';
 
 export const routes: Routes = [
 
@@ -193,13 +192,35 @@ export const routes: Routes = [
 
         children: [
           { path: '', redirectTo: 'homepage', pathMatch: 'full' },
-          { path: 'attendance', component: AttendanceComponent },
-          { path: 'myticket', component: MyticketComponent },
           { path: 'homepage', component: HomepageComponent },
+
+          // Attendance & Timesheets sub-routes
+          { path: 'attendance', component: AttendanceComponent },
+          { path: 'time-log', component: TimeLogComponent },
+          { path: 'timesheets', component: TimesheetComponent },
+
+          // Leave Management sub-routes
+          { path: 'leave', redirectTo: 'leave/apply', pathMatch: 'full' },
+          { path: 'leave/apply', component: ApplyLeaveComponent },
+          { path: 'leave/my-requests', component: MyRequestsComponent },
+          { path: 'leave/reports', component: ReportsComponent },
+
+          // Calendar View
+          { path: 'calendar', component: CalendarComponent },
+
+          // Team & Organization
+           { path: 'teams-ts', component: TeamsTsComponent },
+
+          // Approvals (Admin/Manager)
           {
             path: 'approve-timesheet', component: ApproveTimesheetComponent,
             canActivate: [authGuard, RoleGuard], data: { roles: ['ROLE_ADMIN', 'ROLE_MGR', 'ROLE_ORG'] }
           },
+
+          // User Profile
+          { path: 'profile', component: EditProfileComponent },
+
+          { path: 'myticket', component: MyticketComponent },
           {
             path: 'time',
             component: TimeComponent,
@@ -276,17 +297,7 @@ export const routes: Routes = [
 
       { path: 'messages', component: MessagesComponent },
 
-      {
-        path: 'leave-management', component: NavbarComponentLeaveManagement,
-        children: [
-          { path: 'employee-dashboard', component: EmployeeDashboardComponent },
-          { path: 'apply-leave', component: ApplyLeaveComponent },
-          { path: 'my-requests', component: MyRequestsComponent },
-          { path: 'reports', component: ReportsComponent },
-          { path: 'manager-dashboard', component: ManagerDashboardComponent },
-          { path: '', redirectTo: 'employee-dashboard', pathMatch: 'full' }
-        ]
-      },
+
 
       {
         path: 'reminders',

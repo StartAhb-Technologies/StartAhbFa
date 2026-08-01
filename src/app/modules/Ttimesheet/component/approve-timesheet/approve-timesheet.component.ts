@@ -97,13 +97,16 @@ export class ApproveTimesheetComponent implements OnInit {
   }
 
   private mapToRow(r: any): TimesheetRow {
+    const empName = r.employeeName || r.username || (r.userId ? `Employee #${r.userId}` : 'Unknown');
+    const projName = r.projectName || r.project || 'Unknown';
+
     return {
       id: r.id ?? r.timesheetId ?? r.timesheet_id ?? '',
-      employee: r.employeeName ?? r.username ?? 'Unknown',
-      empId: r.userId ?? r.empId ?? '',
+      employee: empName,
+      empId: String(r.userId ?? r.empId ?? ''),
       dateRange: r.startDate && r.endDate ? `${r.startDate} - ${r.endDate}` : (r.dateRange ?? ''),
-      client: r.client ?? r.clientName ?? 'Unknown',
-      project: r.project ?? r.projectName ?? 'Unknown',
+      client: r.client ?? r.clientName ?? 'Default Client',
+      project: projName,
       hours: Number(r.totalHours ?? r.hours ?? 0),
       type: r.timesheetType ?? (r.type ?? 'WEEKLY'),
       status: this.mapStatus(r.status),
