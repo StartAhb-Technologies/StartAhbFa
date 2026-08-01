@@ -1,179 +1,431 @@
-<section class="helpdesk-page" aria-live="polite">
+<section class="helpdesk-page">
+
   <header class="helpdesk-head">
+
     <div>
-      <h2>Helpdesk and Ticketing</h2>
-      <p>Raise requests and track resolution updates from HR and support teams.</p>
+
+      <h2>Helpdesk & Ticketing</h2>
+
+      <p>
+        Raise requests and track their status.
+      </p>
+
     </div>
-    <button type="button" class="raise-btn" (click)="openRaiseRequestPanel()">Raise New Request</button>
+
+    <button
+      class="raise-btn"
+      (click)="openRaiseRequestPanel()">
+
+      Raise New Request
+
+    </button>
+
   </header>
 
-  <section class="helpdesk-state helpdesk-state--loading" *ngIf="isLoadingTickets">
-    <div class="spinner" aria-hidden="true"></div>
+  <section
+    class="helpdesk-state helpdesk-state--loading"
+    *ngIf="isLoadingTickets">
+
+    <div class="spinner"></div>
+
     <p>Loading tickets...</p>
+
   </section>
 
-  <section class="helpdesk-state helpdesk-state--error" *ngIf="!isLoadingTickets && loadErrorMessage">
-    <p>{{ loadErrorMessage }}</p>
-    <button type="button" (click)="retryLoadTickets()">Retry</button>
+  <section
+    class="helpdesk-state helpdesk-state--error"
+    *ngIf="!isLoadingTickets && loadErrorMessage">
+
+    <p>{{loadErrorMessage}}</p>
+
+    <button
+      (click)="retryLoadTickets()">
+
+      Retry
+
+    </button>
+
   </section>
 
-  <section class="helpdesk-state helpdesk-state--preview" *ngIf="!isLoadingTickets && isUsingPreviewData">
-    <p>Showing preview data because helpdesk API is currently unavailable.</p>
-    <button type="button" (click)="retryLoadTickets()">Try Live Data</button>
-  </section>
+  <ng-container
+    *ngIf="!isLoadingTickets && !loadErrorMessage">
 
-  <ng-container *ngIf="!isLoadingTickets && !loadErrorMessage">
-    <section class="metrics-zone" *ngIf="metrics$ | async as metrics">
+    <section class="metrics-zone">
+
       <article class="metric-card">
-        <p class="metric-label">Active Tickets</p>
-        <p class="metric-value">{{ metrics.activeTickets }}</p>
+
+        <p class="metric-label">
+          Active Tickets
+        </p>
+
+        <p class="metric-value">
+
+          {{stats.active}}
+
+        </p>
+
       </article>
+
       <article class="metric-card">
-        <p class="metric-label">Resolved</p>
-        <p class="metric-value">{{ metrics.resolvedTickets }}</p>
+
+        <p class="metric-label">
+          Resolved
+        </p>
+
+        <p class="metric-value">
+
+          {{stats.resolved}}
+
+        </p>
+
       </article>
+
       <article class="metric-card">
-        <p class="metric-label">Closed</p>
-        <p class="metric-value">{{ metrics.closedTickets }}</p>
+
+        <p class="metric-label">
+          Closed
+        </p>
+
+        <p class="metric-value">
+
+          {{stats.closed}}
+
+        </p>
+
       </article>
+
     </section>
 
-    <section class="history-zone" *ngIf="ticketsPage$ | async as ticketPage">
+    <section
+      class="history-zone"
+      *ngIf="ticketsPage$ | async as ticketPage">
+
       <header class="zone-head">
-        <h3>Ticket History</h3>
-        <p>{{ ticketPage.totalElements }} total ticket{{ ticketPage.totalElements === 1 ? '' : 's' }}</p>
+
+        <h3>
+
+          Ticket History
+
+        </h3>
+
+        <p>
+
+          {{ticketPage.totalElements}}
+          Ticket(s)
+
+        </p>
+
       </header>
 
-      <ng-container *ngIf="ticketPage.content.length > 0; else noTicketsTemplate">
+      <ng-container
+        *ngIf="ticketPage.content.length>0;
+        else noTicketsTemplate">
+
         <div class="table-wrap">
+
           <table class="ticket-table">
+
             <thead>
-              <tr>
-                <th>Ticket ID</th>
-                <th>Category</th>
-                <th>Subject</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Created At</th>
-              </tr>
+
+            <tr>
+
+              <th>Ticket ID</th>
+
+              <th>Category</th>
+
+              <th>Subject</th>
+
+              <th>Priority</th>
+
+              <th>Status</th>
+
+              <th>Created</th>
+
+            </tr>
+
             </thead>
+
             <tbody>
-              <tr *ngFor="let ticket of ticketPage.content" (click)="onTicketRowClick(ticket.id)">
-                <td>{{ ticket.id }}</td>
-                <td>{{ ticket.category }}</td>
-                <td class="subject-cell" [title]="ticket.subject">{{ ticket.subject }}</td>
-                <td>{{ ticket.priority }}</td>
-                <td>
-                  <span class="status-badge" [ngClass]="getTicketStatusClass(ticket.status)">
-                    {{ ticket.status }}
-                  </span>
-                </td>
-                <td>{{ ticket.createdAt | date: 'd MMM y, h:mm a' }}</td>
-              </tr>
+
+            <tr
+              *ngFor="let ticket of ticketPage.content"
+              (click)="onTicketRowClick(ticket.ticketId)">
+
+              <td>
+
+                {{ticket.ticketId}}
+
+              </td>
+
+              <td>
+
+                {{ticket.category}}
+
+              </td>
+
+              <td>
+
+                {{ticket.subject}}
+
+              </td>
+
+              <td>
+
+                {{ticket.priority}}
+
+              </td>
+
+              <td>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="getTicketStatusClass(ticket.status)">
+
+                  {{ticket.status}}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                {{ticket.createdAt
+                | date:'dd MMM yyyy'}}
+
+              </td>
+
+            </tr>
+
             </tbody>
+
           </table>
+
         </div>
 
-        <footer class="table-footer">
-          <button
-            type="button"
-            class="page-btn"
-            [disabled]="ticketPage.number <= 0"
-            (click)="onPageChange(ticketPage.number - 1); $event.stopPropagation()"
-          >
-            Prev
-          </button>
-          <p>Page {{ ticketPage.number + 1 }} of {{ ticketPage.totalPages || 1 }}</p>
-          <button
-            type="button"
-            class="page-btn"
-            [disabled]="ticketPage.number >= ticketPage.totalPages - 1"
-            (click)="onPageChange(ticketPage.number + 1); $event.stopPropagation()"
-          >
-            Next
-          </button>
-        </footer>
+        <!-- Pagination will be enabled in Phase 2 -->
+
       </ng-container>
 
       <ng-template #noTicketsTemplate>
-        <section class="helpdesk-state helpdesk-state--empty">
-          <div class="empty-art" aria-hidden="true">
-            <svg viewBox="0 0 100 70" role="img">
-              <rect x="8" y="8" width="84" height="54" rx="8" ry="8"></rect>
-              <line x1="20" y1="25" x2="70" y2="25"></line>
-              <line x1="20" y1="38" x2="78" y2="38"></line>
-            </svg>
-          </div>
-          <p>No tickets found.</p>
+
+        <section
+          class="helpdesk-state helpdesk-state--empty">
+
+          <p>
+
+            No tickets found.
+
+          </p>
+
         </section>
+
       </ng-template>
+
     </section>
+        <section class="detail-zone">
 
-    <section class="detail-zone">
-      <section class="helpdesk-state helpdesk-state--loading" *ngIf="isLoadingTicketDetails">
-        <div class="spinner" aria-hidden="true"></div>
+      <section
+        class="helpdesk-state helpdesk-state--loading"
+        *ngIf="isLoadingTicketDetails">
+
+        <div class="spinner"></div>
+
         <p>Loading ticket details...</p>
-      </section>
 
-      <section class="helpdesk-state helpdesk-state--preview" *ngIf="!isLoadingTicketDetails && ticketDetailErrorMessage">
-        <p>{{ ticketDetailErrorMessage }}</p>
       </section>
 
       <app-ticket-detail
-        [ticket]="selectedTicketDetails"
-        [isSubmittingReply]="isSubmittingReply"
-        (replySubmit)="submitTicketReply($event)"
-      ></app-ticket-detail>
+        [ticket]="selectedTicketDetails">
+      </app-ticket-detail>
+
     </section>
+
   </ng-container>
 
-  <div class="panel-backdrop" *ngIf="isRaiseRequestPanelOpen" (click)="closeRaiseRequestPanel()"></div>
-  <aside class="raise-panel" *ngIf="isRaiseRequestPanelOpen" aria-label="Raise request panel" role="dialog">
+  <div
+    class="panel-backdrop"
+    *ngIf="isRaiseRequestPanelOpen"
+    (click)="closeRaiseRequestPanel()">
+
+  </div>
+
+  <aside
+    class="raise-panel"
+    *ngIf="isRaiseRequestPanelOpen">
+
     <header class="panel-head">
-      <h3>Raise New Request</h3>
-      <button type="button" class="close-btn" (click)="closeRaiseRequestPanel()">X</button>
+
+      <h3>
+
+        Raise New Request
+
+      </h3>
+
+      <button
+        class="close-btn"
+        (click)="closeRaiseRequestPanel()">
+
+        ✕
+
+      </button>
+
     </header>
 
-    <form [formGroup]="raiseRequestForm" (ngSubmit)="submitRaiseRequest()" novalidate>
+    <form
+      [formGroup]="raiseRequestForm"
+      (ngSubmit)="submitRaiseRequest()">
+
       <div class="field-group">
-        <label for="category">Category</label>
-        <select id="category" formControlName="category">
-          <option value="" disabled>Select category</option>
-          <option *ngFor="let category of ticketCategories" [value]="category">{{ category }}</option>
+
+        <label>Category</label>
+
+        <select formControlName="category">
+
+          <option value="">Select Category</option>
+
+          <option
+            *ngFor="let category of ticketCategories"
+            [value]="category">
+
+            {{category}}
+
+          </option>
+
         </select>
-        <p class="error" *ngIf="getFieldErrorMessage('category')">{{ getFieldErrorMessage('category') }}</p>
-      </div>
 
-      <div class="field-group">
-        <label for="subject">Subject</label>
-        <input id="subject" type="text" formControlName="subject" maxlength="120" />
-        <p class="error" *ngIf="getFieldErrorMessage('subject')">{{ getFieldErrorMessage('subject') }}</p>
-      </div>
+        <p class="error">
 
-      <div class="field-group">
-        <label for="description">Description</label>
-        <textarea id="description" rows="5" formControlName="description" maxlength="2000"></textarea>
-        <p class="error" *ngIf="getFieldErrorMessage('description')">
-          {{ getFieldErrorMessage('description') }}
+          {{getFieldErrorMessage('category')}}
+
         </p>
+
       </div>
 
       <div class="field-group">
-        <label for="attachment">Attachment (PDF, PNG, JPG, max 5 MB)</label>
-        <input id="attachment" type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onAttachmentSelected($event)" />
-        <p class="file-name" *ngIf="selectedAttachmentFile">{{ selectedAttachmentFile.name }}</p>
-        <p class="error" *ngIf="getAttachmentErrorMessage()">{{ getAttachmentErrorMessage() }}</p>
+
+        <label>Subject</label>
+
+        <input
+          type="text"
+          formControlName="subject">
+
+        <p class="error">
+
+          {{getFieldErrorMessage('subject')}}
+
+        </p>
+
       </div>
 
-      <p class="error" *ngIf="submitErrorMessage">{{ submitErrorMessage }}</p>
+      <div class="field-group">
+
+        <label>Description</label>
+
+        <textarea
+          rows="5"
+          formControlName="description">
+
+        </textarea>
+
+        <p class="error">
+
+          {{getFieldErrorMessage('description')}}
+
+        </p>
+
+      </div>
+
+      <div class="field-group">
+
+        <label>Priority</label>
+
+        <select formControlName="priority">
+
+          <option value="HIGH">
+
+            High
+
+          </option>
+
+          <option value="MEDIUM">
+
+            Medium
+
+          </option>
+
+          <option value="LOW">
+
+            Low
+
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="field-group">
+
+        <label>
+
+          Attachment
+
+        </label>
+
+        <input
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg"
+          (change)="onAttachmentSelected($event)">
+
+        <p
+          class="file-name"
+          *ngIf="selectedAttachmentFile">
+
+          {{selectedAttachmentFile.name}}
+
+        </p>
+
+        <p class="error">
+
+          {{getAttachmentErrorMessage()}}
+
+        </p>
+
+      </div>
+
+      <p
+        class="error"
+        *ngIf="submitErrorMessage">
+
+        {{submitErrorMessage}}
+
+      </p>
 
       <div class="panel-actions">
-        <button type="button" class="ghost-btn" (click)="closeRaiseRequestPanel()">Cancel</button>
-        <button type="submit" class="submit-btn" [disabled]="isSubmittingTicket">
-          <span class="inline-spinner" *ngIf="isSubmittingTicket" aria-hidden="true"></span>
-          <span>{{ isSubmittingTicket ? 'Submitting...' : 'Submit Request' }}</span>
+
+        <button
+          type="button"
+          class="ghost-btn"
+          (click)="closeRaiseRequestPanel()">
+
+          Cancel
+
         </button>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isSubmittingTicket">
+
+          {{isSubmittingTicket
+          ? 'Submitting...'
+          : 'Submit Request'}}
+
+        </button>
+
       </div>
+
     </form>
+
   </aside>
+
 </section>
