@@ -30,7 +30,7 @@ export class EmployeeOtherDetailsService {
     this.baseUrl,
     request
   );
-git
+
 }
 
   saveEmployeeOtherDetails(
