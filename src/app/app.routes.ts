@@ -29,7 +29,7 @@ import { StudentsWishlistComponent } from './modules/student/components/my-learn
 import { StudentsArchivedComponent } from './modules/student/components/my-learning/my-learning-sub-comonents/students-archived/students-archived.component';
 import { StudentsLearningToolsComponent } from './modules/student/components/my-learning/my-learning-sub-comonents/students-learning-tools/students-learning-tools.component';
 import { MessagesComponent } from './modules/student/components/sidebar-component/messages/messages.component';
-import { EditProfileComponent } from './modules/student/components/sidebar-component/edit-profile/edit-profile.component';
+import { EditProfileComponent } from './modules/Ttimesheet/component/ts-profile/ts-profile.component';
 // Admin Modules
 import { AdminDashboardComponent } from './modules/admin/admin-dashboard/admin-dashboard.component';
 import { ManageCoursesComponent } from './modules/admin/components/manage-courses/manage-courses.component';
@@ -50,10 +50,8 @@ import { TimesheetNavbarComponent } from './modules/Ttimesheet/component/timeshe
 import { HomepageComponent } from './modules/Ttimesheet/component/homepage/homepage.component';
 import { AttendanceComponent } from './modules/Ttimesheet/component/attendance/attendance.component';
 import { ApproveTimesheetComponent } from './modules/Ttimesheet/component/approve-timesheet/approve-timesheet.component';
-import { TimeComponent } from './modules/Ttimesheet/component/time/time.component';
 import { TimeLogComponent } from './modules/Ttimesheet/component/time-log/time-log.component';
 import { TimesheetComponent } from './modules/Ttimesheet/component/timesheet/timesheet.component';
-import { TimesheetHomeComponent } from './modules/Ttimesheet/component/timesheet-home/timesheet-home.component';
 import { CalendarComponent } from './modules/Ttimesheet/component/calendar/calendar.component';
 // Ticketing Module
 import { DashboardComponent as TicketDashboardComponent } from './modules/Ticket/components/dashboard/dashboard.component';
@@ -156,7 +154,7 @@ export const routes: Routes = [
     // { path: 'dashboard', component: HomeSectionComponent },
 
     { path: 'navbar', component: NavbarComponent },
-    { path: 'edit-profile', component: EditProfileComponent },
+    { path: 'ts-profile', component: EditProfileComponent },
 
  
       {
@@ -218,18 +216,9 @@ export const routes: Routes = [
           },
 
           // User Profile
-          { path: 'profile', component: EditProfileComponent },
+          { path: 'ts-profile', component: EditProfileComponent },
 
           { path: 'myticket', component: MyticketComponent },
-          {
-            path: 'time',
-            component: TimeComponent,
-            children: [
-              { path: '', redirectTo: 'logtime', pathMatch: 'full' },
-              { path: 'logtime', component: TimeLogComponent },
-              { path: 'sheet', component: TimesheetComponent }
-            ]
-          }
         ],
       },
       {

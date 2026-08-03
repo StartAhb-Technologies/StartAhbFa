@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TimesheetHomeComponent } from './timesheet-home.component';
+import { TsProfileComponent } from './ts-profile.component';
 
-describe('TimesheetHomeComponent', () => {
-  let component: TimesheetHomeComponent;
-  let fixture: ComponentFixture<TimesheetHomeComponent>;
+describe('TsProfileComponent', () => {
+  let component: TsProfileComponent;
+  let fixture: ComponentFixture<TsProfileComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TimesheetHomeComponent]
+      imports: [TsProfileComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(TimesheetHomeComponent);
+    fixture = TestBed.createComponent(TsProfileComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

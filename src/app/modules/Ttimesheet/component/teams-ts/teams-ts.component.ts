@@ -133,6 +133,6 @@ export class TeamsTsComponent {
   }
 
   viewMyProfile(): void {
-    this.router.navigate(['/layout/timesheet/profile']);
+    this.router.navigate(['/layout/timesheet/ts-profile']);
   }
 }
