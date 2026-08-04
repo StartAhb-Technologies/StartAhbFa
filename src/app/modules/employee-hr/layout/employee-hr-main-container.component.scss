@@ -46,6 +46,8 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  top: 0;
+  height: 100vh;
   padding: 1.25rem;
   border-right: 1px solid var(--hr-line);
   background: linear-gradient(180deg, #ffffff, #f7fbff);
@@ -145,6 +147,9 @@
   min-width: 0;
   display: grid;
   grid-template-rows: auto 1fr;
+   min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
 }
 
 .employee-hr-header {
@@ -191,17 +196,20 @@
 .employee-hr-content {
   padding: 1.1rem 1.25rem 1.25rem;
   min-width: 0;
+  padding: 1.1rem 1.25rem 1.25rem;
+  min-width: 0;
 }
 
 .content-card {
   position: relative;
+  overflow: hidden;
   min-height: calc(100vh - 132px);
   border: 1px solid #d8e2ef;
   border-radius: 1rem;
   background: var(--hr-panel);
   box-shadow: var(--hr-shadow);
   padding: 1rem;
-  overflow: hidden;
+  
 }
 
 @media (max-width: 992px) {
@@ -231,7 +239,7 @@
   }
 
   .content-card {
-    min-height: calc(100vh - 116px);
+  min-height: calc(100vh - 116px);
     border-radius: 0.85rem;
   }
 }

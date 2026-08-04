@@ -11,30 +11,53 @@ export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type TicketSenderRole = 'EMPLOYEE' | 'HR_AGENT';
 
 export interface Ticket {
-  id: string;
+
+  ticketId: string;
+
   category: string;
+
   subject: string;
+
   description: string;
-  status: TicketStatus;
+
   priority: TicketPriority;
+
+  status: TicketStatus;
+
+  attachmentUrl?: string;
+
   createdAt: string;
+
 }
 
 export interface TicketMessage {
+
   id: string;
+
   message: string;
+
   senderRole: TicketSenderRole;
+
   timestamp: string;
+
   attachmentUrl?: string;
+
 }
 
 export interface TicketDetails extends Ticket {
-  messages: TicketMessage[];
+
+  messages?: TicketMessage[];
+
 }
 
 export interface PaginatedResponse<T> {
+
   content: T[];
+
   totalElements: number;
+
   totalPages: number;
+
   number: number;
+
 }
