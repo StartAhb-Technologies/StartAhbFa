@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { LeaveHistoryPage, LeaveRequestStatus } from 'src/app/modules/employee-hr/models/leave-attendance.model';
+import { LeaveHistoryPage, LeaveRequestStatus } from 'src/app/models/HR_Models/leave-attendance.model';
 
 @Component({
   selector: 'app-leave-history-zone',

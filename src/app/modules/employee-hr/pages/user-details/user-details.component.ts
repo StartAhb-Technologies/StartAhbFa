@@ -16,9 +16,9 @@ import {
   UserEmergencyResponse,
   UserPersonalResponse,
   UserProfileResponse,
-} from '../../models/user-profile-api.model';
+} from '../../../../models/HR_Models/user-profile-api.model';
 
-import { UserProfileService } from '../../services/user-profile.service';
+import { UserProfileService } from '../../../../core/services/Onboarding-Hr/user-profile.service';
 
 @Component({
   selector: 'app-user-details',

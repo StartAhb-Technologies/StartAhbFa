@@ -103,6 +103,24 @@ import { TeamsComponent } from './modules/Ticket/components/teams/teams.componen
 import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-employee.component';
 
 
+//Hr Routes
+import { EmployeeHrMainContainerComponent } from './modules/employee-hr/layout/employee-hr-main-container.component';
+import { EmployeeHrHomeComponent } from './modules/employee-hr/pages/home/employee-hr-home.component';
+import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
+import { HrEmailComponent } from './modules/employee-hr/hr-email/hr-email.component';
+import { OnboardingComponent } from './modules/employee-hr/pages/onboarding/onboarding.component';
+import { BasicInformationComponent } from './modules/employee-hr/pages/onboarding/basic-information/basic-information.component';
+import { AddUserProfileComponent } from './modules/employee-hr/pages/add-user-profile/add-user-profile.component';
+import { UserDetailsComponent } from './modules/employee-hr/pages/user-details/user-details.component';
+import { EmployeeHrLeavesComponent } from './modules/employee-hr/pages/leaves/employee-hr-leaves.component';
+import { EmployeeHrPayrollComponent } from './modules/employee-hr/pages/payroll/employee-hr-payroll.component';
+import { EmployeeHrPoliciesComponent } from './modules/employee-hr/pages/policies/employee-hr-policies.component';
+import { EmployeeHrHelpdeskComponent } from './modules/employee-hr/pages/helpdesk/employee-hr-helpdesk.component';
+import { BankInformationComponent } from './modules/employee-hr/pages/onboarding/bank-information/bank-information.component';
+import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
+import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
+import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
+import { EmployeeOtherDetailsComponent } from './modules/employee-hr/pages/onboarding/employee-other-details/employee-other-details.component';
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -120,8 +138,13 @@ export const routes: Routes = [
   ]
 },
 {
+  path: 'hr-email',
+  component: HrEmailComponent
+},
+{
   path: 'hr-portal',
   component: HrportalComponent,
+
 
   children: [
     {
@@ -337,14 +360,38 @@ export const routes: Routes = [
     ],
   },
 
+
+  //HR MAPPING
+
   {
-    path: 'my-hr-space',
-    canActivate: [EmployeeHrGuard],
-    loadChildren: () =>
-      import('./modules/employee-hr/employee-hr.routes').then(
-        (m) => m.EMPLOYEE_HR_ROUTES
-      ),
-  },
+    path: '',
+  component: LayoutComponent,
+  children: [
+    {
+  path: 'my-hr-space',
+  component: EmployeeHrMainContainerComponent,
+  canActivate: [EmployeeHrGuard],
+  children: [
+    { path: '', redirectTo: 'home', pathMatch: 'full' },
+    { path: 'home', component: EmployeeHrHomeComponent },
+    { path: 'profile', component: EmployeeHrProfileComponent },
+    { path: 'onboarding', component: OnboardingComponent },
+    { path: 'basic-information', component: BasicInformationComponent },
+    { path: 'add-user-profile', component: AddUserProfileComponent },
+    { path: 'user-details', component: UserDetailsComponent },
+    { path: 'leaves', component: EmployeeHrLeavesComponent },
+    { path: 'payroll', component: EmployeeHrPayrollComponent },
+    { path: 'policies', component: EmployeeHrPoliciesComponent },
+    { path: 'helpdesk', component: EmployeeHrHelpdeskComponent },
+    { path: 'bank', component: BankInformationComponent },
+    { path: 'social-profile', component: SocialProfileComponent },
+    { path: 'personal-information', component: PersonalInformationComponent },
+    { path: 'family-info',component: FamilyInfoComponent },
+    { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
+  ],
+}  
+  ],
+},
 
 
  

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TicketDetails, TicketMessage, TicketStatus } from 'src/app/modules/employee-hr/models/helpdesk-ticket.model';
+import { TicketDetails, TicketMessage, TicketStatus } from 'src/app/models/HR_Models/helpdesk-ticket.model';
 
 @Component({
   selector: 'app-ticket-detail',

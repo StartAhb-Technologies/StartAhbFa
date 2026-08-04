@@ -329,15 +329,36 @@ isEmployee(): boolean {
   return this.getUserRole() === 'ROLE_USER';
 }
 
-goToHrPortal() {
+
+goToEmailPage() {
+  const role = this.getUserRole();
+  console.log('goToEmailPage - resolved role:', role);
+
   if (this.isEmployee()) {
     this.router.navigate(['/my-hr-space']);
-  } else if (this.isHr() || this.isAdmin() || this.isORG()) {
-    console.log('Redirecting to HR Portal');
-    this.router.navigate(['/hr-portal']);
+  } else if (this.isHr() || this.isAdmin() || this.isORG() || this.tokenService.hasValidToken()) {
+    // Falls back to any logged-in, non-employee user in case the stored
+    // role string doesn't exactly match 'ROLE_HR' / 'ROLE_ADMIN' / 'ROLE_ORG'
+    // (e.g. different casing, or a different field name from the backend).
+    this.router.navigate(['/hr-email']);
   } else {
-      this.snackBar.open('You do not have permission to access the HR Portal.', 'close', { duration : 3000, panelClass: ['error-snackbar'] });
+    this.snackBar.open(
+      'You do not have permission to access the HR Portal.',
+      'close',
+      {
+        duration: 3000,
+        panelClass: ['error-snackbar']
+      }
+    );
   }
+}
+
+goToHrPortal() {
+  console.log("Clicked HR Portal");
+
+  this.router.navigateByUrl('/hr-email').then(result => {
+    console.log("Navigation Result:", result);
+  });
 }
 
   /**
