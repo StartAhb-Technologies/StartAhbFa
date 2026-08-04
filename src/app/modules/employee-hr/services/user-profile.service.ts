@@ -2,7 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
+import { HttpEvent,HttpRequest } from '@angular/common/http';
+import { Document } from 'src/app/models/document';
+import { environment } from 'src/environments/environment';
 import {
   UserAddressRequest,
   UserAddressResponse,
@@ -21,7 +23,7 @@ import {
   providedIn: 'root',
 })
 export class UserProfileService {
-  private readonly baseUrl = 'http://localhost:8088/api/profile';
+  private readonly baseUrl = `${environment.baseUrl}/api/profile`;
 
   constructor(private http: HttpClient) {}
 
@@ -168,4 +170,28 @@ export class UserProfileService {
       .post<UserEmergencyResponse>(`${this.baseUrl}/emergency`, payload)
       .pipe(map((res) => this.unwrapResponse<UserEmergencyResponse>(res) as UserEmergencyResponse));
   }
+
+  getMyDocuments():Observable<Document[]>{
+    return this.http.get<Document[]>(`${this.baseUrl}/me/documents`)
+    .pipe(map((res: any) => this.unwrapListResponse<Document>(res)));
+  }
+
+  updateMyDocuments(payload: Array<{ id: number; comments: string; expiryDate: string | null }>): Observable<Document[]> {
+  return this.http.put<Document[]>(`${this.baseUrl}/me/documents`, payload)
+    .pipe(map((res: any) => this.unwrapListResponse<Document>(res)));
+}
+
+
+  uploadDocumentFile(documentId:number,file:File):Observable<Document>{
+    const formData = new FormData();
+    formData.append('file',file);
+    return this.http.post<Document>(`${this.baseUrl}/me/documents/${documentId}/upload`,formData);
+  }
+
+  downloadDocumentFile(documentId: number): Observable<Blob> {
+  return this.http.get(`${this.baseUrl}/me/documents/${documentId}/download`, {
+    responseType: 'blob'
+  });
+}
+
 }

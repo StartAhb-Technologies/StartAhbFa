@@ -1,0 +1,219 @@
+/* Page Wrapper - spans full width */
+.documents-page-wrapper {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: #ffffff;
+  width: 100%;
+}
+
+.document-section-card {
+  background: #ffffff;
+  border: 1px solid #e3e8e5;
+  border-radius: 6px;
+  padding: 16px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #333333;
+  margin: 0 0 16px 0;
+  text-transform: capitalize;
+}
+
+/* Table styling */
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: #f8faf9;
+  color: #495057;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 2px solid #dee2e6;
+  text-transform: capitalize;
+}
+
+td {
+  padding: 12px;
+  font-size: 13px;
+  color: #333333;
+  border-bottom: 1px solid #eef2f0;
+  vertical-align: middle;
+}
+
+.doc-name {
+  font-weight: 500;
+  color: #2b2b2b;
+}
+
+tbody tr {
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #f9fbfb;
+  }
+}
+
+/* Download Icon button */
+.icon-download-btn {
+  background: transparent;
+  border: none;
+  color: #004d2f;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover:not([disabled]) {
+    transform: scale(1.1);
+  }
+
+  &[disabled] {
+    color: #adb5bd;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/* View Link button */
+.view-link-btn {
+  background: transparent;
+  border: none;
+  color: #004d2f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    color: #003621;
+    text-decoration: underline;
+  }
+}
+
+.view-link-placeholder {
+  color: #adb5bd;
+  font-size: 13px;
+}
+
+/* Inline edit inputs */
+.inline-edit-input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #495057;
+
+  &:focus {
+    border-color: #004d2f;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 77, 47, 0.15);
+  }
+}
+
+.file-edit-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-preview {
+  font-size: 11px;
+  color: #6c757d;
+  background: #f8f9fa;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px dashed #ced4da;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-upload-btn {
+  background: #f8f9fa;
+  color: #495057;
+  border: 1px solid #ced4da;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #e2e6ea;
+    color: #212529;
+  }
+}
+
+/* Action Footer */
+.action-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.btn-container {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-action {
+  border: none;
+  border-radius: 4px;
+  padding: 8px 24px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-action.edit {
+  background: #004d2f;
+  color: #ffffff;
+
+  &:hover {
+    background: #003621;
+  }
+}
+
+.btn-action.cancel {
+  background: #f8f9fa;
+  color: #495057;
+  border: 1px solid #ced4da;
+
+  &:hover {
+    background: #e2e6ea;
+  }
+}
+
+.btn-action.save {
+  background: #004d2f;
+  color: #ffffff;
+
+  &:hover {
+    background: #003621;
+  }
+}
