@@ -1,31 +1,66 @@
 <div class="email-page">
 
-    <div class="email-card">
+  <div class="email-card">
 
-        <h2>HR Portal</h2>
+    <h2>HR Portal</h2>
 
-        <p>Please enter your Email</p>
+    <p>Please enter your Email</p>
 
-        <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Email</mat-label>
+    <!-- Email -->
 
-           <input
-            matInput
-            type="email"
-            [(ngModel)]="email"
-            email
-            required
-            placeholder="Enter Email">
+    <mat-form-field appearance="outline" class="full-width">
 
-        </mat-form-field>
+      <mat-label>Email</mat-label>
 
-        <button
-            mat-raised-button
-            color="primary"
-            (click)="saveEmail()">
-            Check your Email
-        </button>
+      <input
+        matInput
+        type="email"
+        [(ngModel)]="email"
+        placeholder="Enter Email">
 
-    </div>
+    </mat-form-field>
+
+    <!-- Send OTP Button -->
+
+    <button
+      *ngIf="!showOtpField"
+      mat-raised-button
+      color="primary"
+      (click)="saveEmail()">
+
+      Check your Email
+
+    </button>
+
+    <!-- OTP Field -->
+
+    <mat-form-field
+      *ngIf="showOtpField"
+      appearance="outline"
+      class="full-width">
+
+      <mat-label>OTP</mat-label>
+
+      <input
+        matInput
+        maxlength="6"
+        [(ngModel)]="otp"
+        placeholder="Enter OTP">
+
+    </mat-form-field>
+
+    <!-- Verify Button -->
+
+    <button
+        *ngIf="showOtpField"
+        mat-raised-button
+        color="primary"
+        (click)="verifyOtp()">
+
+        Verify OTP
+
+   </button>
+
+  </div>
 
 </div>
