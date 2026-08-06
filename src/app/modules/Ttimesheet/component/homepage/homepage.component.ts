@@ -6,6 +6,8 @@ import { AuthService } from 'src/app/core/services/authservice/auth.service';
 import { UserService } from 'src/app/core/services/userservice/user.service';
 import { LeaveService } from 'src/app/core/services/leave/leave.service';
 import { TimesheetService } from 'src/app/core/services/timesheet/timesheet.service';
+import { LeaveBalanceService } from 'src/app/core/services/leave/leave-balance.service';
+import { HolidayService } from 'src/app/core/services/leave/holiday.service';
 
 @Component({
   selector: 'app-homepage',
@@ -23,6 +25,16 @@ export class HomepageComponent implements OnInit {
   todayDate: Date = new Date();
   private timerInterval: any;
   private elapsedSeconds: number = 0;
+
+    // === MY SUMMARY ===
+  attendancePercent: number = 0;
+  leaveBalance: number = 0;
+  weeklyHours: number = 0;
+  reportingManager: string = 'N/A';
+  // === UPCOMING ===
+  upcomingEvents: any[] = [];
+  // === RECENT ACTIVITY ===
+  recentActivity: any[] = [];
 
   pendingApprovals: any[] = [];
 
@@ -55,8 +67,10 @@ export class HomepageComponent implements OnInit {
     private authService: AuthService,
     private userService: UserService,
     private leaveService: LeaveService,
-    private timesheetService: TimesheetService
-  ) {}
+    private timesheetService: TimesheetService,
+    private leaveBalanceService: LeaveBalanceService,
+    private holidayService: HolidayService
+) {}
 
   ngOnInit() {
     this.userId = this.authService.getId();
@@ -64,6 +78,9 @@ export class HomepageComponent implements OnInit {
 
     this.loadUserProfile();
     this.loadStatus();
+    this.loadMySummary();
+    this.loadUpcoming();
+    this.loadRecentActivity();
     if (this.isAdminOrManager) {
       this.loadPendingApprovals();
     }
@@ -318,4 +335,142 @@ export class HomepageComponent implements OnInit {
       }
     );
   }
+  // ============================
+  // CARD 1: MY SUMMARY
+  // ============================
+  loadMySummary() {
+    const token = this.authService.getAccessToken();
+    const userId = Number(this.userId);
+    // 1. Leave Balance
+    if (userId) {
+      this.leaveBalanceService.getBalance(userId, token).subscribe({
+        next: (res: any) => {
+          const balances = Array.isArray(res) ? res : (res?.data || []);
+          let totalRemaining = 0;
+          balances.forEach((b: any) => { totalRemaining += (b.remaining || 0); });
+          this.leaveBalance = totalRemaining;
+        },
+        error: () => { this.leaveBalance = 0; }
+      });
+    }
+    // 2. Monthly Attendance %
+    const now = new Date();
+    this.timesheetService.getMonthlyAttendance(now.getFullYear(), now.getMonth() + 1, token).subscribe({
+      next: (res: any) => {
+        const records = Array.isArray(res) ? res : (res?.data || []);
+        if (records.length > 0) {
+          const workingDays = now.getDate();
+          const presentDays = records.filter((r: any) => r.status === 'IN' || r.totalHours).length;
+          this.attendancePercent = workingDays > 0 ? Math.round((presentDays / workingDays) * 100) : 0;
+        }
+      },
+      error: () => { this.attendancePercent = 0; }
+    });
+    // 3. Timesheet Weekly Hours
+    this.timesheetService.getMyHistory(token).subscribe({
+      next: (res: any) => {
+        const history = Array.isArray(res) ? res : (res?.data || []);
+        if (history.length > 0) {
+          const latest = history[history.length - 1];
+          this.weeklyHours = latest.totalHours || 0;
+        }
+      },
+      error: () => { this.weeklyHours = 0; }
+    });
+    // 4. Reporting Manager name from user profile
+    // (will be set when loadUserProfile completes)
+  }
+  // ============================
+  // CARD 2: UPCOMING
+  // ============================
+  loadUpcoming() {
+    const token = this.authService.getAccessToken();
+    const today = new Date();
+    // Fetch holidays and show upcoming ones
+    this.holidayService.getAllHolidays(token).subscribe({
+      next: (res: any) => {
+        const holidays = Array.isArray(res) ? res : (res?.data || []);
+        const upcoming = holidays
+          .filter((h: any) => new Date(h.date) >= today)
+          .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime())
+          .slice(0, 3);
+        this.upcomingEvents = upcoming.map((h: any) => {
+          const d = new Date(h.date);
+          return {
+            day: d.getDate(),
+            month: d.toLocaleString('en', { month: 'short' }).toUpperCase(),
+            title: h.name || h.holidayName,
+            time: 'Company holiday',
+            pill: 'Holiday',
+            pillClass: 'pill-green',
+            dateClass: 'date-green'
+          };
+        });
+      },
+      error: () => { this.upcomingEvents = []; }
+    });
+  }
+  // ============================
+  // CARD 3: RECENT ACTIVITY
+  // ============================
+  loadRecentActivity() {
+    const token = this.authService.getAccessToken();
+    this.recentActivity = [];
+    // 1. Recent leave status changes
+    this.leaveService.getMyLeaves(token).subscribe({
+      next: (res: any) => {
+        const leaves = Array.isArray(res) ? res : (res?.data || []);
+        const recentLeaves = leaves
+          .filter((l: any) => l.status === 'APPROVED' || l.status === 'REJECTED')
+          .slice(-3)
+          .reverse()
+          .map((l: any) => ({
+            icon: l.status === 'APPROVED' ? 'check' : 'close',
+            iconClass: l.status === 'APPROVED' ? 'icon-check-green' : 'icon-check-amber',
+            title: `Leave request ${l.startDate} ${l.status.toLowerCase()}`,
+            time: this.timeAgo(l.updatedAt || l.appliedDate)
+          }));
+        this.recentActivity = [...recentLeaves, ...this.recentActivity].slice(0, 3);
+      },
+      error: () => {}
+    });
+    // 2. Timesheet history
+    this.timesheetService.getMyHistory(token).subscribe({
+      next: (res: any) => {
+        const tsList = Array.isArray(res) ? res : (res?.data || []);
+        const recentTs = tsList
+          .filter((t: any) => t.status === 'APPROVED')
+          .slice(-2)
+          .reverse()
+          .map((t: any) => ({
+            icon: 'check',
+            iconClass: 'icon-check-blue',
+            title: `Timesheet ${t.dateRange || t.period || ''} approved`,
+            time: this.timeAgo(t.approvedDate || t.updatedAt)
+          }));
+        this.recentActivity = [...this.recentActivity, ...recentTs].slice(0, 3);
+      },
+      error: () => {}
+    });
+  }
+  timeAgo(dateStr: string): string {
+    if (!dateStr) return 'recently';
+
+    const date = new Date(dateStr);
+    const now = new Date();
+
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+
+    if (diffMins < 1) return 'just now';
+    if (diffMins < 60) return `${diffMins} min ago`;
+
+    const diffHrs = Math.floor(diffMins / 60);
+    if (diffHrs < 24) return `${diffHrs} hrs ago`;
+
+    const diffDays = Math.floor(diffHrs / 24);
+    return `${diffDays} days ago`;
+  }
+  
+  
 }

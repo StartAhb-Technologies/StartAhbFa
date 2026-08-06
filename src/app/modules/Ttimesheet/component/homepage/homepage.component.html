@@ -103,30 +103,34 @@
             <span class="sum-icon icon-green-bg"><mat-icon>check_circle</mat-icon></span>
             <span class="sum-label">Attendance</span>
           </div>
-          <span class="sum-value val-green">96%</span>
+          <span class="sum-value val-green">{{ attendancePercent }}%</span>
         </div>
+
         <div class="summary-item">
           <div class="sum-label-group">
             <span class="sum-icon icon-amber-bg"><mat-icon>account_balance_wallet</mat-icon></span>
             <span class="sum-label">Leave Balance</span>
           </div>
-          <span class="sum-value">28 Days</span>
+          <span class="sum-value">{{ leaveBalance }} Days</span>
         </div>
+
         <div class="summary-item">
           <div class="sum-label-group">
             <span class="sum-icon icon-blue-bg"><mat-icon>schedule</mat-icon></span>
             <span class="sum-label">Timesheet (This Week)</span>
           </div>
-          <span class="sum-value">24 / 40 Hrs</span>
+          <span class="sum-value">{{ weeklyHours }} / 40 Hrs</span>
         </div>
+
         <div class="summary-item border-0">
           <div class="sum-label-group">
             <span class="sum-icon icon-purple-bg"><mat-icon>person</mat-icon></span>
             <span class="sum-label">Reporting Manager</span>
           </div>
-          <a class="sum-value val-blue-link">Sarah Johnson</a>
+          <a class="sum-value val-blue-link">{{ userData?.firstName ? userData.firstName + ' ' + (userData.lastName || '') : 'N/A' }}</a>
         </div>
       </div>
+
     </div>
 
     <!-- Card 2: Upcoming -->
@@ -136,40 +140,22 @@
         <a class="header-link" routerLink="/layout/timesheet/calendar">View Calendar</a>
       </div>
       <div class="upcoming-list">
-        <div class="event-item">
-          <div class="date-badge date-blue">
-            <span class="d-day">16</span>
-            <span class="d-month">JUL</span>
+        <div class="event-item" *ngFor="let event of upcomingEvents; let last = last" [class.border-0]="last">
+          <div class="date-badge" [ngClass]="event.dateClass">
+            <span class="d-day">{{ event.day }}</span>
+            <span class="d-month">{{ event.month }}</span>
           </div>
           <div class="event-details">
-            <h4 class="event-title">Team Meeting</h4>
-            <p class="event-time">Thu, 10:00 AM</p>
+            <h4 class="event-title">{{ event.title }}</h4>
+            <p class="event-time">{{ event.time }}</p>
           </div>
-          <span class="event-pill pill-blue">Meeting</span>
+          <span class="event-pill" [ngClass]="event.pillClass">{{ event.pill }}</span>
         </div>
 
-        <div class="event-item">
-          <div class="date-badge date-purple">
-            <span class="d-day">17</span>
-            <span class="d-month">JUL</span>
-          </div>
+        <div class="event-item border-0" *ngIf="upcomingEvents.length === 0">
           <div class="event-details">
-            <h4 class="event-title">Sprint Planning</h4>
-            <p class="event-time">Fri, 11:00 AM</p>
+            <h4 class="event-title" style="color: #999;">No upcoming events</h4>
           </div>
-          <span class="event-pill pill-purple">Event</span>
-        </div>
-
-        <div class="event-item border-0">
-          <div class="date-badge date-green">
-            <span class="d-day">15</span>
-            <span class="d-month">AUG</span>
-          </div>
-          <div class="event-details">
-            <h4 class="event-title">Independence Day</h4>
-            <p class="event-time">Company holiday</p>
-          </div>
-          <span class="event-pill pill-green">Holiday</span>
         </div>
       </div>
     </div>
@@ -181,27 +167,17 @@
         <a class="header-link">View All</a>
       </div>
       <div class="activity-list">
-        <div class="act-item">
-          <div class="act-icon icon-check-green"><mat-icon>check</mat-icon></div>
+        <div class="act-item" *ngFor="let act of recentActivity; let last = last" [class.border-0]="last">
+          <div class="act-icon" [ngClass]="act.iconClass"><mat-icon>{{ act.icon }}</mat-icon></div>
           <div class="act-details">
-            <h4 class="act-title">Leave request for 13 Jul approved</h4>
-            <p class="act-time">2 days ago</p>
+            <h4 class="act-title">{{ act.title }}</h4>
+            <p class="act-time">{{ act.time }}</p>
           </div>
         </div>
 
-        <div class="act-item">
-          <div class="act-icon icon-check-blue"><mat-icon>check</mat-icon></div>
+        <div class="act-item border-0" *ngIf="recentActivity.length === 0">
           <div class="act-details">
-            <h4 class="act-title">Checked in for today</h4>
-            <p class="act-time">just now</p>
-          </div>
-        </div>
-
-        <div class="act-item border-0">
-          <div class="act-icon icon-check-amber"><mat-icon>check</mat-icon></div>
-          <div class="act-details">
-            <h4 class="act-title">Timesheet for 07–13 Jul approved by Sarah Johnson</h4>
-            <p class="act-time">3 days ago</p>
+            <h4 class="act-title" style="color: #999;">No recent activity</h4>
           </div>
         </div>
       </div>

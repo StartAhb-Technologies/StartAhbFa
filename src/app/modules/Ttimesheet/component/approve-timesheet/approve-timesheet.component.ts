@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TimesheetService } from 'src/app/core/services/timesheet/timesheet.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from 'src/app/core/services/authservice/auth.service';
+import { ManagerDashboardComponent } from 'src/app/modules/leave-management/component/manager-dashboard/manager-dashboard.component';
 
 type Status = 'Pending' | 'Approved' | 'Rejected';
 
@@ -30,13 +31,15 @@ interface ApiResponse<T> {
 @Component({
   selector: 'app-approve-timesheet',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ManagerDashboardComponent],
   templateUrl: './approve-timesheet.component.html',
   styleUrls: ['./approve-timesheet.component.scss']
 })
 export class ApproveTimesheetComponent implements OnInit {
   private timesheetService: TimesheetService = inject(TimesheetService);
   private authService: AuthService = inject(AuthService);
+  // Top Pill Tab State ('timesheets' | 'leaves')
+  mainTab: 'timesheets' | 'leaves' = 'timesheets';
 
   managerName = 'David Wilson';
   currentDate = new Date();
@@ -51,6 +54,9 @@ export class ApproveTimesheetComponent implements OnInit {
 
   ngOnInit() {
     this.loadTimesheetHistoryForAll();
+  }
+  setMainTab(tab: 'timesheets' | 'leaves') {
+    this.mainTab = tab;
   }
 
   /** Used by *ngFor to avoid re-renders */
@@ -146,7 +152,7 @@ export class ApproveTimesheetComponent implements OnInit {
    */
   approve(row: TimesheetRow) {
     if (!row?.id || row.status !== 'Pending') {
-      // Button is disabled in template; guard here as well
+       // Button is disabled in template; guard here as well
       return;
     }
     const token = this.authService.getAccessToken?.() ?? undefined;
@@ -159,7 +165,7 @@ export class ApproveTimesheetComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         if (err?.status === 409 && /approved/i.test(err?.error?.message || '')) {
-          // Already approved – sync UI
+            // Already approved – sync UI
           row.status = 'Approved';
           this.updateStats();
         }
