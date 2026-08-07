@@ -58,14 +58,29 @@ export class EmployeeHrPoliciesComponent implements OnInit, OnDestroy {
     this.loadPolicies();
   }
 
-  downloadOrViewPolicy(url: string): void {
-    if (!url) {
-      this.snackbarService.show('Policy URL is unavailable.');
-      return;
-    }
+  viewPolicy(id: string): void {
+  this.policyService.viewPolicy(id).subscribe({
+    next: (blob) => {
+      const blobUrl = window.URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+    },
+    error: () => this.snackbarService.show('Unable to open policy document.'),
+  });
+}
 
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
+downloadPolicy(id: string, fileName: string): void {
+  this.policyService.downloadPolicy(id).subscribe({
+    next: (blob) => {
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = fileName || 'policy-document';
+      link.click();
+      window.URL.revokeObjectURL(blobUrl);
+    },
+    error: () => this.snackbarService.show('Unable to download policy document.'),
+  });
+}
 
   private loadPolicies(): void {
     this.isLoading = true;
@@ -78,10 +93,9 @@ export class EmployeeHrPoliciesComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$),
         catchError((error) => {
           console.error('Failed to load policies', error);
-          this.errorMessage = '';
-          this.isUsingPreviewData = true;
-          this.snackbarService.show('Policies API failed. Showing preview data.');
-          return of(this.getFallbackPolicies());
+          this.errorMessage = 'Unable to load policy documents. Please try again later.';
+          this.snackbarService.show(this.errorMessage);
+          return of([] as PolicyDocument[]);
         }),
         finalize(() => {
           this.isLoading = false;
@@ -90,56 +104,6 @@ export class EmployeeHrPoliciesComponent implements OnInit, OnDestroy {
       .subscribe((documents) => {
         this.policiesSubject.next(documents ?? []);
       });
-  }
-
-  private getFallbackPolicies(): PolicyDocument[] {
-    return [
-      {
-        id: 'POL-HR-001',
-        title: 'Employee Code of Conduct',
-        description: 'Expected professional behavior, ethics guidelines, and workplace conduct rules.',
-        category: 'HR and Culture',
-        lastUpdated: '2026-02-12',
-        downloadUrl: 'https://example.com/policies/code-of-conduct.pdf',
-        size: '1.2 MB',
-      },
-      {
-        id: 'POL-HR-002',
-        title: 'Leave and Attendance Policy',
-        description: 'Rules for annual leave, sick leave, attendance marking, and approval matrix.',
-        category: 'HR and Culture',
-        lastUpdated: '2026-01-29',
-        downloadUrl: 'https://example.com/policies/leave-attendance-policy.pdf',
-        size: '890 KB',
-      },
-      {
-        id: 'POL-IT-001',
-        title: 'Information Security Policy',
-        description: 'Security controls for passwords, data handling, endpoint usage, and incident reporting.',
-        category: 'IT and Security',
-        lastUpdated: '2026-02-03',
-        downloadUrl: 'https://example.com/policies/information-security-policy.pdf',
-        size: '2.4 MB',
-      },
-      {
-        id: 'POL-IT-002',
-        title: 'Remote Work and Device Usage',
-        description: 'Guidelines for approved devices, VPN usage, and work-from-home compliance.',
-        category: 'IT and Security',
-        lastUpdated: '2026-01-15',
-        downloadUrl: 'https://example.com/policies/remote-work-device-usage.pdf',
-        size: '760 KB',
-      },
-      {
-        id: 'POL-COMP-001',
-        title: 'Anti-Harassment and POSH Policy',
-        description: 'Policy framework for prevention, reporting, and resolution of harassment complaints.',
-        category: 'Compliance',
-        lastUpdated: '2025-12-20',
-        downloadUrl: 'https://example.com/policies/posh-policy.pdf',
-        size: '1.6 MB',
-      },
-    ];
   }
 
   private filterAndGroupPolicies(documents: PolicyDocument[], term: string): GroupedPolicies[] {
