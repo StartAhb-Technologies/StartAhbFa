@@ -53,30 +53,30 @@
             </header>
 
             <div class="policy-cards-grid">
-              <article
-                class="policy-card"
-                *ngFor="let policy of group.documents"
-                tabindex="0"
-                role="button"
-                (click)="downloadOrViewPolicy(policy.downloadUrl)"
-                (keyup.enter)="downloadOrViewPolicy(policy.downloadUrl)"
-              >
-                <div class="policy-card__icon" aria-hidden="true">PDF</div>
-                <div class="policy-card__body">
-                  <h4>{{ policy.title }}</h4>
-                  <p>{{ policy.description }}</p>
-                  <dl>
-                    <div>
-                      <dt>Last Updated</dt>
-                      <dd>{{ policy.lastUpdated | date: 'd MMM y' }}</dd>
-                    </div>
-                    <div>
-                      <dt>Size</dt>
-                      <dd>{{ policy.size }}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </article>
+    <article
+    class="policy-card"
+    *ngFor="let policy of group.documents"
+  >
+    <div class="policy-card__icon" aria-hidden="true">PDF</div>
+    <div class="policy-card__body">
+      <h4>{{ policy.title }}</h4>
+      <p>{{ policy.description }}</p>
+      <dl>
+        <div>
+          <dt>Last Updated</dt>
+          <dd>{{ policy.lastUpdated | date: 'd MMM y' }}</dd>
+        </div>
+        <div>
+          <dt>Size</dt>
+          <dd>{{ policy.size }}</dd>
+        </div>
+      </dl>
+      <div class="policy-card__actions">
+        <button type="button" (click)="viewPolicy(policy.id)">View</button>
+        <button type="button" (click)="downloadPolicy(policy.id, policy.title)">Download</button>
+      </div>
+    </div>
+  </article>
             </div>
           </section>
         </div>

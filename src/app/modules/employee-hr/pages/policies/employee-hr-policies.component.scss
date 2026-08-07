@@ -285,3 +285,36 @@
     height: 42px;
   }
 }
+.policy-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+
+  button {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+
+    &:hover {
+      background: #f5f7fa;
+    }
+
+    &:first-child {
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+    }
+
+    &:last-child {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1d4ed8;
+
+      &:hover {
+        background: #1e40af;
+      }
+    }
+  }
+}
