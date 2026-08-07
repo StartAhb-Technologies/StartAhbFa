@@ -106,7 +106,7 @@ import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-emp
 //Hr Routes
 import { EmployeeHrMainContainerComponent } from './modules/employee-hr/layout/employee-hr-main-container.component';
 import { EmployeeHrHomeComponent } from './modules/employee-hr/pages/home/employee-hr-home.component';
-//import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
+import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
 import { HrEmailComponent } from './modules/employee-hr/hr-email/hr-email.component';
 import { OnboardingComponent } from './modules/employee-hr/pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './modules/employee-hr/pages/onboarding/basic-information/basic-information.component';
@@ -364,17 +364,21 @@ export const routes: Routes = [
   //HR MAPPING
 
   {
+    path: '',
+  component: LayoutComponent,
+  children: [
+    {
   path: 'my-hr-space',
   component: EmployeeHrMainContainerComponent,
   canActivate: [EmployeeHrGuard],
   children: [
     { path: '', redirectTo: 'home', pathMatch: 'full' },
     { path: 'home', component: EmployeeHrHomeComponent },
-    // { path: 'profile', component: EmployeeHrProfileComponent },
+    { path: 'profile', component: EmployeeHrProfileComponent },
     { path: 'onboarding', component: OnboardingComponent },
     { path: 'basic-information', component: BasicInformationComponent },
-    // { path: 'add-user-profile', component: AddUserProfileComponent },
-    // { path: 'user-details', component: UserDetailsComponent },
+    { path: 'add-user-profile', component: AddUserProfileComponent },
+    { path: 'user-details', component: UserDetailsComponent },
     { path: 'leaves', component: EmployeeHrLeavesComponent },
     { path: 'payroll', component: EmployeeHrPayrollComponent },
     { path: 'policies', component: EmployeeHrPoliciesComponent },
@@ -384,7 +388,8 @@ export const routes: Routes = [
     { path: 'personal-information', component: PersonalInformationComponent },
     { path: 'family-info',component: FamilyInfoComponent },
     { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
-       
+  ],
+}  
   ],
 },
 

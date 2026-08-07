@@ -1,0 +1,199 @@
+<div class="documents-page-wrapper">
+  <!-- Employee Documents -->
+  <div class="document-section-card">
+    <h3 class="section-title">Employee</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 8%">Sr. No.</th>
+            <th style="width: 25%">Document Name</th>
+            <th style="width: 20%">File Name</th>
+            <th style="width: 15%">Last Updated</th>
+            <th style="width: 12%">Comments</th>
+            <th style="width: 10%">Date of expiry</th>
+            <th style="width: 5%">Download file</th>
+            <th style="width: 5%">Sample document</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of (isEditMode ? tempEmployeeDocuments : employeeDocuments); let i = index">
+            <td>{{ i + 1 }}.</td>
+            <td class="doc-name">{{ doc.documentName }}</td>
+            <td>
+              <div *ngIf="!isEditMode">
+                {{ doc.fileName || '—' }}
+              </div>
+              <div *ngIf="isEditMode" class="file-edit-group">
+                <span class="file-preview">{{ doc.fileName || 'No file selected' }}</span>
+                <label class="file-upload-btn">
+                  Upload
+                  <input type="file" (change)="onFileSelected($event, 'employee', i)" style="display: none;" />
+                </label>
+              </div>
+            </td>
+            <td>{{ doc.lastUpdated || '—' }}</td>
+            <td>
+              <div *ngIf="!isEditMode">{{ doc.comments || '—' }}</div>
+              <input *ngIf="isEditMode" type="text" [(ngModel)]="doc.comments" placeholder="Comments" class="inline-edit-input" />
+            </td>
+            <td>
+              <div *ngIf="!isEditMode">{{ doc.expiryDate || '—' }}</div>
+              <input *ngIf="isEditMode" type="date" [(ngModel)]="doc.expiryDate" class="inline-edit-input" />
+            </td>
+            <td class="action-cell">
+              <button class="icon-download-btn" 
+        [disabled]="!doc.fileName" 
+        aria-label="Download document" 
+        (click)="downloadDocument(doc.id, doc.fileName)">
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" fill="#004d2f"/>
+  </svg>
+</button>
+
+            </td>
+            <td class="action-cell">
+              <span class="view-link-placeholder">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Identification Documents -->
+  <div class="document-section-card">
+    <h3 class="section-title">Identification</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 8%">Sr. No.</th>
+            <th style="width: 25%">Document Name</th>
+            <th style="width: 20%">File Name</th>
+            <th style="width: 15%">Last Updated</th>
+            <th style="width: 12%">Comments</th>
+            <th style="width: 10%">Date of expiry</th>
+            <th style="width: 5%">Download file</th>
+            <th style="width: 5%">Sample document</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of (isEditMode ? tempIdentificationDocuments : identificationDocuments); let i = index">
+            <td>{{ i + 1 }}.</td>
+            <td class="doc-name">{{ doc.documentName }}</td>
+            <td>
+              <div *ngIf="!isEditMode">
+                {{ doc.fileName || '—' }}
+              </div>
+              <div *ngIf="isEditMode" class="file-edit-group">
+                <span class="file-preview">{{ doc.fileName || 'No file selected' }}</span>
+                <label class="file-upload-btn">
+                  Upload
+                  <input type="file" (change)="onFileSelected($event, 'identification', i)" style="display: none;" />
+                </label>
+              </div>
+            </td>
+            <td>{{ doc.lastUpdated || '—' }}</td>
+            <td>
+              <div *ngIf="!isEditMode">{{ doc.comments || '—' }}</div>
+              <input *ngIf="isEditMode" type="text" [(ngModel)]="doc.comments" placeholder="Comments" class="inline-edit-input" />
+            </td>
+            <td>
+              <div *ngIf="!isEditMode">{{ doc.expiryDate || '—' }}</div>
+              <input *ngIf="isEditMode" type="date" [(ngModel)]="doc.expiryDate" class="inline-edit-input" />
+            </td>
+            <td class="action-cell">
+              <button class="icon-download-btn" 
+        [disabled]="!doc.fileName" 
+        aria-label="Download document" 
+        (click)="downloadDocument(doc.id, doc.fileName)">
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" fill="#004d2f"/>
+  </svg>
+</button>
+
+            </td>
+            <td class="action-cell">
+              <span class="view-link-placeholder">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Other Documents -->
+  <div class="document-section-card">
+    <h3 class="section-title">Other</h3>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 8%">Sr. No.</th>
+            <th style="width: 25%">Document Name</th>
+            <th style="width: 20%">File Name</th>
+            <th style="width: 15%">Last Updated</th>
+            <th style="width: 12%">Comments</th>
+            <th style="width: 10%">Date of expiry</th>
+            <th style="width: 5%">Download file</th>
+            <th style="width: 5%">Sample document</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of (isEditMode ? tempOtherDocuments : otherDocuments); let i = index">
+            <td>{{ i + 1 }}.</td>
+            <td class="doc-name">{{ doc.documentName }}</td>
+            <td>
+              <div *ngIf="!isEditMode">
+                {{ doc.fileName || '—' }}
+              </div>
+              <div *ngIf="isEditMode" class="file-edit-group">
+                <span class="file-preview">{{ doc.fileName || 'No file selected' }}</span>
+                <label class="file-upload-btn">
+                  Upload
+                  <input type="file" (change)="onFileSelected($event, 'other', i)" style="display: none;" />
+                </label>
+              </div>
+            </td>
+            <td>{{ doc.lastUpdated || '—' }}</td>
+            <td>
+              <div *ngIf="!isEditMode">{{ doc.comments || '—' }}</div>
+              <input *ngIf="isEditMode" type="text" [(ngModel)]="doc.comments" placeholder="Comments" class="inline-edit-input" />
+            </td>
+            <td>
+              <div *ngIf="!isEditMode">{{ doc.expiryDate || '—' }}</div>
+              <input *ngIf="isEditMode" type="date" [(ngModel)]="doc.expiryDate" class="inline-edit-input" />
+            </td>
+            <td class="action-cell">
+              <button class="icon-download-btn" 
+        [disabled]="!doc.fileName" 
+        aria-label="Download document" 
+        (click)="downloadDocument(doc.id, doc.fileName)">
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" fill="#004d2f"/>
+  </svg>
+</button>
+            </td>
+            <td class="action-cell">
+              <button type="button" class="view-link-btn">View</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Mode Action Footer -->
+  <div class="action-footer">
+    <div class="btn-container">
+      <ng-container *ngIf="!isEditMode">
+        <button class="btn-action edit" (click)="startEdit()">EDIT</button>
+      </ng-container>
+      <ng-container *ngIf="isEditMode">
+        <button class="btn-action cancel" (click)="cancelEdit()">CANCEL</button>
+        <button class="btn-action save" (click)="saveEdit()">SAVE</button>
+      </ng-container>
+    </div>
+  </div>
+</div>
