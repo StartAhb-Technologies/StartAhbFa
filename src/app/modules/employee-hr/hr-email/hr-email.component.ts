@@ -8,6 +8,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 
+import { HrAuthService } from '../services/hr-auth.service';
+
 @Component({
   selector: 'app-hr-email',
   standalone: true,
@@ -24,10 +26,13 @@ import { MatButtonModule } from '@angular/material/button';
 export class HrEmailComponent {
 
   email: string = '';
+  otp: string = '';
+  showOtpField: boolean = false;
 
   constructor(
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private hrAuthService: HrAuthService
   ) {}
 
   saveEmail(): void {
@@ -57,10 +62,97 @@ export class HrEmailComponent {
       return;
     }
 
-    // Save email
+    this.hrAuthService.sendOtp(this.email).subscribe({
+
+  next: (response) => {
+
     localStorage.setItem('hrPortalEmail', this.email);
 
-    // Navigate to HR Portal
-    this.router.navigate(['/my-hr-space']);
+    this.showOtpField = true;
+
+    this.snackBar.open(
+      response.message || 'OTP sent successfully',
+      'Close',
+      {
+        duration: 3000
+      }
+    );
+
+  },
+
+  error: (error) => {
+
+    this.snackBar.open(
+      error.error?.message || 'Failed to send OTP',
+      'Close',
+      {
+        duration: 3000
+      }
+    );
+
   }
+
+ });
+}
+
+verifyOtp(): void {
+
+  if (!this.otp) {
+
+    this.snackBar.open(
+      'Please enter OTP',
+      'Close',
+      {
+        duration: 3000
+      }
+    );
+
+    return;
+  }
+
+  this.hrAuthService.verifyOtp(this.email, this.otp).subscribe({
+
+    next: (response) => {
+
+  if (response.success) {
+
+    this.snackBar.open(
+      response.message || 'OTP Verified Successfully',
+      'Close',
+      {
+        duration: 3000
+      }
+    );
+
+    this.router.navigate(['/my-hr-space/home']);
+
+  } else {
+
+    this.snackBar.open(
+      response.message || 'Invalid or Expired OTP',
+      'Close',
+      {
+        duration: 3000
+      }
+    );
+
+  }
+
+},
+
+    error: (error) => {
+
+      this.snackBar.open(
+        error.error?.message || 'Invalid or Expired OTP',
+        'Close',
+        {
+          duration: 3000
+        }
+      );
+
+    }
+
+  });
+
+}
 }
