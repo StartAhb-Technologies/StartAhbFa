@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Document } from 'src/app/models/document';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { UserProfileService } from '../../../services/user-profile.service';
+import { UserProfileService } from 'src/app/core/services/Onboarding-Hr/user-profile.service';
 
 
 @Component({
