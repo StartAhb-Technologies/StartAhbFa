@@ -3,8 +3,8 @@
     <div>
       <h3>{{ currentTicket.subject }}</h3>
       <p>
-        Ticket #{{ currentTicket.id }} | {{ currentTicket.category }} | Created
-        {{ currentTicket.createdAt | date: 'd MMM y, h:mm a' }}
+        Ticket #{{ currentTicket.ticketId }} | {{ currentTicket.category }} | Created
+       {{ currentTicket.createdAt | date:'dd MMM yyyy, hh:mm a' }}
       </p>
     </div>
     <span class="status-pill" [class.status-pill--closed]="currentTicket.status === ticketStatus.CLOSED">

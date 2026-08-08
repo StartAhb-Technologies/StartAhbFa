@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { HolidayCalendarItem } from 'src/app/modules/employee-hr/models/leave-attendance.model';
+import { HolidayCalendarItem } from 'src/app//models/HR_Models/leave-attendance.model';
 
 @Component({
   selector: 'app-holiday-calendar-zone',

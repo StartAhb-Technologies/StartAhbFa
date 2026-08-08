@@ -2,7 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
+import { HttpEvent,HttpRequest } from '@angular/common/http';
+import { Document } from 'src/app/models/document';
+import { environment } from 'src/environments/environment';
 import {
   UserAddressRequest,
   UserAddressResponse,
@@ -15,13 +17,14 @@ import {
   UserPersonalRequest,
   UserPersonalResponse,
   UserProfileResponse,
-} from '../models/user-profile-api.model';
+} from '../../../models/HR_Models/user-profile-api.model';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserProfileService {
-  private readonly baseUrl = 'http://localhost:8088/api/profile';
+  private readonly baseUrl = `${environment.baseUrl}/api/profile`;
 
   constructor(private http: HttpClient) {}
 
@@ -168,4 +171,65 @@ export class UserProfileService {
       .post<UserEmergencyResponse>(`${this.baseUrl}/emergency`, payload)
       .pipe(map((res) => this.unwrapResponse<UserEmergencyResponse>(res) as UserEmergencyResponse));
   }
+
+  getMyDocuments():Observable<Document[]>{
+    return this.http.get<Document[]>(`${this.baseUrl}/me/documents`)
+    .pipe(map((res: any) => this.unwrapListResponse<Document>(res)));
+  }
+
+  updateMyDocuments(payload: Array<{ id: number; comments: string; expiryDate: string | null }>): Observable<Document[]> {
+  return this.http.put<Document[]>(`${this.baseUrl}/me/documents`, payload)
+    .pipe(map((res: any) => this.unwrapListResponse<Document>(res)));
+}
+
+
+  uploadDocumentFile(documentId:number,file:File):Observable<Document>{
+    const formData = new FormData();
+    formData.append('file',file);
+    return this.http.post<Document>(`${this.baseUrl}/me/documents/${documentId}/upload`,formData);
+  }
+
+  downloadDocumentFile(documentId: number): Observable<Blob> {
+  return this.http.get(`${this.baseUrl}/me/documents/${documentId}/download`, {
+    responseType: 'blob'
+  });
+}
+
+  getMyBank(): Observable<UserBankResponse> {
+    return this.http
+      .get<UserBankResponse>(`${this.baseUrl}/me/bank`)
+      .pipe(map((res) => this.unwrapResponse<UserBankResponse>(res) as UserBankResponse));
+  }
+
+  updateMyBank(payload: UserBankRequest): Observable<UserBankResponse> {
+    return this.http
+      .put<UserBankResponse>(`${this.baseUrl}/me/bank`, payload)
+      .pipe(map((res) => this.unwrapResponse<UserBankResponse>(res) as UserBankResponse));
+  }
+}
+
+export interface BankDetail {
+  payMode: string;
+  bankName: string;
+  branchName: string;
+  ifscCode: string;
+  accountNumber: string;
+}
+
+export interface ReimbursementBankDetail {
+  sameAsSalary: boolean;
+  payMode: string;
+  bankName: string;
+  branchName: string;
+  ifscCode: string;
+  accountNumber: string;
+}
+
+export interface UserBankRequest {
+  salaryBank: BankDetail;
+  reimbursementBank: ReimbursementBankDetail;
+}
+
+export interface UserBankResponse extends UserBankRequest {
+  userId?: number;
 }

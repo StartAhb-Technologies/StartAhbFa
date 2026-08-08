@@ -5,7 +5,10 @@ export interface PolicyDocument {
   category: string;
   lastUpdated: string;
   downloadUrl: string;
+  viewUrl: string;
   size: string;
+  fileType: string;
+  status?: string;
 }
 
 export interface GroupedPolicies {
