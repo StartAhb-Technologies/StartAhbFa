@@ -46,6 +46,7 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
   component: FamilyInfoComponent,
   data: {animation: 'family-info'}
 },
+{
         path: 'onboarding',
         component: OnboardingComponent,
         data: { animation: 'onboarding' },
