@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 export interface DashboardSummary {
   totalEmployees: number;
@@ -18,7 +19,7 @@ export interface DashboardSummary {
 })
 export class DashboardService {
 
-  private baseUrl = 'http://localhost:8088/api/dashboard';
+  private baseUrl = `${environment.baseUrl}/api/dashboard`;
 
   constructor(private http: HttpClient) {}
 
