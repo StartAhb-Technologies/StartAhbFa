@@ -5,7 +5,6 @@ export const environment = {
   // Backward-compatible default for shared/non-auth APIs
   baseUrl: DEFAULT_BASE_URL,
 
-
   // ✅ Auth module
   apiUrl: `${DEFAULT_BASE_URL}/auth`,
 
@@ -20,13 +19,12 @@ export const environment = {
   courseModuleUrl: `${DEFAULT_BASE_URL}/api/course-modules`,
   lessonUrl: `${DEFAULT_BASE_URL}/api/lessons`,
 
-
   //Onboarding Module
  
   employeeOtherDetailsUrl: `${DEFAULT_BASE_URL}/api/employee-other-details`,
   basicInformationUrl: `${DEFAULT_BASE_URL}/api/basic-information`,
   personalInformationUrl: `${DEFAULT_BASE_URL}/api/employees`,
   socialProfileUrl: `${DEFAULT_BASE_URL}/api/social-profile`,
-  familyInfoUrl: `${DEFAULT_BASE_URL}/api/v1/family-info`
-  
+  familyInfoUrl: `${DEFAULT_BASE_URL}/api/v1/family-info`,
+  UserHome: `${DEFAULT_BASE_URL}/api/userHome`
 };
