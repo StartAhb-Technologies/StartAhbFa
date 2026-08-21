@@ -1,55 +1,562 @@
-.chat-layout {
-  display: flex;
-  overflow: hidden;
-  font-family: "Segoe UI", sans-serif;
-}
+/* =========================================================
+   COMPLETE CHAT MODULE
+   ========================================================= */
 
-.sidebar {
-  width: 250px;
-  height: 100vh;
-  background-color: #657C6A;
-  color: white;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
+.chat-module {
   position: fixed;
+
+  /*
+   * IMPORTANT:
+   * This starts BELOW your existing global navbar.
+   */
   top: 60px;
+
   left: 0;
-  z-index: 1000;
-}
 
-.sidebar-section {
+  right: 0;
+
+  bottom: 0;
+
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-  font-weight: bold;
-}
 
-.section-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.arrow {
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.icons {
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.user-details-panel {
-  margin-top: 60px;
-  margin-left: 230px;
-  margin-right: 0px;
-  flex-grow: 1;
-  display: flex;
   flex-direction: column;
-  height: calc(100vh - 60px);
-  background-color: #f5f6f8;
+
+  background: #ffffff;
+
   overflow: hidden;
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================================================
+   CHAT APPLICATION HEADER
+   ========================================================= */
+
+.chat-window-header {
+  position: relative;
+
+  height: 40px;
+
+  min-height: 40px;
+
+  width: 100%;
+
+  background: #e5e5e5;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  box-sizing: border-box;
+
+  border-bottom: 1px solid #d5d5d5;
+}
+
+
+/* =========================================================
+   LEFT APPLICATION ICON
+   ========================================================= */
+
+.window-app-area {
+  position: absolute;
+
+  left: 0;
+  top: 0;
+
+  height: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  padding-left: 8px;
+
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   CENTER HEADER AREA
+   BACK + FORWARD + SEARCH
+   ========================================================= */
+
+.window-center {
+  position: absolute;
+
+  left: 50%;
+  top: 0;
+
+  transform: translateX(-50%);
+
+  height: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 2px;
+}
+/* =========================================================
+   APPLICATION ICON
+   ========================================================= */
+
+.window-app-button {
+  width: 42px;
+
+  height: 40px;
+
+  border: none;
+
+  background: transparent;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+  padding: 0;
+}
+
+
+.window-app-button svg {
+  width: 22px;
+
+  height: 22px;
+
+  fill: none;
+
+  stroke: #222;
+
+  stroke-width: 1.6;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+}
+
+
+/* =========================================================
+   BACK / FORWARD
+   ========================================================= */
+
+.navigation-button {
+  width: 38px;
+
+  height: 40px;
+
+  border: none;
+
+  background: transparent;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+  padding: 0;
+
+  color: #333;
+}
+
+
+.navigation-button svg {
+  width: 22px;
+
+  height: 22px;
+
+  fill: none;
+
+  stroke: currentColor;
+
+  stroke-width: 1.7;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+}
+
+
+.navigation-button:hover {
+  background: #d9d9d9;
+}
+
+
+/* =========================================================
+   CENTER SEARCH
+   ========================================================= */
+
+.module-search {
+  width: 360px;
+
+  height: 32px;
+
+  margin: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  box-sizing: border-box;
+
+  padding: 0 10px;
+
+  background: #ffffff;
+
+  border: 1px solid #d5d5d5;
+
+  border-radius: 2px;
+}
+
+
+.search-icon {
+  width: 21px;
+
+  height: 21px;
+
+  flex-shrink: 0;
+
+  fill: none;
+
+  stroke: #222;
+
+  stroke-width: 1.8;
+
+  stroke-linecap: round;
+}
+
+
+.module-search input {
+  flex: 1;
+
+  min-width: 0;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  margin-left: 9px;
+
+  font-size: 13px;
+
+  color: #333;
+
+  font-family: inherit;
+}
+
+
+.module-search input::placeholder {
+  color: #b8b8b8;
+
+  opacity: 1;
+}
+
+
+/* =========================================================
+   HEADER RIGHT
+   ========================================================= */
+
+.window-right {
+  position: absolute;
+
+  right: 0;
+  top: 0;
+
+  height: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  padding-right: 4px;
+
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   HEADER CONTROL BUTTONS
+   ========================================================= */
+
+.window-control {
+  width: 38px;
+
+  height: 40px;
+
+  border: none;
+
+  background: transparent;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 0;
+
+  cursor: pointer;
+
+  color: #333;
+}
+
+
+.window-control:hover {
+  background: #d5d5d5;
+}
+
+
+.window-control svg {
+  width: 15px;
+
+  height: 15px;
+
+  fill: none;
+
+  stroke: currentColor;
+
+  stroke-width: 1.5;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+}
+
+
+/* Three dots */
+
+.more-control svg {
+  fill: currentColor;
+
+  stroke: none;
+
+  width: 17px;
+
+  height: 17px;
+}
+
+
+/* =========================================================
+   PROFILE
+   ========================================================= */
+
+.module-profile {
+  width: 23px;
+
+  height: 23px;
+
+  margin: 0 8px;
+
+  border-radius: 50%;
+
+  background: #a9ddec;
+
+  color: #222;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  user-select: none;
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+   ========================================================= */
+
+.close-control:hover {
+  background: #d9534f;
+
+  color: #ffffff;
+}
+
+
+/* =========================================================
+   CHAT BODY
+   ========================================================= */
+
+.chat-body {
+  flex: 1;
+
+  min-height: 0;
+
+  width: 100%;
+
+  display: flex;
+
+  overflow: hidden;
+
+  background: #ffffff;
+}
+
+
+/* =========================================================
+   LEFT VERTICAL RAIL
+   ========================================================= */
+
+.chat-rail {
+  width: 48px;
+
+  min-width: 48px;
+
+  height: 100%;
+
+  background: #e1e1e1;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  padding-top: 5px;
+
+  box-sizing: border-box;
+
+  border-right: 1px solid #d4d4d4;
+}
+
+
+/* =========================================================
+   RAIL BUTTON
+   ========================================================= */
+
+.rail-button {
+  position: relative;
+
+  width: 43px;
+
+  height: 52px;
+
+  border: none;
+
+  background: transparent;
+
+  padding: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+  color: #222;
+}
+
+
+.rail-button svg {
+  width: 25px;
+
+  height: 25px;
+
+  fill: none;
+
+  stroke: currentColor;
+
+  stroke-width: 1.7;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+}
+
+
+/* =========================================================
+   ACTIVE INDICATOR
+   ========================================================= */
+
+.rail-button.active::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+
+  top: 5px;
+
+  bottom: 5px;
+
+  width: 3px;
+
+  background: #5b86c5;
+
+  border-radius: 0 2px 2px 0;
+}
+
+
+.rail-button:hover {
+  background: #d7d7d7;
+}
+
+
+/* =========================================================
+   MAIN WHITE WORKSPACE
+   ========================================================= */
+
+.chat-workspace {
+  flex: 1;
+
+  min-width: 0;
+
+  height: 100%;
+
+  background: #ffffff;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .module-search {
+    width: 300px;
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .module-search {
+    width: 240px;
+  }
+
+}
+
+
+@media (max-width: 550px) {
+
+  .module-search {
+    width: 180px;
+  }
+
+  .window-control {
+    width: 30px;
+  }
+
+  .module-profile {
+    margin: 0 4px;
+  }
+
 }
