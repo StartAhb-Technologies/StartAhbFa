@@ -5,7 +5,6 @@ export const environment = {
   // Backward-compatible default for shared/non-auth APIs
   baseUrl: DEFAULT_BASE_URL,
 
-
   // ✅ Auth module
   apiUrl: `${DEFAULT_BASE_URL}/auth`,
 
@@ -29,6 +28,7 @@ export const environment = {
   personalInformationUrl: `${DEFAULT_BASE_URL}/api/employees`,
   socialProfileUrl: `${DEFAULT_BASE_URL}/api/social-profile`,
   familyInfoUrl: `${DEFAULT_BASE_URL}/api/v1/family-info`,
+  UserHome: `${DEFAULT_BASE_URL}/api/userHome`
 
   // Helpdesk Module
 helpdeskUrl: `${DEFAULT_BASE_URL}/api/helpdesk`
