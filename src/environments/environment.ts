@@ -30,6 +30,8 @@ export const environment = {
   familyInfoUrl: `${DEFAULT_BASE_URL}/api/v1/family-info`,
 
   // Helpdesk Module
-helpdeskUrl: `${DEFAULT_BASE_URL}/api/helpdesk`
+helpdeskUrl: `${DEFAULT_BASE_URL}/api/helpdesk`,
+
+
   
 };
