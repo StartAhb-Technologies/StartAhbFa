@@ -163,6 +163,7 @@ loadEmployee(): void {
             response.profileImage || this.defaultProfileImage,
 
           signature:
+          
             response.signature || ''
 
         };

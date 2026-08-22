@@ -5,7 +5,6 @@ export const environment = {
 
   // Base URL
   baseUrl: DEFAULT_BASE_URL,
-
   // =========================
   // Auth module
   // =========================
