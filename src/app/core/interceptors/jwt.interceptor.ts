@@ -20,6 +20,8 @@ const publicAuthRoutes = [
   '/auth/refresh',
   '/api/hr/signup',
   '/api/hr/login',
+  '/api/hr/send-otp',
+  '/api/hr/verify-otp',
   '/api/client/register',
   '/api/client/login',
 ];
