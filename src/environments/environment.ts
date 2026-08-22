@@ -41,6 +41,11 @@ export const environment = {
   socialProfileUrl: `${DEFAULT_BASE_URL}/api/social-profile`,
   familyInfoUrl: `${DEFAULT_BASE_URL}/api/v1/family-info`,
 
+  // Helpdesk Module
+helpdeskUrl: `${DEFAULT_BASE_URL}/api/helpdesk`,
+
+
+  
   // =========================
   // Helpdesk
   // =========================
