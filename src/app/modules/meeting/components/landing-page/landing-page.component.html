@@ -1,62 +1,359 @@
-<div class="landing-container">
-  <!-- Left Panel: 2x2 Grid of Buttons (40%) -->
-  <div class="left-panel">
-    <div class="action-card orange" (click)="onCreateMeeting()">
-      <mat-icon>videocam</mat-icon>
-      <span>New Meeting</span>
+
+
+
+<!-- PAGE WRAPPER -->
+<div class="page-wrapper">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="logo">
+        <mat-icon>videocam</mat-icon>
+      </div>
+      <span>Meetings</span>
     </div>
-    <div class="action-card blue" (click)="onJoinMeeting()">
-      <mat-icon>meeting_room</mat-icon>
-      <span>Join Meeting</span>
+
+    <div class="sidebar-menu">
+
+      <!-- Dashboard -->
+      <div
+        class="menu-item"
+        [class.active]="activePage === 'dashboard'"
+        (click)="showPage('dashboard')">
+
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+
+      </div>
+
+
+      <!-- Calendar -->
+      <div
+        class="menu-item"
+        [class.active]="activePage === 'calendar'"
+        (click)="showPage('calendar')">
+
+        <mat-icon>calendar_month</mat-icon>
+        <span>Calendar</span>
+
+      </div>
+
+
+      <!-- Recordings -->
+      <div
+        class="menu-item"
+        [class.active]="activePage === 'recordings'"
+        (click)="showPage('recordings')">
+
+        <mat-icon>video_library</mat-icon>
+        <span>Recordings</span>
+
+      </div>
+
+
+      <!-- Attendance -->
+      <div
+        class="menu-item"
+        [class.active]="activePage === 'attendance'"
+        (click)="showPage('attendance')">
+
+        <mat-icon>people</mat-icon>
+        <span>Attendance</span>
+
+      </div>
+
     </div>
-    <div class="action-card purple" (click)="onScheduleMeeting()">
-      <mat-icon>event</mat-icon>
-      <span>Schedule Meeting</span>
-    </div>
-    <div class="action-card green" (click)="onShareScreen()">
-      <mat-icon>screen_share</mat-icon>
-      <span>Screen Share</span>
-    </div>
+
   </div>
 
-  <!-- Right Panel: Upcoming Meetings (60%) -->
-  <div class="right-panel">
-    <div class="panel-header">
-      <h2>Upcoming Meetings</h2>
-      <p class="current-time">{{ currentTime }}</p>
-    </div>
-    
-    <div class="meetings-list">
-      <ng-container *ngIf="upcomingMeetings.length > 0; else noMeetings">
-        <div 
-          *ngFor="let meeting of upcomingMeetings" 
-          class="meeting-card"
-          [ngClass]="{ 'highlighted': shouldHighlight(meeting) }"
-          (click)="joinUpcomingMeeting(meeting)">
-          
-          <div class="meeting-info">
-            <div class="meeting-title">{{ meeting.title }}</div>
-            <div class="meeting-time">
-              {{ meeting.startTime | date:'MMM d, h:mm a' }}
-              <span *ngIf="meeting.endTime"> - {{ meeting.endTime | date:'h:mm a' }}</span>
-            </div>
-            <div class="meeting-status" [ngClass]="getMeetingStatus(meeting).toLowerCase()">
-              {{ getMeetingStatus(meeting) }}
-            </div>
-          </div>
-          
-          <div class="meeting-actions">
-            <mat-icon class="join-icon">arrow_forward</mat-icon>
-          </div>
-        </div>
-      </ng-container>
 
-      <ng-template #noMeetings>
-        <div class="no-meetings">
-          <mat-icon>event_available</mat-icon>
-          <p>No upcoming meetings</p>
+  <!-- RIGHT SIDE CONTENT -->
+  
+
+<div class="main-content">
+
+  <!-- TOP RIGHT CONTROLS -->
+  <div class="page-controls">
+
+    <!-- NOTIFICATION -->
+    <div class="notification-wrapper">
+
+      <button
+        type="button"
+        class="notification-button"
+        (click)="toggleNotifications()">
+
+        <mat-icon>notifications</mat-icon>
+
+        <span
+          class="notification-dot"
+          *ngIf="unreadNotifications.length > 0">
+        </span>
+
+      </button>
+
+
+      <!-- NOTIFICATION POPUP -->
+      <div
+        class="notification-menu"
+        *ngIf="showNotifications">
+
+        <div class="notification-header">
+
+          <h2>Notifications</h2>
+
+          <button
+            type="button"
+            class="mark-read-button"
+            (click)="markAllAsRead()">
+
+            Mark all as read
+
+            <mat-icon>done_all</mat-icon>
+
+          </button>
+
         </div>
-      </ng-template>
+
+
+        <div class="notification-list">
+
+          <div 
+            class="notification-item"
+            [class.unread-item]="!notification.read"
+            *ngFor="let notification of sortedNotifications"
+            (click)="openNotification(notification)">
+
+            <span
+              class="item-unread-dot"
+              *ngIf="!notification.read">
+            </span>
+
+            <div class="notification-icon meeting">
+              <mat-icon>videocam</mat-icon>
+            </div>
+
+            <div class="notification-content">
+
+              <strong>
+                {{ notification.title }}
+              </strong>
+
+              <p>
+                {{ notification.message }}
+              </p>
+
+            </div>
+
+            <span class="notification-time">
+              {{ notification.time }}
+            </span>
+
+
+          </div>
+
+        </div>
+
+      </div>
+
     </div>
+
+
+</div>
+
+
+  <!-- ================= DASHBOARD ================= -->
+
+  <div
+    class="landing-container"
+    *ngIf="activePage === 'dashboard'">
+
+    <div class="left-panel">
+
+      <div
+        class="action-card orange"
+        (click)="openNewMeeting()">
+
+        <mat-icon>videocam</mat-icon>
+
+        <span>New Meeting</span>
+
+      </div>
+
+
+      <div
+        class="action-card blue"
+        (click)="onJoinMeeting()">
+
+        <mat-icon>add</mat-icon>
+
+        <span>Join Meeting</span>
+
+      </div>
+
+
+      <div
+        class="action-card purple"
+        (click)="onScheduleMeeting()">
+
+        <mat-icon>calendar_month</mat-icon>
+
+        <span>Schedule Meeting</span>
+
+      </div>
+
+    </div>
+
+
+    <!-- UPCOMING MEETINGS -->
+
+    <div class="right-panel">
+
+      <div class="panel-header">
+
+        <h2>Upcoming Meetings</h2>
+
+        <p class="current-time">
+          {{ currentTime }}
+        </p>
+
+      </div>
+
+
+      <div class="meetings-list">
+
+        <ng-container
+          *ngIf="upcomingMeetings.length > 0; else noMeetings">
+
+          <div
+            *ngFor="let meeting of upcomingMeetings"
+            class="meeting-card"
+            [ngClass]="{
+              'highlighted': shouldHighlight(meeting)
+            }"
+            (click)="joinUpcomingMeeting(meeting)">
+
+            <div class="meeting-info">
+
+              <div class="meeting-title">
+                {{ meeting.title }}
+              </div>
+
+              <div class="meeting-time">
+
+                {{ meeting.startTime | date:'MMM d, h:mm a' }}
+
+                <span *ngIf="meeting.endTime">
+                  - {{ meeting.endTime | date:'h:mm a' }}
+                </span>
+
+              </div>
+
+              <div
+                class="meeting-status"
+                [ngClass]="getMeetingStatus(meeting).toLowerCase()">
+
+                {{ getMeetingStatus(meeting) }}
+
+              </div>
+
+            </div>
+
+
+            <div class="meeting-actions">
+
+              <mat-icon class="join-icon">
+                arrow_forward
+              </mat-icon>
+
+            </div>
+
+          </div>
+
+        </ng-container>
+
+
+        <ng-template #noMeetings>
+
+          <div class="no-meetings">
+
+            <mat-icon>event_available</mat-icon>
+
+            <p>No upcoming meetings</p>
+
+          </div>
+
+        </ng-template>
+
+      </div>
+
+    </div>
+
   </div>
+
+
+  <!-- ================= CALENDAR ================= -->
+
+  <div
+    class="inner-page"
+    *ngIf="activePage === 'calendar'">
+
+    <div class="page-title">
+
+      <h1>Calendar</h1>
+
+      <p>Manage your meetings and schedules</p>
+
+    </div>
+
+
+    <div class="calendar-box">
+
+      <!-- KEEP YOUR EXISTING CALENDAR CODE HERE -->
+
+    </div>
+
+  </div>
+
+
+  <!-- ================= RECORDINGS ================= -->
+
+  <div
+    class="inner-page"
+    *ngIf="activePage === 'recordings'">
+
+    <div class="page-title">
+
+      <h1>Recordings</h1>
+
+      <p>
+        View and manage your meeting recordings
+      </p>
+
+    </div>
+
+    <!-- KEEP YOUR EXISTING RECORDINGS CODE HERE -->
+
+  </div>
+
+
+  <!-- ================= ATTENDANCE ================= -->
+
+  <div
+    class="inner-page"
+    *ngIf="activePage === 'attendance'">
+
+    <div class="page-title">
+
+      <h1>Attendance</h1>
+
+      <p>Track meeting attendance</p>
+
+    </div>
+
+    <!-- KEEP YOUR EXISTING ATTENDANCE CODE HERE -->
+
+  </div>
+
 </div>

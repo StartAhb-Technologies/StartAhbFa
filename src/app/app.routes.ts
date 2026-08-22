@@ -106,6 +106,7 @@ import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-emp
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
+  
 
   // Auth Routes
  {
@@ -160,13 +161,35 @@ export const routes: Routes = [
     { path: 'edit-profile', component: EditProfileComponent },
 
  
-      {
-        path: 'meeting-landing',
-        loadComponent: () =>
-          import(
-            './modules/meeting/components/landing-page/landing-page.component'
-          ).then((m) => m.LandingPageComponent),
-      },
+      // ======================= Meeting Module =======================
+
+{
+  path: 'meeting-landing',
+  loadComponent: () =>
+    import('./modules/meeting/components/landing-page/landing-page.component')
+      .then(m => m.LandingPageComponent),
+},
+
+{
+  path: 'new-meeting',
+  loadComponent: () =>
+    import('./modules/meeting/components/new-meeting/new-meeting.component')
+      .then(m => m.NewMeetingComponent),
+},
+
+{
+  path: 'meet/:id',
+  loadComponent: () =>
+    import('./modules/meeting/components/video-call/video-call.component')
+      .then(m => m.VideoCallComponent),
+},
+
+{
+  path: 'schedule-meeting',
+  loadComponent: () =>
+    import('./modules/meeting/components/schedule-meeting/schedule-meeting.component')
+      .then(m => m.ScheduleMeetingComponent),
+},
       {
         path: 'meet/:id',
         loadComponent: () =>
