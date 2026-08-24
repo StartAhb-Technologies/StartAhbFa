@@ -4,209 +4,205 @@
        CHAT APPLICATION HEADER
        ===================================================== -->
 
-<!-- =====================================================
-     CHAT APPLICATION HEADER
-     ===================================================== -->
+  <div class="chat-window-header">
 
-<div class="chat-window-header">
+    <!-- ===================================================
+         LEFT APPLICATION ICON
+         =================================================== -->
 
-  <!-- ===================================================
-       LEFT APPLICATION ICON
-       =================================================== -->
+    <div class="window-app-area">
 
-  <div class="window-app-area">
+      <button
+        class="window-app-button"
+        title="Chat">
 
-    <button
-      class="window-app-button"
-      title="Chat">
+        <svg viewBox="0 0 24 24">
 
-      <svg viewBox="0 0 24 24">
+          <rect
+            x="4"
+            y="4"
+            width="16"
+            height="16"
+            rx="2">
+          </rect>
 
-        <rect
-          x="4"
-          y="4"
-          width="16"
-          height="16"
-          rx="2">
-        </rect>
+          <path d="M4 8h16"></path>
 
-        <path d="M4 8h16"></path>
+          <path d="M8 6v2"></path>
 
-        <path d="M8 6v2"></path>
+        </svg>
 
-      </svg>
-
-    </button>
-
-  </div>
-
-
-  <!-- ===================================================
-       CENTER: BACK + FORWARD + SEARCH
-       =================================================== -->
-
-  <div class="window-center">
-
-    <!-- BACK -->
-
-    <button
-      class="navigation-button"
-      title="Back">
-
-      <svg viewBox="0 0 24 24">
-
-        <path d="M15 5l-7 7 7 7"></path>
-
-      </svg>
-
-    </button>
-
-
-    <!-- FORWARD -->
-
-    <button
-      class="navigation-button"
-      title="Forward">
-
-      <svg viewBox="0 0 24 24">
-
-        <path d="M9 5l7 7-7 7"></path>
-
-      </svg>
-
-    </button>
-
-
-    <!-- SEARCH -->
-
-    <div class="module-search">
-
-      <svg
-        class="search-icon"
-        viewBox="0 0 24 24">
-
-        <circle
-          cx="11"
-          cy="11"
-          r="7">
-        </circle>
-
-        <path d="m20 20-4-4"></path>
-
-      </svg>
-
-
-      <input
-        type="text"
-        placeholder="Search (Ctrl+E)"
-        [(ngModel)]="searchText"
-      />
-
-    </div>
-
-  </div>
-
-
-  <!-- ===================================================
-       RIGHT CONTROLS
-       =================================================== -->
-
-  <div class="window-right">
-
-    <!-- THREE DOTS -->
-
-    <button
-      class="window-control more-control"
-      title="More">
-
-      <svg viewBox="0 0 24 24">
-
-        <circle
-          cx="5"
-          cy="12"
-          r="1.4">
-        </circle>
-
-        <circle
-          cx="12"
-          cy="12"
-          r="1.4">
-        </circle>
-
-        <circle
-          cx="19"
-          cy="12"
-          r="1.4">
-        </circle>
-
-      </svg>
-
-    </button>
-
-
-    <!-- PROFILE -->
-
-    <div class="module-profile">
-
-      {{ getLoggedInInitials() }}
+      </button>
 
     </div>
 
 
-    <!-- MINIMIZE -->
+    <!-- ===================================================
+         CENTER: BACK + FORWARD + SEARCH
+         =================================================== -->
 
-    <button
-      class="window-control"
-      title="Minimize">
+    <div class="window-center">
 
-      <svg viewBox="0 0 24 24">
+      <!-- BACK -->
 
-        <path d="M5 12h14"></path>
+      <button
+        class="navigation-button"
+        title="Back">
 
-      </svg>
+        <svg viewBox="0 0 24 24">
 
-    </button>
+          <path d="M15 5l-7 7 7 7"></path>
 
+        </svg>
 
-    <!-- MAXIMIZE -->
-
-    <button
-      class="window-control"
-      title="Maximize">
-
-      <svg viewBox="0 0 24 24">
-
-        <rect
-          x="6"
-          y="6"
-          width="12"
-          height="12">
-        </rect>
-
-      </svg>
-
-    </button>
+      </button>
 
 
-    <!-- CLOSE -->
+      <!-- FORWARD -->
 
-    <button
-      class="window-control close-control"
-      title="Close">
+      <button
+        class="navigation-button"
+        title="Forward">
 
-      <svg viewBox="0 0 24 24">
+        <svg viewBox="0 0 24 24">
 
-        <path d="M6 6l12 12"></path>
+          <path d="M9 5l7 7-7 7"></path>
 
-        <path d="M18 6L6 18"></path>
+        </svg>
 
-      </svg>
+      </button>
 
-    </button>
+
+      <!-- SEARCH -->
+
+      <div class="module-search">
+
+        <svg
+          class="search-icon"
+          viewBox="0 0 24 24">
+
+          <circle
+            cx="11"
+            cy="11"
+            r="7">
+          </circle>
+
+          <path d="m20 20-4-4"></path>
+
+        </svg>
+
+
+        <input
+          type="text"
+          placeholder="Search (Ctrl+E)"
+          [(ngModel)]="searchText"
+        />
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         RIGHT CONTROLS
+         =================================================== -->
+
+    <div class="window-right">
+
+      <!-- THREE DOTS -->
+
+      <button
+        class="window-control more-control"
+        title="More">
+
+        <svg viewBox="0 0 24 24">
+
+          <circle
+            cx="5"
+            cy="12"
+            r="1.4">
+          </circle>
+
+          <circle
+            cx="12"
+            cy="12"
+            r="1.4">
+          </circle>
+
+          <circle
+            cx="19"
+            cy="12"
+            r="1.4">
+          </circle>
+
+        </svg>
+
+      </button>
+
+
+      <!-- PROFILE -->
+
+      <div class="module-profile">
+
+        {{ getLoggedInInitials() }}
+
+      </div>
+
+
+      <!-- MINIMIZE -->
+
+      <button
+        class="window-control"
+        title="Minimize">
+
+        <svg viewBox="0 0 24 24">
+
+          <path d="M5 12h14"></path>
+
+        </svg>
+
+      </button>
+
+
+      <!-- MAXIMIZE -->
+
+      <button
+        class="window-control"
+        title="Maximize">
+
+        <svg viewBox="0 0 24 24">
+
+          <rect
+            x="6"
+            y="6"
+            width="12"
+            height="12">
+          </rect>
+
+        </svg>
+
+      </button>
+
+
+      <!-- CLOSE -->
+
+      <button
+        class="window-control close-control"
+        title="Close">
+
+        <svg viewBox="0 0 24 24">
+
+          <path d="M6 6l12 12"></path>
+
+          <path d="M18 6L6 18"></path>
+
+        </svg>
+
+      </button>
+
+    </div>
 
   </div>
-
-</div>
 
 
   <!-- =====================================================
@@ -216,11 +212,17 @@
   <div class="chat-body">
 
 
-    <!-- LEFT ICON RAIL -->
+    <!-- ===================================================
+         LEFT ICON RAIL
+         =================================================== -->
 
     <aside class="chat-rail">
 
-      <!-- Notification -->
+
+      <!-- =================================================
+           NOTIFICATION / ACTIVITY
+           ================================================= -->
+
       <button
         class="rail-button"
         [class.active]="activeIcon === 'notification'"
@@ -240,7 +242,10 @@
       </button>
 
 
-      <!-- Chat -->
+      <!-- =================================================
+           CHAT
+           ================================================= -->
+
       <button
         class="rail-button"
         [class.active]="activeIcon === 'chat'"
@@ -262,7 +267,10 @@
       </button>
 
 
-      <!-- Calendar -->
+      <!-- =================================================
+           CALENDAR
+           ================================================= -->
+
       <button
         class="rail-button"
         [class.active]="activeIcon === 'calendar'"
@@ -290,7 +298,10 @@
       </button>
 
 
-      <!-- Phone -->
+      <!-- =================================================
+           CALLS
+           ================================================= -->
+
       <button
         class="rail-button"
         [class.active]="activeIcon === 'phone'"
@@ -317,14 +328,55 @@
     </aside>
 
 
-    <!-- =================================================
-         MAIN EMPTY WORKSPACE
-         ================================================= -->
+    <!-- =====================================================
+         MAIN WORKSPACE
+         ===================================================== -->
 
     <main class="chat-workspace">
 
-      <!-- Intentionally empty.
-           This matches the Figma screen. -->
+
+      <!-- =================================================
+           ACTIVITY SECTION
+           ================================================= -->
+
+      <app-activity
+        *ngIf="activeIcon === 'notification'">
+      </app-activity>
+
+
+      <!-- =================================================
+           CALLS SECTION
+           ================================================= -->
+
+      <app-calls
+        *ngIf="activeIcon === 'phone'">
+      </app-calls>
+
+
+      <!-- =================================================
+           CHAT SECTION
+           
+           Keep this empty for now because your current
+           Chat UI is not being changed.
+           ================================================= -->
+
+      <div
+        class="empty-chat-workspace"
+        *ngIf="activeIcon === 'chat'">
+      </div>
+
+
+      <!-- =================================================
+           CALENDAR SECTION
+           
+           Placeholder for future Calendar implementation.
+           ================================================= -->
+
+      <div
+        class="empty-chat-workspace"
+        *ngIf="activeIcon === 'calendar'">
+      </div>
+
 
     </main>
 

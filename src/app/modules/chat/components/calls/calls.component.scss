@@ -1,0 +1,522 @@
+/* =========================================================
+   CALLS MODULE
+   ========================================================= */
+
+.calls-module {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================================================
+   CALLS HEADER
+   ========================================================= */
+
+.calls-header {
+  height: 60px;
+  min-height: 60px;
+
+  display: flex;
+  align-items: center;
+
+  background: #ffffff;
+
+  border-bottom: 1px solid #d8d8d8;
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   CALLS TITLE
+   ========================================================= */
+
+.calls-title-section {
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+
+  padding-left: 20px;
+  padding-right: 28px;
+
+  box-sizing: border-box;
+}
+
+
+.calls-icon {
+  width: 34px;
+  height: 34px;
+
+  border-radius: 7px;
+
+  background: #278eea;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-right: 18px;
+}
+
+
+.calls-icon svg {
+  width: 21px;
+  height: 21px;
+
+  fill: none;
+
+  stroke: #ffffff;
+
+  stroke-width: 1.8;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+.calls-title {
+  font-size: 22px;
+
+  font-weight: 700;
+
+  color: #111111;
+}
+
+
+/* =========================================================
+   PERSONAL TAB
+   ========================================================= */
+
+.calls-tab {
+  position: relative;
+
+  height: 60px;
+
+  border: none;
+
+  background: transparent;
+
+  padding: 0 18px;
+
+  font-family: inherit;
+
+  font-size: 17px;
+
+  color: #555555;
+
+  cursor: pointer;
+}
+
+
+.calls-tab:hover {
+  color: #222222;
+}
+
+
+.calls-tab.active {
+  color: #555555;
+}
+
+
+.calls-tab.active::after {
+  content: "";
+
+  position: absolute;
+
+  left: 14px;
+  right: 14px;
+
+  bottom: 2px;
+
+  height: 3px;
+
+  background: #7295dc;
+
+  border-radius: 3px 3px 0 0;
+}
+
+
+/* =========================================================
+   CALLS BODY
+   ========================================================= */
+
+.calls-body {
+  flex: 1;
+
+  min-height: 0;
+
+  width: 100%;
+
+  display: flex;
+
+  overflow: hidden;
+
+  background: #ffffff;
+}
+
+
+/* =========================================================
+   LEFT CALL PANEL
+   ========================================================= */
+
+.call-panel {
+  width: 50%;
+
+  min-width: 0;
+
+  height: 100%;
+
+  padding: 18px 22px;
+
+  box-sizing: border-box;
+
+  border-right: 1px solid #dddddd;
+}
+
+
+/* =========================================================
+   PERSON SEARCH
+   ========================================================= */
+
+.call-search {
+  width: 100%;
+
+  height: 38px;
+
+  margin-bottom: 44px;
+}
+
+
+.call-search input {
+  width: 100%;
+
+  height: 38px;
+
+  box-sizing: border-box;
+
+  border: none;
+
+  outline: none;
+
+  border-radius: 6px;
+
+  background: #eeeeee;
+
+  padding: 0 15px;
+
+  font-family: inherit;
+
+  font-size: 16px;
+
+  color: #333333;
+}
+
+
+.call-search input::placeholder {
+  color: #666666;
+
+  opacity: 1;
+}
+
+
+/* =========================================================
+   CALL BUTTON
+   ========================================================= */
+
+.call-button {
+  width: 100%;
+
+  height: 38px;
+
+  border: none;
+
+  border-radius: 6px;
+
+  background: #eeeeee;
+
+  color: #555555;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  font-family: inherit;
+
+  font-size: 16px;
+
+  cursor: pointer;
+}
+
+
+.call-button:hover {
+  background: #e5e5e5;
+}
+
+
+.call-button svg {
+  width: 22px;
+  height: 22px;
+
+  fill: none;
+
+  stroke: #3d9de8;
+
+  stroke-width: 1.7;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+}
+
+
+/* =========================================================
+   HISTORY PANEL
+   ========================================================= */
+
+.history-panel {
+  flex: 1;
+
+  min-width: 0;
+
+  height: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  background: #ffffff;
+}
+
+
+/* =========================================================
+   HISTORY HEADER
+   ========================================================= */
+
+.history-header {
+  height: 60px;
+
+  min-height: 60px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 0 24px 0 10px;
+
+  box-sizing: border-box;
+}
+
+
+.history-title-section {
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+}
+
+
+/* =========================================================
+   HISTORY EXPAND ICON
+   ========================================================= */
+
+.history-expand-button {
+  width: 25px;
+  height: 25px;
+
+  border: none;
+
+  padding: 0;
+
+  background: transparent;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+}
+
+
+.history-expand-button svg {
+  width: 23px;
+  height: 23px;
+
+  fill: #278eea;
+
+  stroke: #ffffff;
+
+  stroke-width: 1.7;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+}
+
+
+/* =========================================================
+   HISTORY TITLE
+   ========================================================= */
+
+.history-title {
+  font-size: 22px;
+
+  font-weight: 700;
+
+  color: #111111;
+}
+
+
+/* =========================================================
+   HISTORY FILTER
+   ========================================================= */
+
+.history-filter {
+  height: 38px;
+
+  min-width: 78px;
+
+  padding: 0 14px;
+
+  border: none;
+
+  border-radius: 20px;
+
+  background: #3c68b4;
+
+  color: #ffffff;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  font-family: inherit;
+
+  font-size: 16px;
+
+  cursor: pointer;
+}
+
+
+.history-filter:hover {
+  background: #345da4;
+}
+
+
+.history-filter svg {
+  width: 17px;
+  height: 17px;
+
+  fill: none;
+
+  stroke: currentColor;
+
+  stroke-width: 1.7;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+}
+
+
+/* =========================================================
+   HISTORY CONTENT
+   ========================================================= */
+
+.history-content {
+  flex: 1;
+
+  min-height: 0;
+
+  overflow-y: auto;
+
+  background: #ffffff;
+}
+
+
+.empty-history {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .calls-title {
+    font-size: 20px;
+  }
+
+  .calls-title-section {
+    padding-left: 15px;
+    padding-right: 20px;
+  }
+
+  .call-panel {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .history-header {
+    padding-right: 15px;
+  }
+}
+
+
+@media (max-width: 650px) {
+
+  .calls-header {
+    height: 55px;
+    min-height: 55px;
+  }
+
+  .calls-tab {
+    height: 55px;
+  }
+
+  .calls-title {
+    font-size: 18px;
+  }
+
+  .calls-icon {
+    width: 30px;
+    height: 30px;
+    margin-right: 10px;
+  }
+
+  .calls-body {
+    flex-direction: column;
+  }
+
+  .call-panel {
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid #dddddd;
+  }
+
+  .history-panel {
+    width: 100%;
+  }
+}

@@ -1,14 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivityComponent } from '../activity/activity.component';
+import { CallsComponent } from '../calls/calls.component';
 
 @Component({
   selector: 'app-chat-sidebar',
   standalone: true,
   imports: [
-    CommonModule,
-    FormsModule
-  ],
+  CommonModule,
+  FormsModule,
+  ActivityComponent,
+  CallsComponent
+],
   templateUrl: './chat-sidebar.component.html',
   styleUrls: ['./chat-sidebar.component.scss'],
 })
