@@ -334,49 +334,9 @@
 
     <main class="chat-workspace">
 
-
-      <!-- =================================================
-           ACTIVITY SECTION
-           ================================================= -->
-
-      <app-activity
-        *ngIf="activeIcon === 'notification'">
-      </app-activity>
-
-
-      <!-- =================================================
-           CALLS SECTION
-           ================================================= -->
-
-      <app-calls
-        *ngIf="activeIcon === 'phone'">
-      </app-calls>
-
-
-      <!-- =================================================
-           CHAT SECTION
-           
-           Keep this empty for now because your current
-           Chat UI is not being changed.
-           ================================================= -->
-
-      <div
-        class="empty-chat-workspace"
-        *ngIf="activeIcon === 'chat'">
-      </div>
-
-
-      <!-- =================================================
-           CALENDAR SECTION
-           
-           Placeholder for future Calendar implementation.
-           ================================================= -->
-
-      <div
-        class="empty-chat-workspace"
-        *ngIf="activeIcon === 'calendar'">
-      </div>
-
+      <!-- Intentionally empty.
+           This matches the Figma screen. -->
+           <app-calendar *ngIf="activeIcon === 'calendar'"></app-calendar>
 
     </main>
 

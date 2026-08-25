@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CalendarComponent } from '../calendar/calendar.component';
 import { ActivityComponent } from '../activity/activity.component';
 import { CallsComponent } from '../calls/calls.component';
 
@@ -8,6 +9,10 @@ import { CallsComponent } from '../calls/calls.component';
   selector: 'app-chat-sidebar',
   standalone: true,
   imports: [
+    CommonModule,
+    FormsModule,
+    CalendarComponent
+  ],
   CommonModule,
   FormsModule,
   ActivityComponent,

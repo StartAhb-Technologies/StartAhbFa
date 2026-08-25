@@ -255,9 +255,15 @@ export const routes: Routes = [
         component: ChatSidebarComponent,
         canActivate: [authGuard],
         children: [
-          { path: '', component: ChatSidebarComponent },
           { path: 'directmessages', component: DirectmessagesComponent },
         ],
+      },
+      {
+      path: 'calendar',
+      loadComponent: () =>
+        import('./modules/chat/components/calendar/calendar.component').then(
+          (m) => m.CalendarComponent
+          ),
       },
 
       {
