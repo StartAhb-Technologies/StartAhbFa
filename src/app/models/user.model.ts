@@ -14,7 +14,7 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
-  mobileNo?: string;
+  phoneNumber?: string;
   roles?: string[];
   profileImage?: string | null;
   bio?: string | null;

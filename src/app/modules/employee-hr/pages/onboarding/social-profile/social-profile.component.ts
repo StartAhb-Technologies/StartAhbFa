@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { SocialProfileService } from 'src/app/core/services/Onboarding-Hr/social-profile.service';
 import { SocialProfileResponse } from 'src/app/models/HR_Models/social-profile.model';

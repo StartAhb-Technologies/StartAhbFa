@@ -1,0 +1,200 @@
+<div class="calls-module">
+
+  <!-- =====================================================
+       CALLS HEADER
+       ===================================================== -->
+
+  <div class="calls-header">
+
+    <!-- Calls icon -->
+    <div class="calls-title-section">
+
+      <div class="calls-icon">
+
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M6.6 3.5
+               4.8 4.3
+               C4 4.7 3.6 5.6 3.9 6.5
+               C5.7 12.3 11.7 18.3 17.5 20.1
+               C18.4 20.4 19.3 20 19.7 19.2
+               L20.5 17.4
+               C20.8 16.7 20.5 15.9 19.8 15.5
+               L16.7 13.8
+               C16.1 13.5 15.4 13.6 15 14.1
+               L13.6 15.7
+               C11.2 14.4 9.2 12.4 7.9 10
+               L9.5 8.6
+               C9.9 8.2 10 7.5 9.7 6.9
+               L8.5 4.2
+               C8.2 3.5 7.3 3.2 6.6 3.5Z">
+          </path>
+        </svg>
+
+      </div>
+
+      <span class="calls-title">
+        Calls
+      </span>
+
+    </div>
+
+
+    <!-- Personal tab -->
+
+    <button
+      type="button"
+      class="calls-tab"
+      [class.active]="activeTab === 'personal'"
+      (click)="setActiveTab('personal')">
+
+      Personal
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       CALLS BODY
+       ===================================================== -->
+
+  <div class="calls-body">
+
+
+    <!-- =================================================
+         LEFT CALL PANEL
+         ================================================= -->
+
+    <section class="call-panel">
+
+
+      <!-- Search person -->
+
+      <div class="call-search">
+
+        <input
+          type="text"
+          [(ngModel)]="searchName"
+          placeholder="Type a name"
+        />
+
+      </div>
+
+
+      <!-- Call button -->
+
+      <button
+        type="button"
+        class="call-button"
+        (click)="makeCall()">
+
+        <svg viewBox="0 0 24 24">
+
+          <path
+            d="M6.6 3.5
+               4.8 4.3
+               C4 4.7 3.6 5.6 3.9 6.5
+               C5.7 12.3 11.7 18.3 17.5 20.1
+               C18.4 20.4 19.3 20 19.7 19.2
+               L20.5 17.4
+               C20.8 16.7 20.5 15.9 19.8 15.5
+               L16.7 13.8
+               C16.1 13.5 15.4 13.6 15 14.1
+               L13.6 15.7
+               C11.2 14.4 9.2 12.4 7.9 10
+               L9.5 8.6
+               C9.9 8.2 10 7.5 9.7 6.9
+               L8.5 4.2
+               C8.2 3.5 7.3 3.2 6.6 3.5Z">
+          </path>
+
+        </svg>
+
+        <span>Call</span>
+
+      </button>
+
+    </section>
+
+
+    <!-- =================================================
+         HISTORY PANEL
+         ================================================= -->
+
+    <section class="history-panel">
+
+
+      <!-- History header -->
+
+      <div class="history-header">
+
+
+        <div class="history-title-section">
+
+          <button
+            type="button"
+            class="history-expand-button"
+            title="History">
+
+            <svg viewBox="0 0 24 24">
+
+              <circle
+                cx="12"
+                cy="12"
+                r="9">
+              </circle>
+
+              <path d="M8.5 10.5l3.5 3 3.5-3">
+              </path>
+
+            </svg>
+
+          </button>
+
+
+          <span class="history-title">
+            History
+          </span>
+
+        </div>
+
+
+        <!-- History filter -->
+
+        <button
+          type="button"
+          class="history-filter"
+          (click)="selectHistoryFilter('all')">
+
+          <span>All</span>
+
+          <svg viewBox="0 0 24 24">
+
+            <path d="M6 9l6 6 6-6">
+            </path>
+
+          </svg>
+
+        </button>
+
+      </div>
+
+
+      <!-- Empty history area -->
+
+      <div class="history-content">
+
+        <div
+          class="empty-history"
+          *ngIf="callHistory.length === 0">
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
