@@ -231,8 +231,7 @@
             class="meeting-card"
             [ngClass]="{
               'highlighted': shouldHighlight(meeting)
-            }"
-            (click)="joinUpcomingMeeting(meeting)">
+            }">
 
             <div class="meeting-info">
 
@@ -258,18 +257,138 @@
 
               </div>
 
+               <!-- MEETING ID -->
+             <div class="meeting-id-row">
+
+              <span class="meeting-id-label">
+                 Meeting ID:
+              </span>
+
+              <span class="meeting-id">
+                {{ meeting.meetingId }}
+              </span>
+
+              <button
+                type="button"
+                class="copy-btn"
+                (click)="copyMeetingId(meeting.meetingId); $event.stopPropagation()"
+                title="Copy Meeting ID">
+
+                <mat-icon>
+                  {{ copiedMeetingId === meeting.meetingId ? 'check' : 'content_copy' }}
+                </mat-icon>
+
+
+              </button>
+
             </div>
+          </div>
+
+          <!-- ============================= -->
+          <!-- THREE DOTS - HOST ONLY -->
+          <!-- ============================= -->
+
+        <div
+          class="meeting-menu-wrapper"
+          *ngIf="isMeetingHost(meeting)">
+
+        <button
+          type="button"
+          class="meeting-menu-button"
+          (click)="toggleMeetingMenu(meeting, $event)"
+          title="Meeting options">
+
+          <mat-icon>more_vert</mat-icon>
+
+        </button>
 
 
-            <div class="meeting-actions">
+        <!-- OPTIONS MENU -->
+
+        <div
+          class="meeting-options-menu"
+          *ngIf="openMeetingMenuId === meeting.meetingId"
+          (click)="$event.stopPropagation()">
+
+
+          <!-- VIEW PARTICIPANTS -->
+
+          <button
+            type="button"
+            class="meeting-option"
+            (click)="viewParticipants(meeting)">
+
+            <mat-icon>groups</mat-icon>
+
+            <span>
+              View Participants
+            </span>
+
+          </button>
+
+
+              <!-- ADD PARTICIPANTS -->
+
+          <button
+            type="button"
+            class="meeting-option"
+            (click)="addParticipants(meeting)">
+
+            <mat-icon>person_add</mat-icon>
+
+            <span>
+              Add Participants
+            </span>
+
+          </button>
+
+
+            <!-- REMOVE PARTICIPANT -->
+
+          <button
+            type="button"
+            class="meeting-option"
+            (click)="removeParticipant(meeting)">
+
+            <mat-icon>person_remove</mat-icon>
+
+            <span>
+              Remove Participant
+            </span>
+
+          </button>
+
+
+          <!-- DELETE MEETING -->
+
+        <button
+          type="button"
+          class="meeting-option delete-option"
+          (click)="deleteMeeting(meeting)">
+
+          <mat-icon>delete</mat-icon>
+
+          <span>
+            Delete Meeting
+          </span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+            <!-- <div class="meeting-actions">
 
               <mat-icon class="join-icon">
                 arrow_forward
               </mat-icon>
 
-            </div>
+            </div> -->
 
-          </div>
 
         </ng-container>
 

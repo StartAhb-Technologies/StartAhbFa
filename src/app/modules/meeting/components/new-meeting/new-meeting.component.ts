@@ -11,7 +11,6 @@ interface ScheduledMeeting {
   startTime: string;
   endTime: string;
   duration: number;
-  hostEmail: string;
   participants: string[];
   status: string;
   createdAt: string;
@@ -42,8 +41,6 @@ export class NewMeetingComponent {
   endTime: string = '';
   duration: number = 30;
 
-  // Host email
-  hostEmail: string = '';
 
   // Participant input
   participantInput: string = '';
@@ -135,16 +132,6 @@ export class NewMeetingComponent {
       return;
     }
 
-    // Check whether participant is the host
-    if (
-      this.hostEmail.trim().toLowerCase() === email
-    ) {
-
-      alert('Host cannot be added as a participant');
-
-      return;
-    }
-
     // Prevent duplicate participant
     if (this.participants.includes(email)) {
 
@@ -226,26 +213,7 @@ export class NewMeetingComponent {
     }
 
 
-    // =================================================
-    // VALIDATE HOST EMAIL
-    // =================================================
-
-    const emailPattern =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!this.hostEmail.trim()) {
-
-      alert('Please enter host email');
-
-      return;
-    }
-
-    if (!emailPattern.test(this.hostEmail.trim())) {
-
-      alert('Please enter a valid host email');
-
-      return;
-    }
+  
 
 
     // =================================================
@@ -294,8 +262,6 @@ export class NewMeetingComponent {
       duration:
         Number(this.duration),
 
-      hostEmail:
-        this.hostEmail.trim().toLowerCase(),
 
       participants:
         [...this.participants],

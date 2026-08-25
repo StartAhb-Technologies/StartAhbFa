@@ -23,8 +23,10 @@ export class MeetingService {
   }
 
   getUpcomingMeetings(): Observable<MeetingDto[]> {
-    return this.http.get<MeetingDto[]>(`${this.apiUrl}/upcoming`);
-  }
+  return this.http.get<MeetingDto[]>(
+    `${environment.baseUrl}/api/upcomingMeetings/upcoming`
+  );
+}
 
   getPastMeetings(): Observable<MeetingDto[]> {
     return this.http.get<MeetingDto[]>(`${this.apiUrl}/history`);
