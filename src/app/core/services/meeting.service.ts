@@ -1,53 +1,265 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+
+import {
+  HttpClient,
+  HttpParams
+} from '@angular/common/http';
+
 import { Observable } from 'rxjs';
+
 import { MeetingDto } from 'src/app/models/MeetingDto.model';
+
 import { environment } from 'src/environments/environment';
+
+
+// =====================================================
+// SCHEDULE MEETING REQUEST
+// =====================================================
+
+export interface ScheduleMeetingRequest {
+
+  title: string;
+
+  date: string;
+
+  startTime: string;
+
+  endTime: string;
+
+  duration: string;
+
+  participants: string[];
+}
+
+
+// =====================================================
+// MEETING SERVICE
+// =====================================================
 
 @Injectable({
   providedIn: 'root'
 })
 export class MeetingService {
-  private apiUrl = environment.baseUrl + '/meetings';
 
-  constructor(private http: HttpClient) {}
 
-  createMeeting(dto: MeetingDto): Observable<MeetingDto> {
-    return this.http.post<MeetingDto>(this.apiUrl, dto);
+  // ===================================================
+  // MEETING BACKEND URL
+  // ===================================================
+
+  private readonly meetingBaseUrl =
+    environment.meetingBaseUrl;
+
+  // =====================================================
+  // EXISTING MEETING APIs
+  // =====================================================
+
+  private readonly apiUrl =
+    `${this.meetingBaseUrl}/meetings`;
+
+
+  // =====================================================
+  // NEW MEETING API
+  // =====================================================
+
+  private readonly newMeetingApiUrl =
+    `${this.meetingBaseUrl}/api/newMeeting`;
+
+
+  constructor(
+    private readonly http: HttpClient
+  ) {}
+
+
+  // =====================================================
+  // SCHEDULE NEW MEETING
+  //
+  // Java:
+  //
+  // @RequestMapping("/api/newMeeting")
+  // @PostMapping("/scheduleMeeting")
+  //
+  // Final URL:
+  //
+  // http://localhost:8083/api/newMeeting/scheduleMeeting
+  // =====================================================
+
+  scheduleNewMeeting(
+    request: ScheduleMeetingRequest
+  ): Observable<any> {
+
+    const url =
+      `${this.newMeetingApiUrl}/scheduleMeeting`;
+
+    console.log(
+      'POST URL:',
+      url
+    );
+
+    console.log(
+      'REQUEST BODY:',
+      request
+    );
+
+    return this.http.post<any>(
+      url,
+      request
+    );
   }
 
-  joinMeeting(identifier: string, password?: string): Observable<MeetingDto> {
-    let params = new HttpParams();
-    if (password) params = params.set('password', password);
-    return this.http.post<MeetingDto>(`${this.apiUrl}/${identifier}/join`, null, { params });
+
+  // =====================================================
+  // EXISTING CREATE MEETING
+  // =====================================================
+
+  createMeeting(
+    dto: MeetingDto
+  ): Observable<MeetingDto> {
+
+    return this.http.post<MeetingDto>(
+      this.apiUrl,
+      dto
+    );
   }
 
-  getUpcomingMeetings(): Observable<MeetingDto[]> {
-    return this.http.get<MeetingDto[]>(`${this.apiUrl}/upcoming`);
+
+  // =====================================================
+  // JOIN MEETING
+  // =====================================================
+
+  joinMeeting(
+    identifier: string,
+    password?: string
+  ): Observable<MeetingDto> {
+
+    let params =
+      new HttpParams();
+
+    if (password) {
+
+      params =
+        params.set(
+          'password',
+          password
+        );
+    }
+
+    return this.http.post<MeetingDto>(
+      `${this.apiUrl}/${identifier}/join`,
+      null,
+      {
+        params
+      }
+    );
   }
 
-  getPastMeetings(): Observable<MeetingDto[]> {
-    return this.http.get<MeetingDto[]>(`${this.apiUrl}/history`);
+
+  // =====================================================
+  // UPCOMING
+  // =====================================================
+
+  getUpcomingMeetings():
+    Observable<MeetingDto[]> {
+
+    return this.http.get<MeetingDto[]>(
+      `${this.apiUrl}/upcoming`
+    );
   }
 
-  updateMeeting(id: number, dto: MeetingDto): Observable<MeetingDto> {
-    return this.http.put<MeetingDto>(`${this.apiUrl}/${id}`, dto);
+
+  // =====================================================
+  // HISTORY
+  // =====================================================
+
+  getPastMeetings():
+    Observable<MeetingDto[]> {
+
+    return this.http.get<MeetingDto[]>(
+      `${this.apiUrl}/history`
+    );
   }
 
-  deleteMeeting(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+
+  // =====================================================
+  // UPDATE
+  // =====================================================
+
+  updateMeeting(
+    id: number,
+    dto: MeetingDto
+  ): Observable<MeetingDto> {
+
+    return this.http.put<MeetingDto>(
+      `${this.apiUrl}/${id}`,
+      dto
+    );
   }
 
-  lockMeeting(meetingId: string): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/${meetingId}/lock`, null);
+
+  // =====================================================
+  // DELETE
+  // =====================================================
+
+  deleteMeeting(
+    id: number
+  ): Observable<void> {
+
+    return this.http.delete<void>(
+      `${this.apiUrl}/${id}`
+    );
   }
 
-  kickUser(meetingId: string, userId: number): Observable<void> {
-    const params = new HttpParams().set('userId', userId);
-    return this.http.post<void>(`${this.apiUrl}/${meetingId}/kick`, null, { params });
+
+  // =====================================================
+  // LOCK
+  // =====================================================
+
+  lockMeeting(
+    meetingId: string
+  ): Observable<void> {
+
+    return this.http.post<void>(
+      `${this.apiUrl}/${meetingId}/lock`,
+      null
+    );
   }
 
-  getParticipants(meetingId: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/${meetingId}/participants`);
+
+  // =====================================================
+  // KICK USER
+  // =====================================================
+
+  kickUser(
+    meetingId: string,
+    userId: number
+  ): Observable<void> {
+
+    const params =
+      new HttpParams()
+        .set(
+          'userId',
+          userId.toString()
+        );
+
+    return this.http.post<void>(
+      `${this.apiUrl}/${meetingId}/kick`,
+      null,
+      {
+        params
+      }
+    );
+  }
+
+
+  // =====================================================
+  // PARTICIPANTS
+  // =====================================================
+
+  getParticipants(
+    meetingId: string
+  ): Observable<any[]> {
+
+    return this.http.get<any[]>(
+      `${this.apiUrl}/${meetingId}/participants`
+    );
   }
 }

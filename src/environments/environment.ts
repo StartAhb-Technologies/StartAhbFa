@@ -1,4 +1,7 @@
 const DEFAULT_BASE_URL = 'http://localhost:8888';
+
+// Meeting backend runs on port 8083
+const MEETING_BASE_URL = 'http://localhost:8083';
 export const environment = {
   production: false,
 
@@ -7,6 +10,9 @@ export const environment = {
 
   // ✅ Auth module
   apiUrl: `${DEFAULT_BASE_URL}/auth`,
+
+    // Meeting APIs
+  meetingBaseUrl: MEETING_BASE_URL,
 
   // ✅ Client  module
   hrUrl: `${DEFAULT_BASE_URL}/api/hr/signup`,

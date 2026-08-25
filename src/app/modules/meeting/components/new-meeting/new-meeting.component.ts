@@ -1,24 +1,28 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import {
+  Component
+} from '@angular/core';
 
-interface ScheduledMeeting {
-  meetingId: string;
-  title: string;
-  description: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  duration: number;
-  hostEmail: string;
-  participants: string[];
-  status: string;
-  createdAt: string;
-}
+import {
+  CommonModule
+} from '@angular/common';
+
+import {
+  FormsModule
+} from '@angular/forms';
+
+import {
+  Router
+} from '@angular/router';
+
+import {
+  MeetingService,
+  ScheduleMeetingRequest
+} from 'src/app/core/services/meeting.service';
+
 
 @Component({
   selector: 'app-new-meeting',
+
   standalone: true,
 
   imports: [
@@ -26,43 +30,54 @@ interface ScheduledMeeting {
     FormsModule
   ],
 
-  templateUrl: './new-meeting.component.html',
-  styleUrls: ['./new-meeting.component.scss']
+  templateUrl:
+    './new-meeting.component.html',
+
+  styleUrls: [
+    './new-meeting.component.scss'
+  ]
 })
 export class NewMeetingComponent {
+
+  // =====================================================
+  // SERVICE
+  // =====================================================
+
+  constructor(
+    private readonly meetingService: MeetingService,
+    private readonly router: Router
+  ) {}
+
 
   // =====================================================
   // FORM VALUES
   // =====================================================
 
   title: string = '';
-  description: string = '';
+
   date: string = '';
+
   startTime: string = '';
+
   endTime: string = '';
+
   duration: number = 30;
 
-  // Host email
-  hostEmail: string = '';
 
-  // Participant input
-  participantInput: string = '';
+  // =====================================================
+  // HOST
+  // =====================================================
+
+  hostEmail: string = '';
 
 
   // =====================================================
   // PARTICIPANTS
   // =====================================================
 
+  participantInput: string = '';
+
   participants: string[] = [];
-
-
-  // =====================================================
-  // CONSTRUCTOR
-  // =====================================================
-
-  constructor(
-    private router: Router
-  ) {}
 
 
   // =====================================================
@@ -71,40 +86,60 @@ export class NewMeetingComponent {
 
   calculateEndTime(): void {
 
-    // If start time or duration is missing
-    if (!this.startTime || !this.duration) {
+    if (
+      !this.startTime ||
+      !this.duration
+    ) {
 
       this.endTime = '';
 
       return;
     }
 
-    // Convert HH:mm into hours and minutes
-    const [hours, minutes] =
-      this.startTime.split(':').map(Number);
+    const parts =
+      this.startTime.split(':');
 
-    // Create date object
-    const startDate = new Date();
+    const hours =
+      Number(parts[0]);
 
-    startDate.setHours(hours);
-    startDate.setMinutes(minutes);
-    startDate.setSeconds(0);
-    startDate.setMilliseconds(0);
+    const minutes =
+      Number(parts[1]);
 
-    // Add duration
-    startDate.setMinutes(
-      startDate.getMinutes() + Number(this.duration)
+    if (
+      Number.isNaN(hours) ||
+      Number.isNaN(minutes)
+    ) {
+
+      this.endTime = '';
+
+      return;
+    }
+
+    const startDate =
+      new Date();
+
+    startDate.setHours(
+      hours,
+      minutes,
+      0,
+      0
     );
 
-    // Get end hours
+    startDate.setMinutes(
+      startDate.getMinutes() +
+      Number(this.duration)
+    );
+
     const endHours =
-      String(startDate.getHours()).padStart(2, '0');
+      String(
+        startDate.getHours()
+      ).padStart(2, '0');
 
-    // Get end minutes
     const endMinutes =
-      String(startDate.getMinutes()).padStart(2, '0');
+      String(
+        startDate.getMinutes()
+      ).padStart(2, '0');
 
-    // Set end time
     this.endTime =
       `${endHours}:${endMinutes}`;
   }
@@ -117,46 +152,55 @@ export class NewMeetingComponent {
   addParticipant(): void {
 
     const email =
-      this.participantInput.trim().toLowerCase();
+      this.participantInput
+        .trim()
+        .toLowerCase();
 
-    // Empty email
     if (!email) {
       return;
     }
 
-    // Email validation
     const emailPattern =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailPattern.test(email)) {
-
-      alert('Please enter a valid participant email');
-
-      return;
-    }
-
-    // Check whether participant is the host
     if (
-      this.hostEmail.trim().toLowerCase() === email
+      !emailPattern.test(email)
     ) {
 
-      alert('Host cannot be added as a participant');
+      alert(
+        'Please enter a valid participant email'
+      );
 
       return;
     }
 
-    // Prevent duplicate participant
-    if (this.participants.includes(email)) {
+    const host =
+      this.hostEmail
+        .trim()
+        .toLowerCase();
 
-      alert('Participant already added');
+    if (host === email) {
+
+      alert(
+        'Host cannot be added as a participant'
+      );
 
       return;
     }
 
-    // Add participant
+    if (
+      this.participants.includes(email)
+    ) {
+
+      alert(
+        'Participant already added'
+      );
+
+      return;
+    }
+
     this.participants.push(email);
 
-    // Clear input
     this.participantInput = '';
   }
 
@@ -165,10 +209,115 @@ export class NewMeetingComponent {
   // REMOVE PARTICIPANT
   // =====================================================
 
-  removeParticipant(index: number): void {
+  removeParticipant(
+    index: number
+  ): void {
 
-    this.participants.splice(index, 1);
+    if (
+      index < 0 ||
+      index >= this.participants.length
+    ) {
 
+      return;
+    }
+
+    this.participants.splice(
+      index,
+      1
+    );
+  }
+
+
+  // =====================================================
+  // FORMAT DATE
+  // Angular: yyyy-MM-dd
+  // Java:    dd-MM-yyyy
+  // =====================================================
+
+  formatDateForBackend(
+    date: string
+  ): string {
+
+    const parts =
+      date.split('-');
+
+    if (
+      parts.length !== 3
+    ) {
+
+      return '';
+    }
+
+    const year =
+      parts[0];
+
+    const month =
+      parts[1];
+
+    const day =
+      parts[2];
+
+    return `${day}-${month}-${year}`;
+  }
+
+
+  // =====================================================
+  // FORMAT TIME
+  // Angular: HH:mm
+  // Java:    hh:mm a
+  // =====================================================
+
+  formatTimeForBackend(
+    time: string
+  ): string {
+
+    const parts =
+      time.split(':');
+
+    if (
+      parts.length < 2
+    ) {
+
+      return '';
+    }
+
+    let hours =
+      Number(parts[0]);
+
+    const minutes =
+      parts[1];
+
+    if (
+      Number.isNaN(hours)
+    ) {
+
+      return '';
+    }
+
+    const period =
+      hours >= 12
+        ? 'PM'
+        : 'AM';
+
+    if (
+      hours === 0
+    ) {
+
+      hours = 12;
+
+    } else if (
+      hours > 12
+    ) {
+
+      hours =
+        hours - 12;
+    }
+
+    const formattedHours =
+      String(hours)
+        .padStart(2, '0');
+
+    return `${formattedHours}:${minutes} ${period}`;
   }
 
 
@@ -178,201 +327,381 @@ export class NewMeetingComponent {
 
   scheduleMeeting(): void {
 
-    // =================================================
-    // VALIDATE TITLE
-    // =================================================
+    // ---------------------------------------------------
+    // TITLE
+    // ---------------------------------------------------
 
     if (!this.title.trim()) {
 
-      alert('Please enter meeting title');
+      alert(
+        'Please enter meeting title'
+      );
 
       return;
     }
 
 
-    // =================================================
-    // VALIDATE DATE
-    // =================================================
+    // ---------------------------------------------------
+    // DATE
+    // ---------------------------------------------------
 
     if (!this.date) {
 
-      alert('Please select date');
+      alert(
+        'Please select date'
+      );
 
       return;
     }
 
 
-    // =================================================
-    // VALIDATE START TIME
-    // =================================================
+    // ---------------------------------------------------
+    // START TIME
+    // ---------------------------------------------------
 
     if (!this.startTime) {
 
-      alert('Please select start time');
+      alert(
+        'Please select start time'
+      );
 
       return;
     }
 
 
-    // =================================================
-    // VALIDATE DURATION
-    // =================================================
+    // ---------------------------------------------------
+    // DURATION
+    // ---------------------------------------------------
 
-    if (!this.duration) {
+    if (
+      !this.duration ||
+      Number(this.duration) <= 0
+    ) {
 
-      alert('Please select duration');
+      alert(
+        'Please select duration'
+      );
 
       return;
     }
 
 
-    // =================================================
-    // VALIDATE HOST EMAIL
-    // =================================================
+    // ---------------------------------------------------
+    // HOST
+    // ---------------------------------------------------
 
     const emailPattern =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!this.hostEmail.trim()) {
+    const hostEmail =
+      this.hostEmail
+        .trim()
+        .toLowerCase();
 
-      alert('Please enter host email');
+    if (!hostEmail) {
+
+      alert(
+        'Please enter host email'
+      );
 
       return;
     }
 
-    if (!emailPattern.test(this.hostEmail.trim())) {
+    if (
+      !emailPattern.test(hostEmail)
+    ) {
 
-      alert('Please enter a valid host email');
+      alert(
+        'Please enter a valid host email'
+      );
 
       return;
     }
 
 
-    // =================================================
+    // ---------------------------------------------------
+    // PARTICIPANTS
+    // ---------------------------------------------------
+
+    if (
+      this.participants.length === 0
+    ) {
+
+      alert(
+        'At least one participant is required'
+      );
+
+      return;
+    }
+
+
+    // ---------------------------------------------------
     // CALCULATE END TIME
-    // =================================================
+    // ---------------------------------------------------
 
     this.calculateEndTime();
 
-
-    // =================================================
-    // VALIDATE END TIME
-    // =================================================
-
     if (!this.endTime) {
 
-      alert('Unable to calculate end time');
+      alert(
+        'Unable to calculate end time'
+      );
 
       return;
     }
 
 
-    // =================================================
-    // CREATE MEETING OBJECT
-    // =================================================
+    // ---------------------------------------------------
+    // FORMAT DATE
+    // ---------------------------------------------------
 
-    const meeting: ScheduledMeeting = {
+    const formattedDate =
+      this.formatDateForBackend(
+        this.date
+      );
 
-      meetingId:
-        'LOCAL-' + Date.now(),
+
+    // ---------------------------------------------------
+    // FORMAT START TIME
+    // ---------------------------------------------------
+
+    const formattedStartTime =
+      this.formatTimeForBackend(
+        this.startTime
+      );
+
+
+    // ---------------------------------------------------
+    // FORMAT END TIME
+    // ---------------------------------------------------
+
+    const formattedEndTime =
+      this.formatTimeForBackend(
+        this.endTime
+      );
+
+
+    // ---------------------------------------------------
+    // CHECK FORMATTED VALUES
+    // ---------------------------------------------------
+
+    if (
+      !formattedDate ||
+      !formattedStartTime ||
+      !formattedEndTime
+    ) {
+
+      alert(
+        'Invalid date or time.'
+      );
+
+      return;
+    }
+
+
+    // ===================================================
+    // CREATE JAVA REQUEST
+    // ===================================================
+
+    const request: ScheduleMeetingRequest = {
 
       title:
         this.title.trim(),
 
-      description:
-        this.description.trim(),
-
       date:
-        this.date,
+        formattedDate,
 
       startTime:
-        this.startTime,
+        formattedStartTime,
 
       endTime:
-        this.endTime,
+        formattedEndTime,
 
       duration:
-        Number(this.duration),
-
-      hostEmail:
-        this.hostEmail.trim().toLowerCase(),
+        String(this.duration),
 
       participants:
-        [...this.participants],
-
-      status:
-        'SCHEDULED',
-
-      createdAt:
-        new Date().toISOString()
+        [...this.participants]
     };
 
 
-    // =================================================
-    // GET EXISTING MEETINGS
-    // =================================================
-
-    const existingData =
-      localStorage.getItem('scheduledMeetings');
-
-
-    let meetings: ScheduledMeeting[] = [];
-
-
-    if (existingData) {
-
-      try {
-
-        meetings =
-          JSON.parse(existingData);
-
-      } catch (error) {
-
-        console.error(
-          'Error reading localStorage:',
-          error
-        );
-
-        meetings = [];
-      }
-    }
-
-
-    // =================================================
-    // ADD NEW MEETING
-    // =================================================
-
-    meetings.push(meeting);
-
-
-    // =================================================
-    // SAVE TO LOCAL STORAGE
-    // =================================================
-
-    localStorage.setItem(
-      'scheduledMeetings',
-      JSON.stringify(meetings)
-    );
-
-
-    // =================================================
-    // CONSOLE
-    // =================================================
+    // ===================================================
+    // DEBUG
+    // ===================================================
 
     console.log(
-      'Meeting saved:',
-      meeting
+      '================================='
+    );
+
+    console.log(
+      'SENDING MEETING REQUEST'
+    );
+
+    console.log(
+      '================================='
+    );
+
+    console.log(
+      'Request:',
+      request
     );
 
 
-    // =================================================
-    // NAVIGATE TO MEETING LANDING
-    // =================================================
+    // ===================================================
+    // CALL JAVA BACKEND
+    // ===================================================
 
-    this.router.navigate([
-      '/layout/meeting-landing'
-    ]);
+    this.meetingService
+      .scheduleNewMeeting(request)
+      .subscribe({
 
+        // ===============================================
+        // SUCCESS
+        // ===============================================
+
+        next: (response: any) => {
+
+          console.log(
+            '================================='
+          );
+
+          console.log(
+            'MEETING SUCCESS'
+          );
+
+          console.log(
+            '================================='
+          );
+
+          console.log(
+            'Response:',
+            response
+          );
+
+          alert(
+            'Meeting scheduled successfully!'
+          );
+
+          this.router.navigate([
+            '/layout/meeting-landing'
+          ]);
+        },
+
+
+        // ===============================================
+        // ERROR
+        // ===============================================
+
+        error: (error: any) => {
+
+          console.error(
+            '================================='
+          );
+
+          console.error(
+            'MEETING API ERROR'
+          );
+
+          console.error(
+            '================================='
+          );
+
+          console.error(
+            'Status:',
+            error?.status
+          );
+
+          console.error(
+            'URL:',
+            error?.url
+          );
+
+          console.error(
+            'Error:',
+            error?.error
+          );
+
+
+          // ---------------------------------------------
+          // STATUS 0
+          // ---------------------------------------------
+
+          if (
+            error?.status === 0
+          ) {
+
+            alert(
+              'Cannot connect to Java backend.\n\n' +
+              'Expected backend:\n' +
+              'http://localhost:8083'
+            );
+
+            return;
+          }
+
+
+          // ---------------------------------------------
+          // STATUS 400
+          // ---------------------------------------------
+
+          if (
+            error?.status === 400
+          ) {
+
+            alert(
+              error?.error?.message ||
+              'Java rejected the meeting data.'
+            );
+
+            return;
+          }
+
+
+          // ---------------------------------------------
+          // STATUS 404
+          // ---------------------------------------------
+
+          if (
+            error?.status === 404
+          ) {
+
+            alert(
+              'Meeting API endpoint not found.\n\n' +
+              'Expected:\n' +
+              'http://localhost:8083/api/newMeeting/scheduleMeeting'
+            );
+
+            return;
+          }
+
+
+          // ---------------------------------------------
+          // STATUS 500
+          // ---------------------------------------------
+
+          if (
+            error?.status === 500
+          ) {
+
+            alert(
+              'Java backend returned HTTP 500.\n\n' +
+              'Check the Spring Boot terminal.'
+            );
+
+            return;
+          }
+
+
+          // ---------------------------------------------
+          // OTHER
+          // ---------------------------------------------
+
+          alert(
+            `Failed to schedule meeting.\nHTTP Status: ${error?.status}`
+          );
+        }
+
+      });
   }
 
 
@@ -385,7 +714,6 @@ export class NewMeetingComponent {
     this.router.navigate([
       '/layout/meeting-landing'
     ]);
-
   }
 
 }
