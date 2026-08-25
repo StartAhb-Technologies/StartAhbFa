@@ -75,6 +75,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
 
   upcomingMeetings: MeetingDto[] = [];
+  openMeetingMenuId: string | null = null;
 
   showNotifications = false;
 
@@ -177,6 +178,21 @@ notifications: Notification[] = [
      */
     this.loadLocalScheduledMeetings();
 
+    /*
+     * Load backend meetings.
+     */
+    this.loadUpcomingMeetings();
+
+    /*
+     * Refresh backend + local meetings every minute.
+     */
+    this.meetingRefreshSubscription =
+      interval(60000).subscribe(() => {
+
+        this.loadUpcomingMeetings();
+
+      });
+
 
     /*
      * Get current user.
@@ -203,22 +219,6 @@ notifications: Notification[] = [
     }
 
 
-    /*
-     * Load backend meetings.
-     */
-    this.loadUpcomingMeetings();
-
-
-    /*
-     * Refresh backend + local meetings every minute.
-     */
-    this.meetingRefreshSubscription =
-      interval(60000).subscribe(() => {
-
-        this.loadUpcomingMeetings();
-
-      });
-
   }
 
 
@@ -238,33 +238,38 @@ notifications: Notification[] = [
          */
         const backendMeetings: MeetingDto[] = res
 
-          .map((meeting) => {
+          .map((meeting: any) => {
 
-            return {
-              ...meeting,
+            const startTime = this.combineDateAndTime(
+            meeting.date,
+            meeting.startTime
+          );
 
-              startTime:
-                this.parseDateSafely(meeting.startTime),
+          const endTime = this.combineDateAndTime(
+            meeting.date,
+            meeting.endTime
+          );
 
-              endTime:
-                this.parseDateSafely(meeting.endTime)
-            };
+          return {
+            ...meeting,
+            startTime: startTime,
+            endTime: endTime
+          } as MeetingDto;
 
-          })
+        })
 
-          .filter((meeting) => {
+          // .filter((meeting) => {
 
-            if (!meeting.startTime) {
-              return false;
-            }
+          //   if (!meeting.startTime) {
+          //     return false;
+          //   }
 
-            const start =
-              this.toDate(meeting.startTime);
+          //   const start =
+          //     this.toDate(meeting.startTime);
 
-            return start !== undefined &&
-              start.getTime() > new Date().getTime();
+          //   return start !== undefined && start.getTime() > new Date().getTime();
 
-          });
+          // });
 
 
         /*
@@ -300,6 +305,127 @@ notifications: Notification[] = [
     });
 
   }
+
+  toggleMeetingMenu(meeting: MeetingDto, event: Event): void {
+
+    event.stopPropagation();
+
+    if (!this.isMeetingHost(meeting)) {
+      return;
+    }
+
+    if (this.openMeetingMenuId === meeting.meetingId) {
+
+      this.openMeetingMenuId = null;
+
+    } else {
+
+      this.openMeetingMenuId =
+      meeting.meetingId ?? null;
+    }
+  }
+
+  isMeetingHost(meeting: MeetingDto): boolean {
+
+  const user =
+    this.userDataService.getCurrentUserData();
+
+  if (!user) {
+    return false;
+  }
+
+  /*
+   * IMPORTANT:
+   *
+   * Change `hostId` below to the actual
+   * host field returned by your backend.
+   */
+
+  return String((meeting as any).hostId) === String(user.id);
+}
+
+viewParticipants(meeting: MeetingDto): void {
+
+  this.openMeetingMenuId = null;
+
+  console.log(
+    'View participants:',
+    meeting.meetingId
+  );
+
+}
+
+addParticipants(meeting: MeetingDto): void {
+
+  this.openMeetingMenuId = null;
+
+  console.log(
+    'Add participants:',
+    meeting.meetingId
+  );
+
+}
+
+removeParticipant(meeting: MeetingDto): void {
+
+  this.openMeetingMenuId = null;
+
+  console.log(
+    'Remove participant:',
+    meeting.meetingId
+  );
+
+}
+
+deleteMeeting(meeting: MeetingDto): void {
+
+  this.openMeetingMenuId = null;
+
+  const confirmed =
+    confirm(
+      `Are you sure you want to delete "${meeting.title}"?`
+    );
+
+  if (!confirmed) {
+    return;
+  }
+
+  console.log(
+    'Delete meeting:',
+    meeting.meetingId
+  );
+
+}
+
+
+  private combineDateAndTime(
+  date: string | Date,
+  time: string
+): Date | undefined {
+
+  if (!date || !time) {
+    return undefined;
+  }
+
+  const dateValue =
+    date instanceof Date
+      ? date.toISOString().split('T')[0]
+      : date;
+
+  const fixedDate =
+    dateValue.includes('T')
+      ? dateValue.split('T')[0]
+      : dateValue;
+
+  const result =
+    new Date(`${fixedDate}T${time}`);
+
+  if (isNaN(result.getTime())) {
+    return undefined;
+  }
+
+  return result;
+}
 
 
   // =========================================================
@@ -587,6 +713,30 @@ notifications: Notification[] = [
     );
 
   }
+
+  copiedMeetingId: string | null = null;
+
+copyMeetingId(meetingId?: string): void {
+
+  if (!meetingId) {
+    return;
+  }
+
+  navigator.clipboard.writeText(meetingId).then(() => {
+
+    this.copiedMeetingId = meetingId;
+
+    setTimeout(() => {
+      this.copiedMeetingId = null;
+    }, 2000);
+
+  }).catch(error => {
+
+    console.error('Failed to copy Meeting ID:', error);
+
+  });
+
+}
 
 
   // =========================================================
