@@ -131,42 +131,44 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
 
   onSubmit(): void {
-    if (this.ticketForm.invalid) {
-      this.ticketForm.markAllAsTouched();
-      return;
-    }
-
-    const formValue = this.ticketForm.value;
-
-    const request = {
-      ...formValue,
-      assignedTo: formValue.assignedTo ? Number(formValue.assignedTo) : null
-    };
-
-    console.log("FINAL REQUEST:", request);
-
-    this.ticketService.createTask(request).subscribe({
-      next: async (response) => {
-        const ticketId = response.id;
-        const delta = this.quill.getContents();
-        await this.quillStorage.save(ticketId, delta);
-        console.log('Ticket Created:', response);
-        alert('Task created successfully!');
-
-        // RESET WITHOUT BREAKING TYPE
-        this.ticketForm.reset({
-          priority: 'LOW',
-          status: 'TO_DO',
-          parentId: null,
-          type: this.ticketForm.value.type,   // 🔥 KEEP SAME TYPE
-          assignedTo: this.currentUserId
-        });
-        this.quill.setContents([]);
-      },
-      error: (err) => {
-        console.error('Error creating ticket:', err);
-        alert('⚠️ Failed to create task.');
-      }
-    });
+  if (this.ticketForm.invalid) {
+    this.ticketForm.markAllAsTouched();
+    return;
   }
+
+  const formValue = this.ticketForm.value;
+
+  const request = {
+    ...formValue,
+    assignedTo: formValue.assignedTo ? Number(formValue.assignedTo) : null,
+    description: this.quill.getText().trim()   // ✅ actually include it
+  };
+
+  console.log("FINAL REQUEST:", request);
+
+  this.ticketService.createTask(request).subscribe({
+    next: async (response) => {
+      const ticketId = response.id;
+      const delta = this.quill.getContents();
+      await this.quillStorage.save(ticketId, delta);  // keep this if you still want
+                                                          // the rich formatting cached
+                                                          // separately — harmless either way
+      console.log('Ticket Created:', response);
+      alert('Task created successfully!');
+
+      this.ticketForm.reset({
+        priority: 'LOW',
+        status: 'TO_DO',
+        parentId: null,
+        type: this.ticketForm.value.type,
+        assignedTo: this.currentUserId
+      });
+      this.quill.setContents([]);
+    },
+    error: (err) => {
+      console.error('Error creating ticket:', err);
+      alert('⚠️ Failed to create task.');
+    }
+  });
+}
 }
