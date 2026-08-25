@@ -1,161 +1,86 @@
-<div class="ticket-layout">
+<div class="ticket-shell">
 
-  <!-- ===== SIDEBAR ===== -->
-  <div class="sidebar">
-    <h2 class="logo">Ticket Module</h2>
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="top-bar">
 
-    <ul>
-
-      <!-- HOME -->
-      <li>
-        <a routerLink="dashboard" routerLinkActive="active">Home</a>
-      </li>
-
-      <!-- My Tasks -->
-      <li class="menu-item">
-
-        <div class="menu-title" (click)="toggleMyTasks(); goToTaskHeader()" style="cursor:pointer;">
-          My Tasks
-          <span class="arrow" [class.rotate]="showMyTasks">▶</span>
-        </div>
-
-        <ul class="submenu" *ngIf="showMyTasks">
-
-          <li class="menu-link">My Tasks Header</li>
-
-          <li (click)="goToStatusCard()" class="menu-link">
-            Assigned to Me
-          </li>
-
-          <li (click)="goToPersonalList()" class="menu-link">
-            Personal List
-          </li>
-
-          <li (click)="goToCompleted()" class="menu-link">
-            Completed
-          </li>
-
-        </ul>
-
-      </li>
-
-      <!-- TEAM -->
-      <li>
-        <a routerLink="teams" routerLinkActive="active">Team</a>
-      </li>
-
-      <!-- HELP -->
-      <li>
-        <a routerLink="help" routerLinkActive="active">Help</a>
-      </li>
-
-      <!-- NOTIFICATIONS -->
-      <li>
-        <a routerLink="notifications" routerLinkActive="active">Notifications</a>
-      </li>
-
-    </ul>
-  </div>
-
-  <!-- ===== MAIN ===== -->
-  <div class="main">
-
-    <!-- HEADER -->
-    <div class="main-header">
-
-      <div class="left-section">
-        <h2 class="project-name">TechWa</h2>
-        <span class="module-name">Ticketing Module</span>
-      </div>
-
-      <!-- SEARCH BAR -->
-      <div class="center-section" #searchWrapper>
-        <div class="search-container">
-
-          <div class="search-input-wrap">
-            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-
-            <input
-              type="text"
-              class="search-input"
-              placeholder="Search by ticket ID or name..."
-              [(ngModel)]="searchQuery"
-              (input)="onSearchInput()"
-              (focus)="onSearchFocus()"
-            />
-
-            <!-- clear button -->
-            <button
-              *ngIf="searchQuery"
-              class="search-clear"
-              (click)="clearSearch()">
-              ✕
-            </button>
-
-            <!-- spinner -->
-            <span *ngIf="isSearching" class="search-spinner"></span>
-          </div>
-
-          <!-- DROPDOWN -->
-          <div class="search-dropdown" *ngIf="showDropdown">
-
-            <div *ngIf="searchResults.length === 0 && !isSearching"
-                 class="search-empty">
-              No results for "{{ searchQuery }}"
-            </div>
-
-            <button
-              *ngFor="let result of searchResults"
-              class="search-result-item"
-              (click)="selectResult(result)">
-
-              <div class="result-left">
-                <span class="result-id">#{{ result.id }}</span>
-                <span class="result-title">{{ result.title }}</span>
-                <span class="result-type" *ngIf="result.parentId">
-                  ↳ subtask
-                </span>
-              </div>
-
-              <div class="result-right">
-                <span class="result-badge" [ngClass]="getStatusClass(result.status)">
-                  {{ result.status }}
-                </span>
-              </div>
-
-            </button>
-
-          </div>
-
-        </div>
-      </div>
-
-      <div class="right-section">
-        <span>⚙️</span>
-        <div class="profile">
-          <img src="" alt="profile" width="30" height="30" />
-          <span>▼</span>
-        </div>
-      </div>
-
+    <div class="top-bar-left">
+      <i class="material-icons workspace-grid">apps</i>
+      <span class="workspace-name">TechWa</span>
+      <button class="collapse-btn" (click)="toggleSidebar()" [title]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+        <i class="material-icons">{{ sidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</i>
+      </button>
     </div>
 
-    <!-- CONTENT -->
-    <div class="content">
+    <div class="top-bar-center" #searchWrapper>
+      <div class="search-box">
+        <i class="material-icons search-icon">search</i>
+        <input
+          type="text"
+          placeholder="Search"
+          [(ngModel)]="searchQuery"
+          (input)="onSearchInput()"
+          (focus)="onSearchFocus()"
+        />
+        <i class="material-icons clear-icon" *ngIf="searchQuery" (click)="clearSearch()">close</i>
+      </div>
+
+      <div class="search-dropdown" *ngIf="showDropdown">
+        <div class="search-loading" *ngIf="isSearching">Searching…</div>
+
+        <ng-container *ngIf="!isSearching">
+          <div
+            class="search-result-row"
+            *ngFor="let result of searchResults"
+            (click)="selectResult(result)"
+          >
+            <span class="result-title">{{ result.title }}</span>
+            <span class="result-status" [ngClass]="getStatusClass(result.status)">{{ result.status }}</span>
+          </div>
+
+          <div class="search-empty" *ngIf="searchResults.length === 0 && searchQuery.trim().length > 0">
+            No results for "{{ searchQuery }}"
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="top-bar-right">
+      <button class="btn-create" routerLink="/layout/ticket/raise">
+        <i class="material-icons">add</i>
+        Create
+      </button>
+      <button class="icon-btn ask-robo" title="Ask Robo">
+        <i class="material-icons">smart_toy</i>
+        <span class="ask-robo-label">Ask Robo</span>
+      </button>
+      <button class="icon-btn" title="Notifications" routerLink="/layout/ticket/notifications">
+        <i class="material-icons">notifications_none</i>
+      </button>
+      <button class="icon-btn" title="Help">
+        <i class="material-icons">help_outline</i>
+      </button>
+      <button class="icon-btn" title="Settings">
+        <i class="material-icons">settings</i>
+      </button>
+      <div class="avatar" title="Account">AM</div>
+    </div>
+  </header>
+
+  <!-- ===================== BODY ===================== -->
+  <div class="ticket-body">
+    <app-sideNavbar [collapsed]="sidebarCollapsed"></app-sideNavbar>
+
+    <main class="ticket-content">
       <router-outlet></router-outlet>
-    </div>
-
+    </main>
   </div>
+
+  <!-- ===================== TASK DETAIL PANEL (overlay) ===================== -->
+  <app-task-detail-panel
+    *ngIf="selectedTask"
+    [task]="selectedTask"
+    (closed)="closePanel()"
+    (taskUpdated)="onTaskUpdated($event)"
+  ></app-task-detail-panel>
 
 </div>
-
-<app-task-detail-panel
-  *ngIf="selectedTask"
-  [task]="selectedTask"
-  (closed)="closePanel()"
-  (taskUpdated)="onTaskUpdated($event)">
-</app-task-detail-panel>

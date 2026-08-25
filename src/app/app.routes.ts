@@ -65,6 +65,13 @@ import { TodayOverdueComponent } from './modules/myTask/components/today-overdue
 import { TaskAssignedComponent } from './modules/myTask/components/task-assigned/task-assigned.component';
 import { TicketLayoutComponent } from './modules/Ticket/components/ticket-layout/ticket-layout.component';
 
+// Ticketing Module — new sidebar navigation destinations (For You / Recent / Starred / Spaces / Boards)
+import { ForYouComponent } from './modules/Ticket/components/for-you/for-you.component';
+import { RecentComponent } from './modules/Ticket/components/recent/recent.component';
+import { StarredComponent } from './modules/Ticket/components/starred/starred.component';
+import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
+import { BoardsComponent } from './modules/Ticket/components/boards/boards.component';
+
 
 import { ReminderListComponent } from './modules/reminders/reminder-list/reminder-list.component';
 import { ReminderFormComponent } from './modules/reminders/reminder-form/reminder-form.component';
@@ -222,7 +229,14 @@ export const routes: Routes = [
           { path: 'personallist', component: PersonalListComponent },
           { path: 'teams', component: TeamsComponent },
           { path: 'raise', component: RaiseTicketComponent },
-          { path: 'myticket', component: MyticketComponent }
+          { path: 'myticket', component: MyticketComponent },
+
+          // New sidebar navigation destinations (For You / Recent / Starred / Spaces / Boards)
+          { path: 'for-you', component: ForYouComponent },
+          { path: 'recent', component: RecentComponent },
+          { path: 'starred', component: StarredComponent },
+          { path: 'spaces', component: SpacesComponent },
+          { path: 'boards', component: BoardsComponent }
         ]
       },
 
