@@ -1,6 +1,62 @@
-<div class="placeholder-page">
-  <i class="material-icons placeholder-icon">apps</i>
-  <h2 class="placeholder-title">Spaces</h2>
-  <p class="placeholder-text">Your team's spaces — grouped areas of work — will be listed here.</p>
-  <span class="placeholder-tag">Coming soon</span>
+<div class="spaces-page">
+  <!-- Page Header -->
+  <header class="spaces-header">
+    <div class="header-titles">
+      <h2>Spaces</h2>
+      <p>Organize your teams and projects into dedicated workspaces</p>
+    </div>
+    <button class="btn-create">+ Create Space</button>
+  </header>
+
+  <!-- Spaces Grid -->
+  <div class="spaces-grid">
+    
+    <!-- Generated Cards -->
+    <div class="space-card" *ngFor="let space of spaces">
+      <div class="card-header">
+        <div class="space-icon" [style.backgroundColor]="space.iconColor">
+          {{ space.initial }}
+        </div>
+        <div class="space-info">
+          <h3>{{ space.title }}</h3>
+          <span class="meta">{{ space.projectsCount }} projects &bull; {{ space.membersCount }} members</span>
+        </div>
+        <button class="btn-more">
+          <!-- SVG for 3 dots icon -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="12" cy="5" r="1"></circle>
+            <circle cx="12" cy="19" r="1"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <div class="card-body">
+        <p>{{ space.description }}</p>
+      </div>
+
+      <div class="card-footer">
+        <div class="avatars">
+          <span class="avatar" *ngFor="let member of space.members" [style.backgroundColor]="member.color">
+            {{ member.initials }}
+          </span>
+          <span class="avatar extra" *ngIf="space.extraMembers">
+            +{{ space.extraMembers }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State / Create Space Card -->
+    <div class="space-card create-card">
+      <button class="btn-create-inline">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Create Space
+      </button>
+    </div>
+
+  </div>
 </div>
