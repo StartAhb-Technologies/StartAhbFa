@@ -12,10 +12,14 @@
 
     <div class="window-app-area">
 
-      <button
-        class="window-app-button"
-        title="Chat">
+      
 
+    <button
+      class="window-app-button"
+      title="Chat"
+      routerLink="/layout/chat/chat-workspace"
+      routerLinkActive="active"
+      (click)="setActiveIcon('chatWorkspace')">
         <svg viewBox="0 0 24 24">
 
           <rect
@@ -248,8 +252,10 @@
 
       <button
         class="rail-button"
-        [class.active]="activeIcon === 'chat'"
-        (click)="setActiveIcon('chat')"
+        [class.active]="activeIcon === 'chatWorkspace'"
+        routerLink="/layout/chat/chat-workspace"
+        routerLinkActive="active"
+        (click)="setActiveIcon('chatWorkspace')"
         title="Chat">
 
         <svg viewBox="0 0 24 24">
@@ -336,6 +342,7 @@
 
       <!-- Intentionally empty.
            This matches the Figma screen. -->
+           <router-outlet *ngIf="activeIcon === 'chatWorkspace'"></router-outlet>
            <app-calendar *ngIf="activeIcon === 'calendar'"></app-calendar>
 
     </main>

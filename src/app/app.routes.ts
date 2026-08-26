@@ -122,6 +122,7 @@ import { PersonalInformationComponent } from './modules/employee-hr/pages/onboar
 import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
 import { EmployeeOtherDetailsComponent } from './modules/employee-hr/pages/onboarding/employee-other-details/employee-other-details.component';
 import { DocumentsComponent } from './modules/employee-hr/pages/onboarding/documents/documents.component';
+import { ChatWorkspaceComponent } from './modules/chat/components/chat-workspace/chat-workspace.component';
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -255,6 +256,8 @@ export const routes: Routes = [
         component: ChatSidebarComponent,
         canActivate: [authGuard],
         children: [
+          { path: '', redirectTo: 'chat-workspace', pathMatch: 'full' },
+          { path: 'chat-workspace', component: ChatWorkspaceComponent},
           { path: 'directmessages', component: DirectmessagesComponent },
         ],
       },
@@ -396,6 +399,7 @@ export const routes: Routes = [
     { path: 'family-info',component: FamilyInfoComponent },
     { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
     { path: 'documents',component: DocumentsComponent},
+   
     
   ],
 }  
