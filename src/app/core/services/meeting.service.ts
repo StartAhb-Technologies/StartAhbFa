@@ -7,9 +7,9 @@ import {
 
 import { Observable } from 'rxjs';
 
-import { MeetingDto } from 'src/app/models/MeetingDto.model';
+import { MeetingDto } from '../../models/MeetingDto.model';
 
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../environments/environment';
 
 
 // =====================================================
@@ -157,14 +157,11 @@ export class MeetingService {
   // UPCOMING
   // =====================================================
 
-  getUpcomingMeetings():
-    Observable<MeetingDto[]> {
-
-    return this.http.get<MeetingDto[]>(
-      `${this.apiUrl}/upcoming`
-    );
-  }
-
+  getUpcomingMeetings(): Observable<MeetingDto[]> {
+  return this.http.get<MeetingDto[]>(
+    `${environment.meetingBaseUrl}/api/upcomingMeetings/upcoming`
+  );
+}
 
   // =====================================================
   // HISTORY
