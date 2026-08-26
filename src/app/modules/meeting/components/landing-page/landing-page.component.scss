@@ -722,12 +722,12 @@
     margin-bottom: 12px;
     border: 1px solid #e0e0e0;
     border-radius: 8px;
-    cursor: pointer;
+    cursor: default;
     transition: all 0.2s ease;
 
     &:hover {
       background-color: #f5f5f5;
-      border-color: #1976d2;
+      border-color:  #d5d5d5;
     }
 
     &.highlighted {
@@ -776,11 +776,234 @@
       }
     }
 
+      /* =========================================
+        MEETING THREE DOT MENU
+      ========================================= */
+
+    .meeting-menu-wrapper {
+      position: relative;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .meeting-menu-button {
+      width: 38px;
+      height: 38px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 0;
+
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+
+      background: #ffffff;
+      color: #555;
+
+      cursor: pointer;
+
+      transition: all 0.2s ease;
+    }
+
+    .meeting-menu-button mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .meeting-menu-button:hover {
+      background: #f4f7fb;
+      border-color: #1976d2;
+      color: #1976d2;
+    }
+
+
+      /* =========================================
+        DROPDOWN MENU
+         ========================================= */
+
+    .meeting-options-menu {
+      position: absolute;
+
+      top: 44px;
+      right: 0;
+
+      width: 230px;
+
+      background: white;
+
+      border-radius: 10px;
+
+      box-shadow:0 8px 25px rgba(0, 0, 0, 0.15);
+
+      border: 1px solid #eeeeee;
+
+      padding: 6px;
+
+      z-index: 1000;
+    }
+
+
+      /* =========================================
+          EACH OPTION
+        ========================================= */
+
+    .meeting-option {
+      width: 100%;
+
+      display: flex;
+      align-items: center;
+
+      gap: 12px;
+
+      padding: 11px 12px;
+
+      border: none;
+
+      background: transparent;
+
+      border-radius: 7px;
+
+      cursor: pointer;
+
+      text-align: left;
+
+      color: #333;
+
+      font-size: 14px;
+
+      transition: background 0.2s ease;
+    }
+
+    .meeting-option mat-icon {
+     width: 20px;
+     height: 20px;
+
+     font-size: 20px;
+
+     color: #555;
+    }
+
+    .meeting-option:hover {
+      background: #f4f7fb;
+    }
+
+
+/* =========================================
+   DELETE OPTION
+   ========================================= */
+
+.meeting-option.delete-option {
+  color: #d32f2f;
+
+  border-top: 1px solid #eeeeee;
+
+  margin-top: 4px;
+
+  border-radius: 0 0 7px 7px;
+}
+
+.meeting-option.delete-option mat-icon {
+  color: #d32f2f;
+}
+
+.meeting-option.delete-option:hover {
+  background: #fff1f1;
+}
+
     .meeting-actions {
       .join-icon {
         color: #1976d2;
         font-size: 20px;
       }
+    }
+
+    .meeting-id-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+
+      margin-top: 12px;
+      padding: 7px 7px 7px 12px;
+
+      background: #f8fbff;
+      border: 1px dashed #b8d6ff;
+      border-radius: 8px;
+
+      transition: all 0.2s ease;
+    }
+
+    .meeting-id-row:hover {
+      background: #f1f7ff;
+      border-color: #8ebcff;
+    }
+
+    .meeting-id-label {
+      color: #666;
+      font-size: 13px;
+      font-weight: 500;
+      margin-right: 10px;
+      white-space: nowrap;
+    }
+
+    .meeting-id {
+      flex: 1;
+
+      color: #1468d4;
+      font-size: 13px;
+      font-weight: 600;
+
+      letter-spacing: 0.3px;
+
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 0;
+
+      border: 1px solid #b8d6ff;
+      border-radius: 7px;
+
+      background: #eaf3ff;
+      color: #1976d2;
+
+      cursor: pointer;
+
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn mat-icon {
+      width: 19px;
+      height: 19px;
+
+      font-size: 19px;
+      line-height: 19px;
+    }
+
+    .copy-btn:hover {
+      background: #d8eaff;
+      border-color: #8ebcff;
+
+      box-shadow: 0 2px 6px rgba(25, 118, 210, 0.18);
+
+      transform: translateY(-1px);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.92);
     }
   }
 
@@ -1428,8 +1651,3 @@
 .switch input:checked + .slider::before {
   transform: translateX(22px);
 }
-
-
-
-
-

@@ -14,11 +14,19 @@ import {
   Router
 } from '@angular/router';
 
-import {
-  MeetingService,
-  ScheduleMeetingRequest
-} from 'src/app/core/services/meeting.service';
-
+interface ScheduledMeeting {
+  meetingId: string;
+  title: string;
+  description: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  duration: number;
+  hostEmail: string;
+  participants: string[];
+  status: string;
+  createdAt: string;
+}
 
 @Component({
   selector: 'app-new-meeting',
@@ -63,11 +71,7 @@ export class NewMeetingComponent {
 
   duration: number = 30;
 
-
-  // =====================================================
-  // HOST
-  // =====================================================
-
+  // Host email
   hostEmail: string = '';
 
 
@@ -197,6 +201,7 @@ export class NewMeetingComponent {
       return;
     }
 
+<<<<<<< HEAD
 
     const host =
       this.hostEmail
@@ -211,6 +216,14 @@ export class NewMeetingComponent {
       alert(
         'Host cannot be added as a participant'
       );
+=======
+    // Check whether participant is the host
+    if (
+      this.hostEmail.trim().toLowerCase() === email
+    ) {
+
+      alert('Host cannot be added as a participant');
+>>>>>>> 7147a3e142d7d11675e8a41ceb2f9d7cf5aa6a30
 
       return;
     }
@@ -462,13 +475,20 @@ export class NewMeetingComponent {
     }
 
 
+<<<<<<< HEAD
     // ===================================================
     // 5. VALIDATE HOST EMAIL
     // ===================================================
+=======
+    // =================================================
+    // VALIDATE HOST EMAIL
+    // =================================================
+>>>>>>> 7147a3e142d7d11675e8a41ceb2f9d7cf5aa6a30
 
     const emailPattern =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+<<<<<<< HEAD
 
     const hostEmail =
       this.hostEmail
@@ -481,10 +501,16 @@ export class NewMeetingComponent {
       alert(
         'Please enter host email'
       );
+=======
+    if (!this.hostEmail.trim()) {
+
+      alert('Please enter host email');
+>>>>>>> 7147a3e142d7d11675e8a41ceb2f9d7cf5aa6a30
 
       return;
     }
 
+<<<<<<< HEAD
 
     if (
       !emailPattern.test(hostEmail)
@@ -509,6 +535,11 @@ export class NewMeetingComponent {
       alert(
         'At least one participant is required'
       );
+=======
+    if (!emailPattern.test(this.hostEmail.trim())) {
+
+      alert('Please enter a valid host email');
+>>>>>>> 7147a3e142d7d11675e8a41ceb2f9d7cf5aa6a30
 
       return;
     }
@@ -598,7 +629,10 @@ export class NewMeetingComponent {
         formattedEndTime,
 
       duration:
-        String(this.duration),
+        Number(this.duration),
+
+      hostEmail:
+        this.hostEmail.trim().toLowerCase(),
 
       participants:
         [...this.participants]
