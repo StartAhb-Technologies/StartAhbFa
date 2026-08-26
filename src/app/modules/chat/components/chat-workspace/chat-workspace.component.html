@@ -1,0 +1,317 @@
+<div class="chat-module">
+
+ 
+
+
+  <aside
+    class="chat-sidebar"
+    [class.collapsed]="sidebarCollapsed"
+  >
+
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+
+      <h2>Chat</h2>
+
+      <div class="sidebar-header-actions">
+
+        <!-- More -->
+        <button
+          class="icon-btn"
+          title="More options"
+          (click)="toggleMoreMenu()"
+        >
+          <span class="dots">•••</span>
+        </button>
+
+        <!-- Search -->
+        <button
+          class="icon-btn"
+          title="Search chats"
+          (click)="toggleSearch()"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.3"></circle>
+            <line x1="16" y1="16" x2="21" y2="21"></line>
+          </svg>
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- Search Box -->
+    <div
+      class="sidebar-search"
+      *ngIf="searchVisible"
+    >
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.3"></circle>
+        <line x1="16" y1="16" x2="21" y2="21"></line>
+      </svg>
+
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search chats"
+      >
+    </div>
+
+
+    <!-- Filters -->
+    <div class="chat-filters">
+
+      <button
+        class="filter-btn"
+        [class.selected]="activeFilter === 'unread'"
+        (click)="setFilter('unread')">
+        Unread
+      </button>
+
+      <button
+        class="filter-btn"
+        [class.selected]="activeFilter === 'mentions'"
+        (click)="setFilter('mentions')"
+      >
+        &#64;Mentions
+      </button>
+
+    </div>
+
+
+    <!-- Chat List -->
+    <div class="chat-list">
+
+      <!-- Favorites -->
+      <div class="section">
+
+        <button
+          class="section-header"
+          (click)="toggleFavorites()"
+        >
+
+          <svg
+            class="chevron"
+            [class.open]="favoritesExpanded"
+            viewBox="0 0 24 24"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+
+          <span>Favorites</span>
+
+        </button>
+
+
+        <!-- Favorite conversations -->
+        <div
+          class="favorite-list"
+          *ngIf="favoritesExpanded"
+        >
+
+          <div
+            class="chat-item"
+            *ngFor="let chat of filteredChats"
+            [class.selected]="selectedChat?.id === chat.id"
+            (click)="selectChat(chat)"
+          >
+
+            <!-- Avatar -->
+            <div class="chat-avatar">
+              {{ getInitials(chat.name) }}
+            </div>
+
+            <!-- Chat information -->
+            <div class="chat-info">
+
+              <div class="chat-name">
+                {{ chat.name }}
+              </div>
+
+              <div class="chat-preview">
+                {{ chat.message }}
+              </div>
+
+            </div>
+
+            <!-- Time -->
+            <div class="chat-time">
+              {{ chat.time }}
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+
+  <!-- =====================================================
+       CONVERSATION AREA
+       ===================================================== -->
+  <main class="conversation-area">
+
+    <!-- Conversation Header -->
+    <header class="conversation-header">
+
+      <!-- User -->
+      <div class="conversation-user">
+
+        <div class="conversation-avatar">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="4" width="14" height="16" rx="2"></rect>
+            <line x1="8" y1="8" x2="16" y2="8"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+            <line x1="8" y1="16" x2="13" y2="16"></line>
+          </svg>
+        </div>
+
+        <div class="user-details">
+
+          <h3>
+            {{ selectedChat?.name || 'Anusha M' }}
+          </h3>
+
+          <span>Chat</span>
+
+        </div>
+
+      </div>
+
+
+      <!-- Conversation Actions -->
+      <div class="conversation-actions">
+
+        <!-- Call -->
+        <button
+          class="conversation-btn"
+          title="Call"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M7 4l3 2-2 3
+                     c1.2 2.4 2.6 3.8 5 5l3-2
+                     2 3c-1 2-2.5 3-4 3
+                     -5 0-10-5-10-10
+                     0-1.5 1-2.5 3-4z">
+            </path>
+          </svg>
+        </button>
+
+        <!-- Dropdown -->
+        <button
+          class="conversation-btn small"
+          title="Call options"
+        >
+          <svg viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <!-- Add participant -->
+        <button
+          class="conversation-btn"
+          title="Add participant"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3"></circle>
+            <path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"></path>
+            <line x1="18" y1="8" x2="18" y2="14"></line>
+            <line x1="15" y1="11" x2="21" y2="11"></line>
+          </svg>
+        </button>
+
+        <!-- Search -->
+        <button
+          class="conversation-btn"
+          title="Search conversation"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.3"></circle>
+            <line x1="16" y1="16" x2="21" y2="21"></line>
+          </svg>
+        </button>
+
+        <!-- More -->
+        <button
+          class="conversation-btn"
+          title="More options"
+        >
+          <span class="dots">•••</span>
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         MESSAGES
+         ===================================================== -->
+    <section class="messages-area">
+
+      <!-- Empty state -->
+      <div
+        class="empty-chat"
+        *ngIf="!messages.length"
+      >
+      </div>
+
+
+      <!-- Messages -->
+      <div
+        class="messages"
+        *ngIf="messages.length"
+      >
+
+        <div
+          class="message"
+          *ngFor="let message of messages"
+          [class.sent]="message.sender === 'me'"
+          [class.received]="message.sender !== 'me'"
+        >
+
+          <div class="message-bubble">
+            {{ message.text }}
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         MESSAGE INPUT
+         ===================================================== -->
+    <footer class="message-input-area">
+
+      <button class="input-action" title="Attach">
+        +
+      </button>
+
+      <input
+        type="text"
+        [(ngModel)]="messageText"
+        placeholder="Type a new message"
+        (keyup.enter)="sendMessage()"
+      >
+
+      <button
+        class="send-btn"
+        [disabled]="!messageText.trim()"
+        (click)="sendMessage()"
+      >
+        Send
+      </button>
+
+    </footer>
+
+  </main>
+
+</div>
