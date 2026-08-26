@@ -1,0 +1,54 @@
+<div class="summary-tab" *ngIf="stats$ | async as stats">
+
+  <div class="stat-cards">
+    <div class="stat-card">
+      <span class="stat-value">{{ stats.totalTasks }}</span>
+      <span class="stat-label">Total work items</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ stats.sprintCount }}</span>
+      <span class="stat-label">Sprints</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ stats.backlogCount }}</span>
+      <span class="stat-label">In backlog</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ stats.totalStoryPoints }}</span>
+      <span class="stat-label">Total story points</span>
+    </div>
+  </div>
+
+  <div class="active-sprint-banner" *ngIf="stats.activeSprintName">
+    <i class="material-icons">directions_run</i>
+    Currently active: <strong>{{ stats.activeSprintName }}</strong>
+  </div>
+  <div class="active-sprint-banner muted" *ngIf="!stats.activeSprintName">
+    <i class="material-icons">info_outline</i>
+    No sprint is currently active.
+  </div>
+
+  <h3 class="section-title">Status breakdown (all work items)</h3>
+
+  <div class="status-bar-row">
+    <span class="status-label">To Do</span>
+    <div class="bar-track"><div class="bar-fill todo" [style.width.%]="percent(stats.toDo, stats.totalTasks)"></div></div>
+    <span class="status-count">{{ stats.toDo }}</span>
+  </div>
+  <div class="status-bar-row">
+    <span class="status-label">In Progress</span>
+    <div class="bar-track"><div class="bar-fill progress" [style.width.%]="percent(stats.inProgress, stats.totalTasks)"></div></div>
+    <span class="status-count">{{ stats.inProgress }}</span>
+  </div>
+  <div class="status-bar-row">
+    <span class="status-label">In Review</span>
+    <div class="bar-track"><div class="bar-fill review" [style.width.%]="percent(stats.inReview, stats.totalTasks)"></div></div>
+    <span class="status-count">{{ stats.inReview }}</span>
+  </div>
+  <div class="status-bar-row">
+    <span class="status-label">Complete</span>
+    <div class="bar-track"><div class="bar-fill complete" [style.width.%]="percent(stats.complete, stats.totalTasks)"></div></div>
+    <span class="status-count">{{ stats.complete }}</span>
+  </div>
+
+</div>

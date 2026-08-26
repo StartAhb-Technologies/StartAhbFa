@@ -1,0 +1,59 @@
+<div class="active-sprints-tab">
+
+  <ng-container *ngIf="(activeSprints$ | async) as activeSprints">
+
+    <div class="empty-state" *ngIf="activeSprints.length === 0">
+      <i class="material-icons empty-icon">directions_run</i>
+      <h3>No active sprint</h3>
+      <p>Start a sprint from the Backlogs tab to see it here as a Kanban board.</p>
+    </div>
+
+    <div class="sprint-kanban" *ngFor="let sprint of activeSprints">
+      <div class="kanban-header">
+        <h3>{{ sprint.name }}</h3>
+        <span class="dates" *ngIf="sprint.startDate && sprint.endDate">
+          {{ sprint.startDate | date:'d MMM' }} – {{ sprint.endDate | date:'d MMM' }}
+        </span>
+        <button class="btn-secondary-sm" (click)="completeSprint(sprint.sprintId)">Complete sprint</button>
+      </div>
+
+      <div class="kanban-columns">
+        <div class="kanban-column" *ngFor="let column of buildColumns(sprint)">
+          <div class="column-header">
+            <span class="column-title">{{ column.label }}</span>
+            <span class="column-count">{{ column.tasks.length }}</span>
+          </div>
+
+          <div
+            class="column-body"
+            cdkDropList
+            [id]="'col-' + sprint.sprintId + '-' + column.key"
+            [cdkDropListData]="column.tasks"
+            [cdkDropListConnectedTo]="columnDropListIds(sprint.sprintId)"
+            (cdkDropListDropped)="drop($event, column.key)"
+          >
+            <div class="kanban-card" *ngFor="let task of column.tasks" cdkDrag [cdkDragData]="task" (click)="openTaskDetail(task)">
+              <span class="card-key" *ngIf="task.key">{{ task.key }}</span>
+              <p class="card-title">{{ task.title }}</p>
+              <div class="card-footer">
+                <span class="card-points" *ngIf="task.storyPoints">{{ task.storyPoints }} pts</span>
+                <span class="card-avatar" [title]="getAssigneeName(task.assignedTo)">{{ getAssigneeInitials(task.assignedTo) }}</span>
+              </div>
+            </div>
+
+            <div class="column-empty" *ngIf="column.tasks.length === 0">No items</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <app-task-detail-panel
+    *ngIf="selectedTask"
+    [task]="selectedTask"
+    (closed)="closeTaskDetail()"
+    (taskUpdated)="onTaskUpdatedFromPanel($event)"
+  ></app-task-detail-panel>
+
+</div>

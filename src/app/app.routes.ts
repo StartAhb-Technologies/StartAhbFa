@@ -72,6 +72,14 @@ import { StarredComponent } from './modules/Ticket/components/starred/starred.co
 import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
 import { BoardsComponent } from './modules/Ticket/components/boards/boards.component';
 
+// Board tabs — each is now its own routed component (see BoardContextService
+// for the shared state that lets them all show the same board's data)
+import { BoardSummaryComponent } from './modules/Ticket/components/boards/board-summary/board-summary.component';
+import { BoardBacklogsComponent } from './modules/Ticket/components/boards/board-backlogs/board-backlogs.component';
+import { ActiveSprintsComponent } from './modules/Ticket/components/boards/active-sprints/active-sprints.component';
+import { BoardCalendarComponent } from './modules/Ticket/components/boards/board-calendar/board-calendar.component';
+import { BoardListsComponent } from './modules/Ticket/components/boards/board-lists/board-lists.component';
+
 
 import { ReminderListComponent } from './modules/reminders/reminder-list/reminder-list.component';
 import { ReminderFormComponent } from './modules/reminders/reminder-form/reminder-form.component';
@@ -236,7 +244,18 @@ export const routes: Routes = [
           { path: 'recent', component: RecentComponent },
           { path: 'starred', component: StarredComponent },
           { path: 'spaces', component: SpacesComponent },
-          { path: 'boards', component: BoardsComponent }
+          {
+            path: 'boards',
+            component: BoardsComponent,
+            children: [
+              { path: '', redirectTo: 'backlogs', pathMatch: 'full' },
+              { path: 'summary', component: BoardSummaryComponent },
+              { path: 'backlogs', component: BoardBacklogsComponent },
+              { path: 'active-sprints', component: ActiveSprintsComponent },
+              { path: 'calendar', component: BoardCalendarComponent },
+              { path: 'lists', component: BoardListsComponent }
+            ]
+          }
         ]
       },
 
