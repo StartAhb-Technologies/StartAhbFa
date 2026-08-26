@@ -40,7 +40,7 @@ import {
 export class NewMeetingComponent {
 
   // =====================================================
-  // SERVICE
+  // CONSTRUCTOR
   // =====================================================
 
   constructor(
@@ -96,14 +96,27 @@ export class NewMeetingComponent {
       return;
     }
 
+
     const parts =
       this.startTime.split(':');
+
+
+    if (
+      parts.length !== 2
+    ) {
+
+      this.endTime = '';
+
+      return;
+    }
+
 
     const hours =
       Number(parts[0]);
 
     const minutes =
       Number(parts[1]);
+
 
     if (
       Number.isNaN(hours) ||
@@ -115,8 +128,10 @@ export class NewMeetingComponent {
       return;
     }
 
+
     const startDate =
       new Date();
+
 
     startDate.setHours(
       hours,
@@ -125,20 +140,24 @@ export class NewMeetingComponent {
       0
     );
 
+
     startDate.setMinutes(
       startDate.getMinutes() +
       Number(this.duration)
     );
+
 
     const endHours =
       String(
         startDate.getHours()
       ).padStart(2, '0');
 
+
     const endMinutes =
       String(
         startDate.getMinutes()
       ).padStart(2, '0');
+
 
     this.endTime =
       `${endHours}:${endMinutes}`;
@@ -156,12 +175,16 @@ export class NewMeetingComponent {
         .trim()
         .toLowerCase();
 
+
     if (!email) {
+
       return;
     }
 
+
     const emailPattern =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 
     if (
       !emailPattern.test(email)
@@ -174,12 +197,16 @@ export class NewMeetingComponent {
       return;
     }
 
+
     const host =
       this.hostEmail
         .trim()
         .toLowerCase();
 
-    if (host === email) {
+
+    if (
+      host === email
+    ) {
 
       alert(
         'Host cannot be added as a participant'
@@ -187,6 +214,7 @@ export class NewMeetingComponent {
 
       return;
     }
+
 
     if (
       this.participants.includes(email)
@@ -199,7 +227,11 @@ export class NewMeetingComponent {
       return;
     }
 
-    this.participants.push(email);
+
+    this.participants.push(
+      email
+    );
+
 
     this.participantInput = '';
   }
@@ -221,6 +253,7 @@ export class NewMeetingComponent {
       return;
     }
 
+
     this.participants.splice(
       index,
       1
@@ -229,17 +262,28 @@ export class NewMeetingComponent {
 
 
   // =====================================================
-  // FORMAT DATE
-  // Angular: yyyy-MM-dd
-  // Java:    dd-MM-yyyy
+  // FORMAT DATE FOR JAVA
+  //
+  // Angular:
+  // yyyy-MM-dd
+  //
+  // Java:
+  // dd-MM-yyyy
   // =====================================================
 
   formatDateForBackend(
     date: string
   ): string {
 
+    if (!date) {
+
+      return '';
+    }
+
+
     const parts =
       date.split('-');
+
 
     if (
       parts.length !== 3
@@ -247,6 +291,7 @@ export class NewMeetingComponent {
 
       return '';
     }
+
 
     const year =
       parts[0];
@@ -257,22 +302,38 @@ export class NewMeetingComponent {
     const day =
       parts[2];
 
+
     return `${day}-${month}-${year}`;
   }
 
 
   // =====================================================
-  // FORMAT TIME
-  // Angular: HH:mm
-  // Java:    hh:mm a
+  // FORMAT TIME FOR JAVA
+  //
+  // Angular:
+  // HH:mm
+  //
+  // Java:
+  // hh:mm a
+  //
+  // Example:
+  // 13:00 -> 01:00 PM
+  // 20:30 -> 08:30 PM
   // =====================================================
 
   formatTimeForBackend(
     time: string
   ): string {
 
+    if (!time) {
+
+      return '';
+    }
+
+
     const parts =
       time.split(':');
+
 
     if (
       parts.length < 2
@@ -281,11 +342,14 @@ export class NewMeetingComponent {
       return '';
     }
 
+
     let hours =
       Number(parts[0]);
 
+
     const minutes =
       parts[1];
+
 
     if (
       Number.isNaN(hours)
@@ -294,10 +358,12 @@ export class NewMeetingComponent {
       return '';
     }
 
+
     const period =
       hours >= 12
         ? 'PM'
         : 'AM';
+
 
     if (
       hours === 0
@@ -313,11 +379,15 @@ export class NewMeetingComponent {
         hours - 12;
     }
 
+
     const formattedHours =
       String(hours)
         .padStart(2, '0');
 
-    return `${formattedHours}:${minutes} ${period}`;
+
+    return (
+      `${formattedHours}:${minutes} ${period}`
+    );
   }
 
 
@@ -327,11 +397,13 @@ export class NewMeetingComponent {
 
   scheduleMeeting(): void {
 
-    // ---------------------------------------------------
-    // TITLE
-    // ---------------------------------------------------
+    // ===================================================
+    // 1. VALIDATE TITLE
+    // ===================================================
 
-    if (!this.title.trim()) {
+    if (
+      !this.title.trim()
+    ) {
 
       alert(
         'Please enter meeting title'
@@ -341,11 +413,13 @@ export class NewMeetingComponent {
     }
 
 
-    // ---------------------------------------------------
-    // DATE
-    // ---------------------------------------------------
+    // ===================================================
+    // 2. VALIDATE DATE
+    // ===================================================
 
-    if (!this.date) {
+    if (
+      !this.date
+    ) {
 
       alert(
         'Please select date'
@@ -355,11 +429,13 @@ export class NewMeetingComponent {
     }
 
 
-    // ---------------------------------------------------
-    // START TIME
-    // ---------------------------------------------------
+    // ===================================================
+    // 3. VALIDATE START TIME
+    // ===================================================
 
-    if (!this.startTime) {
+    if (
+      !this.startTime
+    ) {
 
       alert(
         'Please select start time'
@@ -369,9 +445,9 @@ export class NewMeetingComponent {
     }
 
 
-    // ---------------------------------------------------
-    // DURATION
-    // ---------------------------------------------------
+    // ===================================================
+    // 4. VALIDATE DURATION
+    // ===================================================
 
     if (
       !this.duration ||
@@ -386,17 +462,19 @@ export class NewMeetingComponent {
     }
 
 
-    // ---------------------------------------------------
-    // HOST
-    // ---------------------------------------------------
+    // ===================================================
+    // 5. VALIDATE HOST EMAIL
+    // ===================================================
 
     const emailPattern =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 
     const hostEmail =
       this.hostEmail
         .trim()
         .toLowerCase();
+
 
     if (!hostEmail) {
 
@@ -406,6 +484,7 @@ export class NewMeetingComponent {
 
       return;
     }
+
 
     if (
       !emailPattern.test(hostEmail)
@@ -419,9 +498,9 @@ export class NewMeetingComponent {
     }
 
 
-    // ---------------------------------------------------
-    // PARTICIPANTS
-    // ---------------------------------------------------
+    // ===================================================
+    // 6. VALIDATE PARTICIPANTS
+    // ===================================================
 
     if (
       this.participants.length === 0
@@ -435,11 +514,12 @@ export class NewMeetingComponent {
     }
 
 
-    // ---------------------------------------------------
-    // CALCULATE END TIME
-    // ---------------------------------------------------
+    // ===================================================
+    // 7. CALCULATE END TIME
+    // ===================================================
 
     this.calculateEndTime();
+
 
     if (!this.endTime) {
 
@@ -451,9 +531,9 @@ export class NewMeetingComponent {
     }
 
 
-    // ---------------------------------------------------
-    // FORMAT DATE
-    // ---------------------------------------------------
+    // ===================================================
+    // 8. FORMAT DATE
+    // ===================================================
 
     const formattedDate =
       this.formatDateForBackend(
@@ -461,9 +541,9 @@ export class NewMeetingComponent {
       );
 
 
-    // ---------------------------------------------------
-    // FORMAT START TIME
-    // ---------------------------------------------------
+    // ===================================================
+    // 9. FORMAT START TIME
+    // ===================================================
 
     const formattedStartTime =
       this.formatTimeForBackend(
@@ -471,9 +551,9 @@ export class NewMeetingComponent {
       );
 
 
-    // ---------------------------------------------------
-    // FORMAT END TIME
-    // ---------------------------------------------------
+    // ===================================================
+    // 10. FORMAT END TIME
+    // ===================================================
 
     const formattedEndTime =
       this.formatTimeForBackend(
@@ -481,9 +561,9 @@ export class NewMeetingComponent {
       );
 
 
-    // ---------------------------------------------------
-    // CHECK FORMATTED VALUES
-    // ---------------------------------------------------
+    // ===================================================
+    // 11. VALIDATE FORMATTED VALUES
+    // ===================================================
 
     if (
       !formattedDate ||
@@ -500,7 +580,7 @@ export class NewMeetingComponent {
 
 
     // ===================================================
-    // CREATE JAVA REQUEST
+    // 12. CREATE JAVA REQUEST
     // ===================================================
 
     const request: ScheduleMeetingRequest = {
@@ -526,8 +606,8 @@ export class NewMeetingComponent {
 
 
     // ===================================================
-    // DEBUG
-    // ===================================================
+    // 13. DEBUG
+    // =====================================================
 
     console.log(
       '================================='
@@ -546,9 +626,39 @@ export class NewMeetingComponent {
       request
     );
 
+    console.log(
+      'Title:',
+      request.title
+    );
+
+    console.log(
+      'Date:',
+      request.date
+    );
+
+    console.log(
+      'Start Time:',
+      request.startTime
+    );
+
+    console.log(
+      'End Time:',
+      request.endTime
+    );
+
+    console.log(
+      'Duration:',
+      request.duration
+    );
+
+    console.log(
+      'Participants:',
+      request.participants
+    );
+
 
     // ===================================================
-    // CALL JAVA BACKEND
+    // 14. CALL JAVA BACKEND
     // ===================================================
 
     this.meetingService
@@ -559,7 +669,9 @@ export class NewMeetingComponent {
         // SUCCESS
         // ===============================================
 
-        next: (response: any) => {
+        next: (
+          response: any
+        ) => {
 
           console.log(
             '================================='
@@ -578,9 +690,11 @@ export class NewMeetingComponent {
             response
           );
 
+
           alert(
             'Meeting scheduled successfully!'
           );
+
 
           this.router.navigate([
             '/layout/meeting-landing'
@@ -592,7 +706,9 @@ export class NewMeetingComponent {
         // ERROR
         // ===============================================
 
-        error: (error: any) => {
+        error: (
+          error: any
+        ) => {
 
           console.error(
             '================================='
@@ -606,24 +722,27 @@ export class NewMeetingComponent {
             '================================='
           );
 
+
           console.error(
             'Status:',
             error?.status
           );
+
 
           console.error(
             'URL:',
             error?.url
           );
 
+
           console.error(
-            'Error:',
+            'Error Body:',
             error?.error
           );
 
 
           // ---------------------------------------------
-          // STATUS 0
+          // CONNECTION ERROR
           // ---------------------------------------------
 
           if (
@@ -641,7 +760,7 @@ export class NewMeetingComponent {
 
 
           // ---------------------------------------------
-          // STATUS 400
+          // BAD REQUEST
           // ---------------------------------------------
 
           if (
@@ -658,7 +777,7 @@ export class NewMeetingComponent {
 
 
           // ---------------------------------------------
-          // STATUS 404
+          // NOT FOUND
           // ---------------------------------------------
 
           if (
@@ -676,7 +795,7 @@ export class NewMeetingComponent {
 
 
           // ---------------------------------------------
-          // STATUS 500
+          // SERVER ERROR
           // ---------------------------------------------
 
           if (
@@ -685,7 +804,7 @@ export class NewMeetingComponent {
 
             alert(
               'Java backend returned HTTP 500.\n\n' +
-              'Check the Spring Boot terminal.'
+              'Check the Network Response for the exact backend error.'
             );
 
             return;
@@ -693,11 +812,12 @@ export class NewMeetingComponent {
 
 
           // ---------------------------------------------
-          // OTHER
+          // OTHER ERROR
           // ---------------------------------------------
 
           alert(
-            `Failed to schedule meeting.\nHTTP Status: ${error?.status}`
+            `Failed to schedule meeting.\n` +
+            `HTTP Status: ${error?.status}`
           );
         }
 
