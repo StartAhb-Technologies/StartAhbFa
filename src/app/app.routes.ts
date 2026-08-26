@@ -261,6 +261,13 @@ export const routes: Routes = [
           { path: 'directmessages', component: DirectmessagesComponent },
         ],
       },
+      {
+      path: 'calendar',
+      loadComponent: () =>
+        import('./modules/chat/components/calendar/calendar.component').then(
+          (m) => m.CalendarComponent
+          ),
+      },
 
       {
         path: 'file',
