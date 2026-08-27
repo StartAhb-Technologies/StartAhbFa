@@ -1,0 +1,345 @@
+<div class="attendance-container">
+
+  <!-- ================= HEADER ================= -->
+  <div class="attendance-header">
+    <div>
+      <h1>Attendance</h1>
+
+      <p *ngIf="!selectedMeeting">
+        Select a meeting to view attendance
+      </p>
+
+      <p *ngIf="selectedMeeting">
+        Attendance details for {{ selectedMeeting.title }}
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- MEETING LIST -->
+  <!-- ================================================= -->
+
+  <div *ngIf="!selectedMeeting" class="meetings-section">
+
+    <div
+      class="meeting-card"
+      *ngFor="let meeting of meetings"
+      (click)="selectMeeting(meeting)"
+    >
+
+      <div class="meeting-icon">
+        <mat-icon>videocam</mat-icon>
+      </div>
+
+
+      <div class="meeting-details">
+
+        <h2>
+          {{ meeting.title }}
+        </h2>
+
+        <p class="meeting-host">
+          Host: {{ meeting.hostName }}
+        </p>
+
+        <p class="meeting-time">
+          {{ meeting.startTime }} - {{ meeting.endTime }}
+        </p>
+
+      </div>
+
+
+      <div class="meeting-attendance">
+
+        <div class="attendance-count">
+          <strong>
+            {{ meeting.joinedParticipants }}
+          </strong>
+
+          <span>
+            Joined
+          </span>
+        </div>
+
+
+        <div class="attendance-total">
+          <strong>
+            {{ meeting.totalParticipants }}
+          </strong>
+
+          <span>
+            Total
+          </span>
+        </div>
+
+      </div>
+
+
+      <mat-icon class="arrow-icon">
+        chevron_right
+      </mat-icon>
+
+    </div>
+
+
+    <!-- NO MEETINGS -->
+
+    <div
+      class="no-meetings"
+      *ngIf="meetings.length === 0"
+    >
+
+      <mat-icon>event_busy</mat-icon>
+
+      <h3>No meetings found</h3>
+
+      <p>
+        There are no meetings available for attendance.
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- SELECTED MEETING ATTENDANCE -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="selectedMeeting"
+    class="attendance-details"
+  >
+
+    <!-- BACK BUTTON -->
+
+    <button
+      class="back-button"
+      type="button"
+      (click)="backToMeetings()"
+    >
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Back to Meetings
+
+    </button>
+
+
+    <!-- MEETING INFORMATION -->
+
+    <div class="selected-meeting-card">
+
+      <div class="selected-meeting-title">
+
+        <div class="large-meeting-icon">
+          <mat-icon>videocam</mat-icon>
+        </div>
+
+        <div>
+
+          <h2>
+            {{ selectedMeeting.title }}
+          </h2>
+
+          <p>
+            Host: {{ selectedMeeting.hostName }}
+          </p>
+
+          <span>
+            {{ selectedMeeting.startTime }}
+            -
+            {{ selectedMeeting.endTime }}
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- SUMMARY -->
+
+      <div class="attendance-summary">
+
+        <div class="summary-card">
+
+          <mat-icon>
+            groups
+          </mat-icon>
+
+          <div>
+
+            <strong>
+              {{ selectedMeeting.totalParticipants }}
+            </strong>
+
+            <span>
+              Total Participants
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="summary-card joined">
+
+          <mat-icon>
+            person
+          </mat-icon>
+
+          <div>
+
+            <strong>
+              {{ selectedMeeting.joinedParticipants }}
+            </strong>
+
+            <span>
+              Joined Participants
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- JOINED PARTICIPANTS ONLY -->
+
+    <div class="participants-section">
+
+      <div class="participants-header">
+
+        <div>
+
+          <h2>
+            Joined Participants
+          </h2>
+
+          <p>
+            People who actually joined this meeting
+          </p>
+
+        </div>
+
+        <div class="participant-count">
+
+          {{ selectedMeeting.participants.length }}
+          Joined
+
+        </div>
+
+      </div>
+
+
+      <!-- PARTICIPANT LIST -->
+
+      <div class="participant-list">
+
+        <div
+          class="participant-row"
+          *ngFor="
+            let participant
+            of selectedMeeting.participants
+          "
+        >
+
+          <!-- AVATAR -->
+
+          <div class="participant-avatar">
+
+            {{ getInitials(participant.name) }}
+
+          </div>
+
+
+          <!-- NAME -->
+
+          <div class="participant-info">
+
+            <strong>
+              {{ participant.name }}
+            </strong>
+
+            <span>
+              {{ participant.email }}
+            </span>
+
+          </div>
+
+
+          <!-- JOINED -->
+
+          <div class="participant-time">
+
+            <span class="label">
+              Joined
+            </span>
+
+            <strong>
+              {{ participant.joinedAt }}
+            </strong>
+
+          </div>
+
+
+          <!-- LEFT -->
+
+          <div class="participant-time">
+
+            <span class="label">
+              Left
+            </span>
+
+            <strong>
+              {{ participant.leftAt || '-' }}
+            </strong>
+
+          </div>
+
+
+          <!-- DURATION -->
+
+          <div class="participant-duration">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            {{ participant.duration }}
+
+          </div>
+
+        </div>
+
+
+        <!-- NO JOINED PARTICIPANTS -->
+
+        <div
+          class="no-participants"
+          *ngIf="selectedMeeting.participants.length === 0"
+        >
+
+          <mat-icon>
+            person_off
+          </mat-icon>
+
+          <p>
+            No participants joined this meeting.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
