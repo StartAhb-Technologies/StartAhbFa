@@ -16,6 +16,7 @@ import {
 import { ScheduleMeetingComponent } from '../schedule-meeting/schedule-meeting.component';
 import { JoinMeetingComponent } from '../join-meeting/join-meeting.component';
 import { UserDataService } from 'src/app/core/services/user-data.service';
+import { AttendanceComponent } from '../attendance/attendance.component';
 
 
 /*
@@ -53,7 +54,8 @@ interface Notification {
     DatePipe,
     MatIconModule,
     MatDialogModule,
-    FormsModule
+    FormsModule,
+    AttendanceComponent
   ],
 
   templateUrl: './landing-page.component.html',
