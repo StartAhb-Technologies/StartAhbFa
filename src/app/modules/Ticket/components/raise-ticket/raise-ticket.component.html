@@ -1,90 +1,496 @@
-<form [formGroup]="ticketForm" (ngSubmit)="onSubmit()" class="ticket-form">
+<!-- CREATE ISSUE MODAL -->
 
-  <!-- TITLE -->
-  <div class="form-group">
-    <label>Title <span class="required">*</span></label>
-    <input type="text" formControlName="title" placeholder="Enter ticket title" />
-    <small class="error" *ngIf="isFieldInvalid('title')">
-      Title must be at least 3 characters
-    </small>
-  </div>
+<!-- CREATE ISSUE MODAL -->
 
-  <!-- DESCRIPTION (UI ONLY) -->
-  <!-- <div class="form-group">
-    <label>Description <span class="required">*</span></label>
-    <textarea rows="4" formControlName="description" placeholder="Describe the issue (UI only)"></textarea>
-    <small class="error" *ngIf="isFieldInvalid('description')">
-      Description must be at least 5 characters
-    </small>
-  </div> -->
-  <div class="form-group">
-    <label>Description</label>
-    <div #editorContainer class="quill-editor"></div>
-  </div>
+<div
+  class="create-modal-backdrop"
+  (click)="closeModal()"
+>
+  <div
+    class="create-modal"
+    (click)="$event.stopPropagation()"
+  >
 
-  <!-- PRIORITY -->
-  <div class="form-group">
-    <label>Priority <span class="required">*</span></label>
-    <select formControlName="priority">
-      <option value="LOW">LOW</option>
-      <option value="MEDIUM">MEDIUM</option>
-      <option value="HIGH">HIGH</option>
-      <option value="URGENT">URGENT</option>
-    </select>
-  </div>
+    <!-- ================= HEADER ================= -->
 
-  <!-- STATUS -->
-  <div class="form-group">
-    <label>Status <span class="required">*</span></label>
-    <select formControlName="status">
-      <option value="TO_DO">TO_DO</option>
-      <option value="IN_PROGRESS">IN_PROGRESS</option>
-      <option value="IN_REVIEW">IN_REVIEW</option>
-      <option value="COMPLETE">COMPLETE</option>
-    </select>
-  </div>
+    <div class="modal-header">
 
-  <!-- DUE DATE -->
-  <div class="form-group">
-    <label>Due Date <span class="required">*</span></label>
-    <input type="date" formControlName="dueDate" />
-    <small class="error" *ngIf="isFieldInvalid('dueDate')">
-      Due date is required
-    </small>
-  </div>
+      <h2>Create</h2>
 
-  <div class="form-group assignee-box">
-    <label>Assignee <span class="required">*</span></label>
-    <!-- INPUT -->
-    <input type="text" placeholder="🔍 Search or enter name..." class="assignee-input" [(ngModel)]="searchText" [ngModelOptions]="{standalone: true}"
-      (input)="searchUsers()" (focus)="showDropdown = true" (click)="$event.stopPropagation()" />
-    <!-- DROPDOWN -->
-    <div class="assignee-dropdown" *ngIf="showDropdown" (click)="$event.stopPropagation()">
-      <div class="assignee-item" *ngFor="let u of filteredUsers" (click)="selectUser(u)">
-        {{ u.firstName }} {{ u.lastName }}
-      </div>
+      <button
+        type="button"
+        class="close-button"
+        aria-label="Close"
+        (click)="closeModal()"
+      >
+        ×
+      </button>
+
     </div>
+
+
+    <!-- ================= ENTITY TABS ================= -->
+
+    <div class="entity-tabs">
+
+      <button
+        type="button"
+        class="entity-tab active"
+      >
+        <span class="tab-icon">⚡</span>
+        Issue
+      </button>
+
+      <button
+        type="button"
+        class="entity-tab"
+      >
+        <span class="tab-icon">📁</span>
+        Project
+      </button>
+
+      <button
+        type="button"
+        class="entity-tab"
+      >
+        <span class="tab-icon">▣</span>
+        Board
+      </button>
+
+      <button
+        type="button"
+        class="entity-tab"
+      >
+        <span class="tab-icon">🌐</span>
+        Space
+      </button>
+
+      <button
+        type="button"
+        class="entity-tab"
+      >
+        <span class="tab-icon">📄</span>
+        Document
+      </button>
+
+    </div>
+
+
+    <!-- ================= MODAL BODY ================= -->
+
+    <div class="modal-body">
+
+      <form
+        [formGroup]="ticketForm"
+        (ngSubmit)="onSubmit()"
+        class="ticket-form"
+      >
+
+        <!-- ================= ISSUE TYPE ================= -->
+
+        <div class="form-group">
+
+          <label class="field-label">
+            Issue Type
+          </label>
+
+          <div class="issue-type-buttons">
+
+            <button
+              *ngFor="let issueType of issueTypes"
+              type="button"
+              class="issue-type-button"
+              [class.active]="selectedIssueType === issueType"
+              (click)="selectIssueType(issueType)"
+            >
+              {{ issueType }}
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================= PROJECT ================= -->
+
+        <div class="form-group">
+
+          <label class="field-label">
+            Project <span class="required">*</span>
+          </label>
+
+          <select
+            class="form-control"
+            [(ngModel)]="selectedProject"
+            [ngModelOptions]="{ standalone: true }"
+          >
+            <option value="TechWave Platform">
+              TechWave Platform
+            </option>
+
+            <option value="CRM Platform">
+              CRM Platform
+            </option>
+
+            <option value="Ticket Management">
+              Ticket Management
+            </option>
+          </select>
+
+        </div>
+
+
+        <!-- ================= SUMMARY ================= -->
+
+        <div class="form-group">
+
+          <label class="field-label">
+            Summary <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            formControlName="title"
+            class="form-control"
+            placeholder="Issue summary..."
+          />
+
+          <small
+            class="error"
+            *ngIf="isFieldInvalid('title')"
+          >
+            Summary must be at least 3 characters
+          </small>
+
+        </div>
+
+
+        <!-- ================= DESCRIPTION ================= -->
+
+        <div class="form-group">
+
+          <label class="field-label">
+            Description
+          </label>
+
+          <div
+            #editorContainer
+            class="quill-editor"
+          ></div>
+
+        </div>
+
+
+        <!-- ================= ASSIGNEE + REPORTER ================= -->
+
+        <div class="two-column">
+
+          <!-- ASSIGNEE -->
+
+          <div class="form-group assignee-box">
+
+            <label class="field-label">
+              Assignee
+            </label>
+
+            <input
+              type="text"
+              placeholder=" Search or enter name..."
+              class="form-control assignee-input"
+              [(ngModel)]="searchText"
+              [ngModelOptions]="{ standalone: true }"
+              (input)="searchUsers()"
+              (click)="$event.stopPropagation()"
+            />
+
+            <div
+              class="assignee-dropdown"
+              *ngIf="showDropdown"
+              (click)="$event.stopPropagation()"
+            >
+
+              <div
+                class="assignee-item"
+                *ngFor="let u of filteredUsers"
+                (click)="selectUser(u)"
+              >
+                {{ u.firstName }} {{ u.lastName }}
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- REPORTER -->
+
+          <div class="form-group">
+
+            <label class="field-label">
+              Reporter
+            </label>
+
+            <select
+              class="form-control"
+              [(ngModel)]="selectedReporter"
+              [ngModelOptions]="{ standalone: true }"
+            >
+
+              <option
+                *ngFor="let user of usersList"
+                [ngValue]="user.id"
+              >
+                {{ user.firstName }} {{ user.lastName }}
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================= PRIORITY + SPRINT ================= -->
+
+        <div class="two-column">
+
+          <!-- PRIORITY -->
+
+          <div class="form-group">
+
+            <label class="field-label">
+              Priority
+            </label>
+
+            <div class="priority-buttons">
+
+              <button
+                *ngFor="let priority of priorities"
+                type="button"
+                class="priority-button"
+                [class.active]="selectedPriority === priority"
+                (click)="selectPriority(priority)"
+              >
+                {{ priority }}
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- SPRINT -->
+
+          <div class="form-group">
+
+            <label class="field-label">
+              Sprint
+            </label>
+
+            <select
+              class="form-control"
+              [(ngModel)]="selectedSprint"
+              [ngModelOptions]="{ standalone: true }"
+            >
+
+              <option value="Sprint 12">
+                Sprint 12
+              </option>
+
+              <option value="Sprint 13">
+                Sprint 13
+              </option>
+
+              <option value="Sprint 14">
+                Sprint 14
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================= STORY POINTS + DUE DATE ================= -->
+
+        <div class="two-column">
+
+          <!-- STORY POINTS -->
+
+          <div class="form-group">
+
+            <label class="field-label">
+              Story Points
+            </label>
+
+            <input
+              type="number"
+              class="form-control"
+              [(ngModel)]="storyPoints"
+              [ngModelOptions]="{ standalone: true }"
+              min="0"
+              placeholder=""
+            />
+
+          </div>
+
+
+          <!-- DUE DATE -->
+
+          <div class="form-group">
+
+            <label class="field-label">
+              Due Date
+            </label>
+
+            <div class="date-input-wrapper">
+
+              <input
+                type="date"
+                formControlName="dueDate"
+                class="form-control"
+              />
+
+            </div>
+
+            <small
+              class="error"
+              *ngIf="isFieldInvalid('dueDate')"
+            >
+              Due date is required
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================= ATTACHMENTS ================= -->
+
+        <div class="form-group">
+
+          <label class="field-label">
+            Attachments
+          </label>
+
+          <div
+            class="attachment-area"
+            [class.dragging]="isDragging"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+          >
+
+            <input
+              #fileInput
+              type="file"
+              multiple
+              hidden
+              (change)="onFileSelected($event)"
+            />
+
+            <div class="attachment-content">
+
+              <span class="attachment-text">
+                Drop files here or
+              </span>
+
+              <button
+                type="button"
+                class="browse-button"
+                (click)="fileInput.click()"
+              >
+                browse
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- SELECTED FILES -->
+
+          <div
+            class="selected-files"
+            *ngIf="selectedFiles.length > 0"
+          >
+
+            <div
+              class="selected-file"
+              *ngFor="let file of selectedFiles; let i = index"
+            >
+
+              <span>
+                {{ file.name }}
+              </span>
+
+              <button
+                type="button"
+                class="remove-file"
+                (click)="removeFile(i)"
+              >
+                ×
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================= EXISTING FIELDS ================= -->
+
+        <!--
+          We are keeping Status and Parent ID because
+          your existing backend currently uses them.
+
+          They are hidden from the new UI for now.
+        -->
+
+        <input
+          type="hidden"
+          formControlName="status"
+        />
+
+        <input
+          type="hidden"
+          formControlName="type"
+        />
+
+        <input
+          type="hidden"
+          formControlName="parentId"
+        />
+
+
+        <!-- ================= FOOTER ================= -->
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeModal()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="create-issue-button"
+            [disabled]="ticketForm.invalid"
+          >
+            Create Issue
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
   </div>
 
-  <!-- TYPE -->
-  <div class="form-group">
-    <label>Type <span class="required">*</span></label>
-    <select formControlName="type">
-      <option value="TICKET">TICKET</option>
-      <option value="SUBTASK">SUBTASK</option>
-      <option value="PERSONAL">PERSONAL</option>
-    </select>
-  </div>
-
-  <!-- PARENT ID -->
-  <div class="form-group">
-    <label>Parent ID (Optional)</label>
-    <input type="number" formControlName="parentId" placeholder="Enter parent task ID" />
-  </div>
-
-  <!-- SUBMIT -->
-  <button type="submit" class="btn-primary" [disabled]="ticketForm.invalid">
-    Create Ticket
-  </button>
-
-</form>
+</div>
