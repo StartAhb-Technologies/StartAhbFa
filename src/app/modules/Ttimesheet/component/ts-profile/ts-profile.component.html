@@ -1,0 +1,191 @@
+<div class="profile-page-wrapper">
+  <!-- Page Header -->
+  <div class="page-header-group">
+    <div class="header-title-row">
+      <div>
+        <h1 class="page-title">Employee Profile</h1>
+        <p class="page-subtitle">Complete employee information and profile details</p>
+      </div>
+      <button *ngIf="!isEditing" type="button" class="btn-edit-header" (click)="enableEdit()">
+        <mat-icon class="btn-mat-icon">edit</mat-icon>
+        Edit Profile
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div *ngIf="showSuccessToast" class="toast-alert toast-success">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="showErrorToast" class="toast-alert toast-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Main Profile Card -->
+  <div class="profile-card">
+    
+    <!-- User Avatar & Identity Header -->
+    <div class="user-identity-header">
+      <div class="avatar-circle">
+        {{ userInitials }}
+      </div>
+      <div class="user-info">
+        <h2 class="user-name">{{ userFullName }}</h2>
+        <p class="employee-id">Employee ID: EMP-{{ displayEmployeeId }}</p>
+      </div>
+    </div>
+
+    <!-- BASIC INFORMATION Section -->
+    <div class="section-container" [formGroup]="profileForm">
+      <h3 class="section-title">PROFILE DETAILS</h3>
+
+      <div class="info-grid">
+
+        <!-- Left Column -->
+        <div class="info-column">
+          <!-- First Name -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>person</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">First Name</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('firstName')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="firstName" class="field-input font-bold" placeholder="First Name" />
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>email</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Email Address</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('email')?.value }}</div>
+              <input *ngIf="isEditing" type="email" formControlName="email" class="field-input font-bold" placeholder="Email" />
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>account_box</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Username</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('username')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="username" class="field-input font-bold" placeholder="Username" />
+            </div>
+          </div>
+
+          <!-- Department -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>business</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Department</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('department')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="department" class="field-input font-bold" placeholder="Department" />
+            </div>
+          </div>
+
+          <!-- Reporting Manager -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>supervisor_account</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Reporting Manager</label>
+              <div *ngIf="!isEditing" class="field-value val-link font-bold">{{ profileForm.get('reportingManager')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="reportingManager" class="field-input val-link font-bold" placeholder="Reporting Manager" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="info-column">
+          <!-- Last Name -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>person_outline</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Last Name</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('lastName')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="lastName" class="field-input font-bold" placeholder="Last Name" />
+            </div>
+          </div>
+
+          <!-- Mobile No -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>phone</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Mobile Number</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('mobileNo')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="mobileNo" class="field-input font-bold" placeholder="Mobile Number" />
+            </div>
+          </div>
+
+          <!-- Role -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>badge</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Role</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('role')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="role" class="field-input font-bold" placeholder="Role" />
+            </div>
+          </div>
+
+          <!-- Employee Type -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>work</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Employee Type</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('employeeType')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="employeeType" class="field-input font-bold" placeholder="Employee Type" />
+            </div>
+          </div>
+
+          <!-- Work Location -->
+          <div class="info-field">
+            <div class="field-icon icon-blue">
+              <mat-icon>location_on</mat-icon>
+            </div>
+            <div class="field-details">
+              <label class="field-label">Work Location</label>
+              <div *ngIf="!isEditing" class="field-value font-bold">{{ profileForm.get('workLocation')?.value }}</div>
+              <input *ngIf="isEditing" type="text" formControlName="workLocation" class="field-input font-bold" placeholder="Work Location" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div class="actions-row">
+        <button *ngIf="!isEditing" type="button" class="btn-edit" (click)="enableEdit()">
+          <mat-icon class="btn-mat-icon">edit</mat-icon>
+          Edit Profile
+        </button>
+        <button *ngIf="isEditing" type="button" class="btn-cancel" (click)="onCancel()">
+          <mat-icon class="btn-mat-icon">close</mat-icon>
+          Cancel
+        </button>
+        <button *ngIf="isEditing" type="button" class="btn-save" (click)="onSubmit()">
+          <mat-icon class="btn-mat-icon">save</mat-icon>
+          Save Changes
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</div>

@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
@@ -71,7 +70,6 @@ export class EditProfileComponent implements OnInit {
       reader.onload = () => {
         this.previewUrl = reader.result;
         this.profileForm.patchValue({ profileImage: reader.result });
-
         // Detect if image changed from original
         this.imageChanged = this.previewUrl !== this.originalProfileImage;
       };

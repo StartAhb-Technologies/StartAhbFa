@@ -42,12 +42,19 @@ export class MyRequestsComponent implements OnInit {
   remainingLop = 0;
 
   totalSick = 0;
-totalCasual = 0;
-totalEarned = 0;
-totalCompOff = 0;
-totalLop = 0;
-  circumference: any;
+  totalCasual = 0;
+  totalEarned = 0;
+  totalCompOff = 0;
+  totalLop = 0;
 
+  /* -------------------- USED LEAVE VALUES -------------------- */
+  usedSick = 0;
+  usedCasual = 0;
+  usedEarned = 0;
+  usedCompOff = 0;
+  usedPaternity = 0;
+
+  circumference: any;
 
   constructor(
     private leaveService: LeaveService,
@@ -63,16 +70,16 @@ totalLop = 0;
   /* -------------------- EDIT -------------------- */
   onEdit(leave: LeaveRequest) {
     this.router.navigate(
-      ['/layout/leave-management/apply-leave'],
+      ['/layout/timesheet/leave/apply'],
       { queryParams: { id: leave.id } }
     );
   }
 
   getOffset(remaining: number, total: number) {
-  if (!total || total === 0) return this.circumference;
-  const percent = remaining / total;
-  return this.circumference * (1 - percent);
-}
+    if (!total || total === 0) return this.circumference;
+    const percent = remaining / total;
+    return this.circumference * (1 - percent);
+  }
 
   /* -------------------- CANCEL -------------------- */
   onCancel(id: number) {
@@ -98,11 +105,47 @@ totalLop = 0;
 
     this.leaveService.getMyLeaves(token).subscribe({
       next: (res) => {
-        this.leaveRequests = Array.isArray(res) ? res : [];
+      this.leaveRequests = Array.isArray(res) ? res : [];
+      this.calculateLeaveUsage();
       },
       error: (err) => console.error(err)
     });
   }
+
+  /* -------------------- CALCULATE LEAVE USAGE -------------------- */
+calculateLeaveUsage() {
+  this.usedSick = 0;
+  this.usedCasual = 0;
+  this.usedEarned = 0;
+  this.usedCompOff = 0;
+  this.usedPaternity = 0;
+
+  this.leaveRequests.forEach((leave) => {
+    if (leave.status !== 'APPROVED') return;
+
+    switch (leave.leaveType) {
+      case 'SICK':
+        this.usedSick += 1;
+        break;
+
+      case 'CASUAL':
+        this.usedCasual += 1;
+        break;
+
+      case 'EARNED':
+        this.usedEarned += 1;
+        break;
+
+      case 'COMP_OFF':
+        this.usedCompOff += 1;
+        break;
+
+      case 'PATERNITY':
+        this.usedPaternity += 1;
+        break;
+    }
+  });
+}
 
   /* -------------------- CALCULATE TOTAL DAYS -------------------- */
   getTotalDays(start: string, end: string): number {
@@ -155,33 +198,33 @@ totalLop = 0;
         this.remainingLop = 0;
 
         rows.forEach((row: any) => {
-  switch (row.leaveType) {
-    case 'SICK':
-      this.remainingSick = row.remaining;
-      this.totalSick = row.total;
-      break;
+          switch (row.leaveType) {
+            case 'SICK':
+              this.remainingSick = row.remaining;
+              this.totalSick = row.total;
+              break;
 
-    case 'CASUAL':
-      this.remainingCasual = row.remaining;
-      this.totalCasual = row.total;
-      break;
+            case 'CASUAL':
+              this.remainingCasual = row.remaining;
+              this.totalCasual = row.total;
+              break;
 
-    case 'EARNED':
-      this.remainingEarned = row.remaining;
-      this.totalEarned = row.total;
-      break;
+            case 'EARNED':
+              this.remainingEarned = row.remaining;
+              this.totalEarned = row.total;
+              break;
 
-    case 'COMP_OFF':
-      this.remainingCompOff = row.remaining;
-      this.totalCompOff = row.total;
-      break;
+            case 'COMP_OFF':
+              this.remainingCompOff = row.remaining;
+              this.totalCompOff = row.total;
+              break;
 
-    case 'LOP':
-      this.remainingLop = row.remaining;
-      this.totalLop = row.total;
-      break;
-  }
-});
+            case 'LOP':
+              this.remainingLop = row.remaining;
+              this.totalLop = row.total;
+              break;
+          }
+        });
 
       },
       error: (err) => console.error("Balance Load Error:", err)
