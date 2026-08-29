@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { HrPortalService, LeaveAndAttendanceDto } from '../../services/hr-portal.service';
+import { HrPortalService, LeaveAndAttendanceDto } from '../../../../core/services/Onboarding-Hr/hr-portal.service';
 
 @Component({
   selector: 'app-employee-hr-home',

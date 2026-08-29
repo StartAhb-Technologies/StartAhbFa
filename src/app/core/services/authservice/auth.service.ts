@@ -18,11 +18,29 @@ export class AuthService {
   }
 
   getUserId(): string | null {
-    const token = this.tokenService.getAccessToken();
-    if (!token) return null;
-    const decoded: any = jwtDecode(token);
-    return decoded.id;
+  const token = this.tokenService.getAccessToken();
+
+  if (!token) {
+    return null;
   }
+
+  try {
+    const decoded: any = jwtDecode(token);
+
+    const userId =
+      decoded.userId ??
+      decoded.id ??
+      null;
+
+    return userId !== null
+      ? String(userId)
+      : null;
+
+  } catch (error) {
+    console.error('Error decoding user ID:', error);
+    return null;
+  }
+}
 
   getUserRole(): string | null {
     const token = this.tokenService.getAccessToken();
@@ -72,19 +90,29 @@ export class AuthService {
   }
 
   getId(): string | null {
-    const token = this.tokenService.getAccessToken();
-    if (token) {
-      try {
-        const decodedToken: any = jwtDecode(token);
-        return decodedToken.id || null;
-      } catch (error) {
-        console.error('Error decoding token:', error);
-        return null;
-      }
-    }
-    console.warn('No token found in cookies');
+  const token = this.tokenService.getAccessToken();
+
+  if (!token) {
     return null;
   }
+
+  try {
+    const decodedToken: any = jwtDecode(token);
+
+    const userId =
+      decodedToken.userId ??
+      decodedToken.id ??
+      null;
+
+    return userId !== null
+      ? String(userId)
+      : null;
+
+  } catch (error) {
+    console.error('Error decoding token:', error);
+    return null;
+  }
+}
 
   // ✅ Fixed: accepts any object (SignupRequest shape), not just User model
   register(user: any): Observable<any> {

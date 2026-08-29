@@ -137,23 +137,23 @@
         <dl class="details-list">
           <div>
             <dt>Bank Name</dt>
-            <dd>{{ dashboard.statutoryBankDetails.bankName }}</dd>
+            <dd>{{ dashboard.statutoryAndBankDetails?.bankName || 'Not available' }}</dd>
           </div>
           <div>
             <dt>Account Number</dt>
-            <dd>{{ maskAccountNumber(dashboard.statutoryBankDetails.accountNumber) }}</dd>
+            <dd>{{ dashboard.statutoryAndBankDetails ? maskAccountNumber(dashboard.statutoryAndBankDetails.accountNumber) : 'Not available' }}</dd>
           </div>
           <div>
             <dt>IFSC</dt>
-            <dd>{{ dashboard.statutoryBankDetails.ifsc }}</dd>
+            <dd>{{ dashboard.statutoryAndBankDetails?.ifsc || 'Not available' }}</dd>
           </div>
           <div>
             <dt>PAN Number</dt>
-            <dd>{{ dashboard.statutoryBankDetails.panNumber }}</dd>
+            <dd>{{ dashboard.statutoryAndBankDetails?.panNumber || 'Not available' }}</dd>
           </div>
           <div>
             <dt>UAN</dt>
-            <dd>{{ dashboard.statutoryBankDetails.uan }}</dd>
+            <dd>{{ dashboard.statutoryAndBankDetails?.uan || 'Not available' }}</dd>
           </div>
         </dl>
       </section>
@@ -163,28 +163,36 @@
           <h3>Tax and Investment Summary</h3>
         </header>
 
-        <div class="tax-summary">
-          <p><span>Tax Regime</span><strong>{{ dashboard.taxSummary.taxRegime }}</strong></p>
+        <div class="tax-summary" *ngIf="dashboard.taxInvestmentSummary as taxSummary; else noTaxSummary">
+          <p><span>Tax Regime</span><strong>{{ taxSummary.taxRegime || 'Not available' }}</strong></p>
           <p>
             <span>Declared Investments</span>
-            <strong>{{ maskCurrency(dashboard.taxSummary.declaredInvestments) }}</strong>
+            <strong>{{ maskCurrency(taxSummary.declaredInvestments) }}</strong>
           </p>
           <p>
             <span>Estimated TDS / Month</span>
-            <strong>{{ maskCurrency(dashboard.taxSummary.estimatedTdsPerMonth) }}</strong>
+            <strong>{{ maskCurrency(taxSummary.estimatedTdsPerMonth) }}</strong>
           </p>
 
           <div class="declaration-status">
             <span>Declaration Window</span>
             <span
               class="status-badge"
-              [class.status-badge--open]="dashboard.taxSummary.declarationWindowStatus === 'OPEN'"
-              [class.status-badge--locked]="dashboard.taxSummary.declarationWindowStatus === 'LOCKED'"
+              [class.status-badge--open]="taxSummary.declarationWindowStatus === 'OPEN'"
+              [class.status-badge--locked]="taxSummary.declarationWindowStatus === 'LOCKED'"
             >
-              {{ dashboard.taxSummary.declarationWindowStatus }}
+              {{ taxSummary.declarationWindowStatus || 'Not available' }}
             </span>
           </div>
         </div>
+
+        <ng-template #noTaxSummary>
+          <div class="tax-summary">
+            <p><span>Tax Regime</span><strong>Not available</strong></p>
+            <p><span>Declared Investments</span><strong>Not available</strong></p>
+            <p><span>Estimated TDS / Month</span><strong>Not available</strong></p>
+          </div>
+        </ng-template>
       </section>
     </div>
   </ng-container>

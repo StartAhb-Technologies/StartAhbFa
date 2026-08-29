@@ -11,6 +11,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
+import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
 
 export const appConfig: ApplicationConfig = {
   providers: [

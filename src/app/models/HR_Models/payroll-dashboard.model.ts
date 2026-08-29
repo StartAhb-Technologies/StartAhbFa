@@ -14,7 +14,7 @@ export interface CompensationOverview {
 }
 
 export interface PayslipRecord {
-  id: string;
+  id: number;
   month: string;
   year: number;
   grossPay: number;
@@ -48,6 +48,6 @@ export interface TaxInvestmentSummary {
 export interface PayrollDashboardData {
   compensation: CompensationOverview;
   payslips: PayslipRecord[];
-  statutoryBankDetails: StatutoryBankDetails;
-  taxSummary: TaxInvestmentSummary;
+  statutoryAndBankDetails?: StatutoryBankDetails;
+  taxInvestmentSummary?: TaxInvestmentSummary;
 }

@@ -10,7 +10,11 @@ import { AddUserProfileComponent } from './pages/add-user-profile/add-user-profi
 import { UserDetailsComponent } from './pages/user-details/user-details.component';
 import { OnboardingComponent } from './pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './pages/onboarding/basic-information/basic-information.component';
+import { DocumentsComponent } from './pages/onboarding/documents/documents.component';
+import { FamilyInfoComponent } from './pages/onboarding/family-info/family-info.component';
+import { animation } from '@angular/animations';
 
+import { EmployeeOtherDetailsComponent } from './pages/onboarding/employee-other-details/employee-other-details.component';
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
     path: '',
@@ -32,11 +36,35 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
     component: OnboardingComponent,
     data: { animation: 'onboarding' },
   },
+  
+  {
+  path: 'documents',
+  component: DocumentsComponent,
+  data: { animation: 'documents' },
+},
+
   {
   path: 'basic-information',
   component: BasicInformationComponent,
   data: { animation: 'basic-information' },
 },
+ // Routing for Family-Info Component
+{
+  path: 'family-info',
+  component: FamilyInfoComponent,
+  data: {animation: 'family-info'}
+},
+        
+      {
+        path: 'basic-information',
+        component: BasicInformationComponent,
+        data: { animation: 'basic-information' },
+      },
+       {
+        path: 'employee-other-details',
+        component: EmployeeOtherDetailsComponent,
+        data: { animation: 'employee-other-details' },
+      },
 
       {
         path: 'add-user-profile',
@@ -68,6 +96,7 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         component: EmployeeHrHelpdeskComponent,
         data: { animation: 'helpdesk' },
       },
+     
     ],
   },
 ];
