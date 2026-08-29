@@ -1,92 +1,218 @@
-<section class="policies-page" aria-live="polite">
-  <header class="policies-page__header">
-    <h2>Policies Repository</h2>
-    <p>Browse and download categorized company policy documents.</p>
+<section class="policies-page">
+
+  <!-- Header -->
+  <header class="policies-head">
+    <div>
+      <h2>Policies Repository</h2>
+      <p>
+        Browse and download categorized company policy documents.
+      </p>
+    </div>
   </header>
 
-  <section class="policies-search sticky-search" role="search">
-    <label class="search-input-wrap" for="policy-search">
-      <span class="search-icon" aria-hidden="true">&#128269;</span>
-      <input
-        id="policy-search"
-        type="text"
-        [formControl]="searchControl"
-        placeholder="Search policies by name, keyword, or category..."
-      />
-    </label>
-  </section>
 
-  <section class="policies-state policies-state--loading" *ngIf="isLoading">
+  <!-- Search -->
+  <div class="search-box">
+    <span class="search-icon">⌕</span>
+
+    <input
+      type="text"
+      [formControl]="searchControl"
+      placeholder="Search policies by name, keyword, or category..."
+      autocomplete="off"
+    />
+  </div>
+
+
+  <!-- Loading -->
+  <section
+    class="policies-state policies-state--loading"
+    *ngIf="isLoading"
+  >
     <div class="spinner" aria-hidden="true"></div>
     <p>Loading policies...</p>
   </section>
 
-  <section class="policies-state policies-state--error" *ngIf="!isLoading && errorMessage">
+
+  <!-- Error -->
+  <section
+    class="policies-state policies-state--error"
+    *ngIf="!isLoading && errorMessage"
+  >
     <p>{{ errorMessage }}</p>
-    <button type="button" (click)="retryLoadPolicies()">Retry</button>
+
+    <button
+      type="button"
+      (click)="retryLoadPolicies()"
+    >
+      Retry
+    </button>
   </section>
 
-  <section class="policies-state policies-state--preview" *ngIf="!isLoading && isUsingPreviewData">
-    <p>Showing preview data because policies API is unavailable.</p>
-    <button type="button" (click)="retryLoadPolicies()">Try Live Data</button>
-  </section>
 
+  <!-- Main Content -->
   <ng-container *ngIf="!isLoading && !errorMessage">
-    <ng-container *ngIf="hasPolicies$ | async; else noPoliciesTemplate">
-      <ng-container *ngIf="groupedPolicies$ | async as groupedPolicies">
-        <section class="policies-state policies-state--no-results" *ngIf="groupedPolicies.length === 0">
-          <div class="empty-art" aria-hidden="true">
-            <svg viewBox="0 0 100 70" role="img">
-              <circle cx="42" cy="30" r="16"></circle>
-              <line x1="54" y1="42" x2="74" y2="60"></line>
-              <line x1="16" y1="58" x2="48" y2="58"></line>
-            </svg>
-          </div>
-          <p>No policies match your search criteria.</p>
+
+    <!-- No policies from backend -->
+    <ng-container
+      *ngIf="hasPolicies$ | async; else noPoliciesTemplate"
+    >
+
+      <!-- Filtered policies -->
+      <ng-container
+        *ngIf="groupedPolicies$ | async as groupedPolicies"
+      >
+
+        <!-- No search results -->
+        <section
+          class="policies-state policies-state--no-results"
+          *ngIf="groupedPolicies.length === 0"
+        >
+          <div class="no-results-icon">⌕</div>
+
+          <h3>No policies found</h3>
+
+          <p>
+            No policies match your search criteria.
+          </p>
         </section>
 
-        <div class="policy-groups" *ngIf="groupedPolicies.length > 0">
-          <section class="policy-group" *ngFor="let group of groupedPolicies">
+
+        <!-- Policy Groups -->
+        <div
+          class="policy-groups"
+          *ngIf="groupedPolicies.length > 0"
+        >
+
+          <section
+            class="policy-group"
+            *ngFor="let group of groupedPolicies"
+          >
+
+            <!-- Category Header -->
             <header class="policy-group__header">
-              <h3>{{ group.categoryName }}</h3>
-              <p>{{ group.documents.length }} document{{ group.documents.length === 1 ? '' : 's' }}</p>
+
+              <h3>
+                {{ group.categoryName }}
+              </h3>
+
+              <p>
+                {{ group.documents.length }}
+                document{{ group.documents.length === 1 ? '' : 's' }}
+              </p>
+
             </header>
 
+
+            <!-- Cards -->
             <div class="policy-cards-grid">
+
               <article
                 class="policy-card"
                 *ngFor="let policy of group.documents"
-                tabindex="0"
-                role="button"
-                (click)="downloadOrViewPolicy(policy.downloadUrl)"
-                (keyup.enter)="downloadOrViewPolicy(policy.downloadUrl)"
               >
-                <div class="policy-card__icon" aria-hidden="true">PDF</div>
+
+                <!-- File Icon -->
+                <div
+                  class="policy-card__icon"
+                  aria-hidden="true"
+                >
+                  {{ policy.fileType === 'application/pdf'
+                    ? 'PDF'
+                    : (policy.fileType || 'FILE') }}
+                </div>
+
+
+                <!-- Card Content -->
                 <div class="policy-card__body">
-                  <h4>{{ policy.title }}</h4>
-                  <p>{{ policy.description }}</p>
-                  <dl>
+
+                  <h4>
+                    {{ policy.title }}
+                  </h4>
+
+                  <p class="policy-description">
+                    {{ policy.description }}
+                  </p>
+
+
+                  <!-- Metadata -->
+                  <dl class="policy-meta">
+
                     <div>
                       <dt>Last Updated</dt>
-                      <dd>{{ policy.lastUpdated | date: 'd MMM y' }}</dd>
+
+                      <dd>
+                        {{ policy.lastUpdated | date:'dd MMM yyyy, h:mm a' }}
+                      </dd>
                     </div>
+
                     <div>
                       <dt>Size</dt>
-                      <dd>{{ policy.size }}</dd>
+
+                      <dd>
+                        {{ policy.size }}
+                      </dd>
                     </div>
+
                   </dl>
+
+
+                  <!-- Actions -->
+                  <div class="policy-card__actions">
+
+                    <button
+                      type="button"
+                      class="view-btn"
+                      (click)="viewPolicy(policy.id)"
+                    >
+                      View
+                    </button>
+
+                    <button
+                      type="button"
+                      class="download-btn"
+                      (click)="downloadPolicy(
+                        policy.id,
+                        policy.title
+                      )"
+                    >
+                      Download
+                    </button>
+
+                  </div>
+
                 </div>
+
               </article>
+
             </div>
+
           </section>
+
         </div>
+
       </ng-container>
+
     </ng-container>
+
   </ng-container>
 
+
+  <!-- No policies -->
   <ng-template #noPoliciesTemplate>
+
     <section class="policies-state policies-state--empty">
-      <p>No policies available at this time.</p>
+
+      <div class="no-results-icon">📄</div>
+
+      <h3>No policies available</h3>
+
+      <p>
+        No policy documents are currently available.
+      </p>
+
     </section>
+
   </ng-template>
+
 </section>

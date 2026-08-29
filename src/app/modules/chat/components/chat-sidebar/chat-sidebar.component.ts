@@ -1,57 +1,125 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
-import { AuthService } from 'src/app/core/services/authservice/auth.service';
-import { DirectmessagesComponent } from '../directmessages/directmessages.component';
 import { CommonModule } from '@angular/common';
-import { UserDetailsComponent } from '../user-details/user-details.component';
+import { FormsModule } from '@angular/forms';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { CalendarComponent } from '../calendar/calendar.component';
+import { ActivityComponent } from '../activity/activity.component';
+import { CallsComponent } from '../calls/calls.component';
 
 @Component({
   selector: 'app-chat-sidebar',
   standalone: true,
-  imports: [CommonModule, DirectmessagesComponent, UserDetailsComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet],
+    CalendarComponent
+  ],
+  CommonModule,
+  FormsModule,
+  ActivityComponent,
+  CallsComponent
+],
   templateUrl: './chat-sidebar.component.html',
   styleUrls: ['./chat-sidebar.component.scss'],
 })
-export class ChatSidebarComponent {
-  showDirectMessages = false;
-  selectedUser: any = null;
+export class ChatSidebarComponent implements OnInit {
 
   loggedInUser: any = null;
 
+  activeIcon = 'chat';
+
+  searchText = '';
+
+
   ngOnInit(): void {
+
     this.initializeLoggedInUser();
+
   }
 
-  initializeLoggedInUser() {
-    const id = localStorage.getItem('loggedInId');
-    const username = localStorage.getItem('loggedInUsername');
+
+  initializeLoggedInUser(): void {
+
+    const id =
+      localStorage.getItem('loggedInId');
+
+    const username =
+      localStorage.getItem('loggedInUsername');
+
 
     if (id && username) {
+
       this.loggedInUser = {
+
         id: Number(id),
+
         username: username,
+
       };
-      console.log('✅ loggedInUser:', this.loggedInUser);
+
+      console.log(
+        '✅ loggedInUser:',
+        this.loggedInUser
+      );
+
     } else {
+
       console.error(
         '❌ Missing loggedInId or loggedInUsername in localStorage'
       );
+
     }
+
   }
 
-  onUserSelected(user: any) {
-    this.selectedUser = user;
-    if (!this.loggedInUser) {
-      this.initializeLoggedInUser();
-    }
-    console.log('✅ selectedUser:', this.selectedUser);
-    console.log('✅ loggedInUser:', this.loggedInUser);
+
+  setActiveIcon(icon: string): void {
+
+    this.activeIcon = icon;
+
   }
 
-  toggleDirectMessages(event: MouseEvent) {
-    event.stopPropagation();
-    this.showDirectMessages = !this.showDirectMessages;
-    console.log('Toggled showDirectMessages:', this.showDirectMessages);
+
+  getLoggedInInitials(): string {
+
+    const username =
+      localStorage.getItem('loggedInUsername');
+
+
+    if (!username) {
+
+      return 'MR';
+
+    }
+
+
+    const name =
+      username.trim();
+
+
+    const parts =
+      name
+        .split(' ')
+        .filter(part => part.length > 0);
+
+
+    if (parts.length >= 2) {
+
+      return (
+        parts[0].charAt(0) +
+        parts[1].charAt(0)
+      ).toUpperCase();
+
+    }
+
+
+    return name
+      .substring(0, 2)
+      .toUpperCase();
+
   }
+
 }

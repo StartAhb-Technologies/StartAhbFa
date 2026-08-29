@@ -118,6 +118,8 @@ import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/s
 import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
 import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
 import { EmployeeOtherDetailsComponent } from './modules/employee-hr/pages/onboarding/employee-other-details/employee-other-details.component';
+import { DocumentsComponent } from './modules/employee-hr/pages/onboarding/documents/documents.component';
+import { ChatWorkspaceComponent } from './modules/chat/components/chat-workspace/chat-workspace.component';
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -264,9 +266,17 @@ export const routes: Routes = [
         component: ChatSidebarComponent,
         canActivate: [authGuard],
         children: [
-          { path: '', component: ChatSidebarComponent },
+          { path: '', redirectTo: 'chat-workspace', pathMatch: 'full' },
+          { path: 'chat-workspace', component: ChatWorkspaceComponent},
           { path: 'directmessages', component: DirectmessagesComponent },
         ],
+      },
+      {
+      path: 'calendar',
+      loadComponent: () =>
+        import('./modules/chat/components/calendar/calendar.component').then(
+          (m) => m.CalendarComponent
+          ),
       },
 
       {
@@ -388,6 +398,10 @@ export const routes: Routes = [
     { path: 'personal-information', component: PersonalInformationComponent },
     { path: 'family-info',component: FamilyInfoComponent },
     { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
+    { path: 'documents',component: DocumentsComponent},
+   
+    
+    
   ],
 }  
   ],
