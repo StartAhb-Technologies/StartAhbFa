@@ -45,9 +45,4 @@ export const environment = {
 helpdeskUrl: `${DEFAULT_BASE_URL}/api/helpdesk`,
 
 
-  
-  // =========================
-  // Helpdesk
-  // =========================
-  helpdeskUrl: `${DEFAULT_BASE_URL}/api/helpdesk`,
 };

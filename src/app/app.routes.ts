@@ -391,6 +391,7 @@ export const routes: Routes = [
     { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
     { path: 'documents',component: DocumentsComponent},
     
+    
   ],
 }  
   ],
