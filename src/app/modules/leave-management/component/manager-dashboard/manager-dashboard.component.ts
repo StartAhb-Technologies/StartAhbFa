@@ -84,6 +84,15 @@ export class ManagerDashboardComponent implements OnInit {
             const name = (u.firstName || u.username || u.email) ? `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim() || u.username || u.email : null;
             if (id && name) this.userMap.set(id, name);
           });
+          // Refresh team leaves employee names once user map is loaded
+          if (this.teamLeaves && this.teamLeaves.length > 0) {
+            this.teamLeaves.forEach(leave => {
+              const uId = Number(leave.userId);
+              if (uId && this.userMap.has(uId)) {
+                leave.employeeName = this.userMap.get(uId)!;
+              }
+            });
+          }
         } catch (e) {
           console.warn('user map build failed', e);
         }
@@ -199,27 +208,23 @@ export class ManagerDashboardComponent implements OnInit {
       const mapped: TeamLeave[] = (list || []).map((r: any) => {
         const start = r.startDate;
         const end = r.endDate;
+        const uId = Number(r.userId);
+        // Read employeeName from backend JSON first, fallback to userMap, then "Unknown"
+        const backendName = r.employeeName || r.employee_name;
+        const mapName = uId && this.userMap.has(uId) ? this.userMap.get(uId) : null;
 
         return {
           id: r.id,
           userId: r.userId,
-          employeeName: "Unknown",   // will fill later
+          employeeName: backendName || mapName || "Unknown",   // will fill later
           leaveType: r.leaveType,
           startDate: r.startDate,
-          endDate: r.endDate,
+          endDate: r.endDate, 
           totalDays: this.computeDaysBetween(start, end),
           status: r.status
         };
       });
 
-      // 🟢 FIX: attach employee name here from userMap
-      for (let leave of mapped) {
-        if (leave.userId && this.userMap.has(leave.userId)) {
-          leave.employeeName = this.userMap.get(leave.userId)!;
-        } else {
-          leave.employeeName = "Unknown";
-        }
-      }
 
       this.teamLeaves = mapped;
       this.loadingTeamLeaves = false;

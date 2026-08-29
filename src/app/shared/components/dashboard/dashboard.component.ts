@@ -99,14 +99,14 @@ export class DashboardComponent implements OnInit {
       title: 'Attendance Option',
       description: 'Daily attendance view and tracking.',
       icon: 'https://tse2.mm.bing.net/th/id/OIP.O_6UfAXU7VwAxtLz0ncjAQHaHW?pid=Api&P=0&h=180',
-      routerLink: '/layout/attendance', // This will navigate to /layout/attendance
+      routerLink: '/layout/timesheet/attendance', // This will navigate to /layout/attendance
       isMediaRelated: false,
     },
     {
       title: 'Check-In / Check-Out',
       description: 'Users can mark their start and end time for the day.',
       icon: 'https://www.shutterstock.com/image-vector/checkin-checkout-icon-vector-filled-260nw-574755751.jpg',
-      routerLink: '/layout/check-in-out', // This will navigate to /layout/check-in-out
+      routerLink: '/layout/timesheet/homepage', // This will navigate to /layout/check-in-out
       isMediaRelated: false,
     },
     {

@@ -1,41 +1,137 @@
-<div class="container">
+<div class="ts-layout-container">
   <div class="content-wrapper">
-    <div class="sidebar" [ngClass]="{ 'shift-up': !topNavbarVisible }">
-      <nav>
+    <aside class="sidebar" [ngClass]="{ 'shift-up': !topNavbarVisible }">
+      <!-- Top Module Badge (TS) — Static visual logo -->
+      <div class="ts-logo-container">
+        <span class="ts-badge" title="Timesheet Module">
+          TS
+        </span>
+      </div>
+
+      <!-- Left Rail Navigation Links -->
+      <nav class="nav-container">
         <ul class="nav-links">
-          <li>
-            <a routerLink="/layout/timesheet/homepage" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" title="Home">
-              <i class="fas fa-home"></i>
-            </a>
-          </li>
-          <li>
-            <a routerLink="/layout/timesheet/time" routerLinkActive="active" title="Time">
-              <i class="fas fa-clock"></i>
-            </a>
-          </li>
-
-          <li>
-            <a routerLink="/layout/timesheet/attendance" routerLinkActive="active" title="Attendance">
-              <i class="fas fa-calendar-check"></i>
-            </a>
-          </li>
-          <li>
-            <a routerLink="/settings" routerLinkActive="active" title="Search">
-              <i class="fas fa-search"></i>
-            </a>
+          <!-- 1st Icon: Home / Dashboard -->
+          <li class="nav-item">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/homepage']"
+              routerLinkActive="active"
+              class="nav-link-btn color-blue"
+              aria-label="Home / Dashboard">
+              <mat-icon>dashboard</mat-icon>
+              <span class="tooltip-text">Dashboard</span>
+            </button>
           </li>
 
-          <li *ngIf="isApprover()">
-             <a routerLink="/layout/timesheet/approve-timesheet" routerLinkActive="active" title="Approve Timesheet">
-              <i class="fas fa-check-circle"></i>
-            </a>
+          <!-- 2nd Icon: Attendance & Timesheets -->
+          <li class="nav-item">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/attendance']"
+              routerLinkActive="active"
+              class="nav-link-btn color-green"
+              aria-label="Attendance & Timesheets">
+              <mat-icon>schedule</mat-icon>
+              <span class="tooltip-text">Attendance &amp; Timesheets</span>
+            </button>
           </li>
 
+          <!-- 3rd Icon: Leave Management -->
+          <li class="nav-item">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/leave/apply']"
+              routerLinkActive="active"
+              class="nav-link-btn color-yellow"
+              aria-label="Leave Management">
+              <mat-icon>event_note</mat-icon>
+              <span class="tooltip-text">Leave Management</span>
+            </button>
+          </li>
+
+          <!-- 4th Icon: Calendar View -->
+          <li class="nav-item">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/calendar']"
+              routerLinkActive="active"
+              class="nav-link-btn color-ash"
+              aria-label="Calendar View">
+              <mat-icon>calendar_month</mat-icon>
+              <span class="tooltip-text">Calendar View</span>
+            </button>
+          </li>
+
+          <!-- 5th Icon: Team & Organization -->
+          <li class="nav-item">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/teams-ts']"
+              routerLinkActive="active"
+              class="nav-link-btn color-teal"
+              aria-label="Team & Organization">
+              <mat-icon>groups</mat-icon>
+              <span class="tooltip-text">My Team &amp; Organization</span>
+            </button>
+          </li>
+
+          <!-- 6th Icon: Approvals (Admin / Manager Only) -->
+          <li class="nav-item" *ngIf="isApprover()">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/approve-timesheet']"
+              routerLinkActive="active"
+              class="nav-link-btn color-amber"
+              aria-label="Approvals Queue">
+              <mat-icon>fact_check</mat-icon>
+              <span class="notification-dot"></span>
+              <span class="tooltip-text">Approvals Queue</span>
+            </button>
+          </li>
+
+          <!-- Last Icon: Employee Profile -->
+          <li class="nav-item">
+            <button
+              type="button"
+              [routerLink]="['/layout/timesheet/ts-profile']"
+              routerLinkActive="active"
+              class="nav-link-btn color-lavender"
+              aria-label="Employee Profile">
+              <mat-icon>person</mat-icon>
+              <span class="tooltip-text">Employee Profile</span>
+            </button>
+          </li>
         </ul>
       </nav>
-    </div>
+    </aside>
 
     <div class="main-content">
+      <!-- Attendance Section Header & Sub-Nav Bar -->
+      <div class="page-section" *ngIf="activeTab === 'timesheet'">
+        <h1 class="page-title">Timesheets &amp; Attendance</h1>
+        <p class="page-subtitle">Check in/out, review your week, and track submission history — all in one place</p>
+
+        <!-- Sub Navigation Tabs (Attendance, Time Log, Timesheets) -->
+        <app-timesheet-sub-nav
+          [activeTab]="activeSubTab"
+          (activeTabChange)="onTimesheetSubTabChange($event)">
+        </app-timesheet-sub-nav>
+      </div>
+
+      <!-- Leave Section Header & Sub-Nav Bar -->
+      <div class="page-section" *ngIf="activeTab === 'leave'">
+        <h1 class="page-title">Leave Management</h1>
+        <p class="page-subtitle">Manage and track your leave requests</p>
+
+        <!-- Leave Sub Navigation Tabs (Apply Leave, My Requests, Reports) -->
+        <app-leave-sub-nav
+          [activeTab]="activeLeaveSubTab"
+          (activeTabChange)="onLeaveSubTabChange($event)">
+        </app-leave-sub-nav>
+      </div>
+
+      <!-- Router Outlet for Child Route Components -->
       <router-outlet></router-outlet>
     </div>
   </div>
