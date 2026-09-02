@@ -64,11 +64,11 @@ import { OverViewComponent } from './modules/myTask/components/over-view/over-vi
 import { TodayOverdueComponent } from './modules/myTask/components/today-overdue/today-overdue.component';
 import { TaskAssignedComponent } from './modules/myTask/components/task-assigned/task-assigned.component';
 import { TicketLayoutComponent } from './modules/Ticket/components/ticket-layout/ticket-layout.component';
-
-
 import { ReminderListComponent } from './modules/reminders/reminder-list/reminder-list.component';
 import { ReminderFormComponent } from './modules/reminders/reminder-form/reminder-form.component';
 import { FileSidebarComponent } from './modules/file/components/layout/file-sidebar/file-sidebar.component';
+//Meeting Landing Module
+import { CalendarComponent } from './modules/meeting/components/calender/calender.component';
 
 import { UploadComponent } from './modules/file/components/upload/upload.component';
 import { ReceivedComponent } from './modules/file/components/received/received.component';
@@ -163,49 +163,47 @@ export const routes: Routes = [
  
       // ======================= Meeting Module =======================
 
+// ======================= Meeting Module =======================
+
 {
   path: 'meeting-landing',
   loadComponent: () =>
-    import('./modules/meeting/components/landing-page/landing-page.component')
-      .then(m => m.LandingPageComponent),
+    import(
+      './modules/meeting/components/landing-page/landing-page.component'
+    ).then(m => m.LandingPageComponent),
 },
 
 {
   path: 'new-meeting',
   loadComponent: () =>
-    import('./modules/meeting/components/new-meeting/new-meeting.component')
-      .then(m => m.NewMeetingComponent),
+    import(
+      './modules/meeting/components/new-meeting/new-meeting.component'
+    ).then(m => m.NewMeetingComponent),
+},
+
+{
+  path: 'calendar',
+  loadComponent: () =>
+    import(
+      './modules/meeting/components/calender/calender.component'
+    ).then(m => m.CalendarComponent),
 },
 
 {
   path: 'meet/:id',
   loadComponent: () =>
-    import('./modules/meeting/components/video-call/video-call.component')
-      .then(m => m.VideoCallComponent),
+    import(
+      './modules/meeting/components/video-call/video-call.component'
+    ).then(m => m.VideoCallComponent),
 },
 
 {
   path: 'schedule-meeting',
   loadComponent: () =>
-    import('./modules/meeting/components/schedule-meeting/schedule-meeting.component')
-      .then(m => m.ScheduleMeetingComponent),
+    import(
+      './modules/meeting/components/schedule-meeting/schedule-meeting.component'
+    ).then(m => m.ScheduleMeetingComponent),
 },
-      {
-        path: 'meet/:id',
-        loadComponent: () =>
-          import(
-            './modules/meeting/components/video-call/video-call.component'
-          ).then((m) => m.VideoCallComponent),
-      },
-
-      {
-        path: 'schedule-meeting',
-        loadComponent: () =>
-          import(
-            './modules/meeting/components/schedule-meeting/schedule-meeting.component'
-          ).then((m) => m.ScheduleMeetingComponent),
-      },
-
 
 
       {

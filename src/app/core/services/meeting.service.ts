@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 
 import {
-  HttpClient,
-  HttpParams
+  HttpClient
 } from '@angular/common/http';
 
 import { Observable } from 'rxjs';
 
-import { MeetingDto } from '../../models/MeetingDto.model';
+import {
+  MeetingDto,
+  UpcomingMeetingsDto
+} from '../../models/MeetingDto.model';
 
 import { environment } from '../../../environments/environment';
 
@@ -33,6 +35,18 @@ export interface ScheduleMeetingRequest {
 
 
 // =====================================================
+// JOIN MEETING REQUEST
+// =====================================================
+
+export interface JoinMeetingRequest {
+
+  meeting_id: string;
+
+  name: string;
+}
+
+
+// =====================================================
 // MEETING SERVICE
 // =====================================================
 
@@ -43,45 +57,49 @@ export class MeetingService {
 
 
   // ===================================================
-  // MEETING BACKEND URL
+  // BASE URL
   // ===================================================
 
   private readonly meetingBaseUrl =
     environment.meetingBaseUrl;
 
-  // =====================================================
-  // EXISTING MEETING APIs
-  // =====================================================
+
+  // ===================================================
+  // EXISTING MEETING API
+  // ===================================================
 
   private readonly apiUrl =
     `${this.meetingBaseUrl}/meetings`;
 
 
-  // =====================================================
+  // ===================================================
   // NEW MEETING API
-  // =====================================================
+  // ===================================================
 
   private readonly newMeetingApiUrl =
     `${this.meetingBaseUrl}/api/newMeeting`;
 
+
+  // ===================================================
+  // JOIN MEETING API
+  // ===================================================
+
+  private readonly joinMeetingApiUrl =
+    `${this.meetingBaseUrl}/api/joinMeeting`;
+
+
+  // ===================================================
+  // CONSTRUCTOR
+  // ===================================================
 
   constructor(
     private readonly http: HttpClient
   ) {}
 
 
-  // =====================================================
+  // ===================================================
   // SCHEDULE NEW MEETING
-  //
-  // Java:
-  //
-  // @RequestMapping("/api/newMeeting")
-  // @PostMapping("/scheduleMeeting")
-  //
-  // Final URL:
-  //
-  // http://localhost:8083/api/newMeeting/scheduleMeeting
-  // =====================================================
+  // ===================================================
 
   scheduleNewMeeting(
     request: ScheduleMeetingRequest
@@ -90,10 +108,7 @@ export class MeetingService {
     const url =
       `${this.newMeetingApiUrl}/scheduleMeeting`;
 
-    console.log(
-      'POST URL:',
-      url
-    );
+    console.log('POST URL:', url);
 
     console.log(
       'REQUEST BODY:',
@@ -107,9 +122,9 @@ export class MeetingService {
   }
 
 
-  // =====================================================
-  // EXISTING CREATE MEETING
-  // =====================================================
+  // ===================================================
+  // CREATE MEETING
+  // ===================================================
 
   createMeeting(
     dto: MeetingDto
@@ -122,50 +137,71 @@ export class MeetingService {
   }
 
 
-  // =====================================================
+  // ===================================================
   // JOIN MEETING
-  // =====================================================
+  // ===================================================
+// ===================================================
+// JOIN MEETING
+// ===================================================
 
-  joinMeeting(
-    identifier: string,
-    password?: string
-  ): Observable<MeetingDto> {
+joinMeeting(
+  meetingId: string,
+  userName: string
+): Observable<string> {
 
-    let params =
-      new HttpParams();
+  const request: JoinMeetingRequest = {
 
-    if (password) {
+    meeting_id:
+      meetingId,
 
-      params =
-        params.set(
-          'password',
-          password
-        );
+    name:
+      userName
+
+  };
+
+
+  const url =
+    `${this.joinMeetingApiUrl}/join`;
+
+
+  console.log(
+    'JOIN MEETING POST URL:',
+    url
+  );
+
+
+  console.log(
+    'JOIN MEETING REQUEST:',
+    request
+  );
+
+
+  return this.http.post(
+    url,
+    request,
+    {
+      responseType: 'text'
     }
+  );
 
-    return this.http.post<MeetingDto>(
-      `${this.apiUrl}/${identifier}/join`,
-      null,
-      {
-        params
-      }
+}
+
+  // ===================================================
+  // UPCOMING MEETINGS
+  // ===================================================
+
+  getUpcomingMeetings():
+    Observable<UpcomingMeetingsDto[]> {
+
+    return this.http.get<UpcomingMeetingsDto[]>(
+      `${this.meetingBaseUrl}/api/upcomingMeetings/upcoming`
     );
   }
 
 
-  // =====================================================
-  // UPCOMING
-  // =====================================================
-
-  getUpcomingMeetings(): Observable<MeetingDto[]> {
-  return this.http.get<MeetingDto[]>(
-    `${environment.meetingBaseUrl}/api/upcomingMeetings/upcoming`
-  );
-}
-
-  // =====================================================
-  // HISTORY
-  // =====================================================
+  // ===================================================
+  // PAST MEETINGS
+  // ===================================================
 
   getPastMeetings():
     Observable<MeetingDto[]> {
@@ -176,9 +212,9 @@ export class MeetingService {
   }
 
 
-  // =====================================================
-  // UPDATE
-  // =====================================================
+  // ===================================================
+  // UPDATE MEETING
+  // ===================================================
 
   updateMeeting(
     id: number,
@@ -192,9 +228,9 @@ export class MeetingService {
   }
 
 
-  // =====================================================
-  // DELETE
-  // =====================================================
+  // ===================================================
+  // DELETE MEETING
+  // ===================================================
 
   deleteMeeting(
     id: number
@@ -206,9 +242,9 @@ export class MeetingService {
   }
 
 
-  // =====================================================
-  // LOCK
-  // =====================================================
+  // ===================================================
+  // LOCK MEETING
+  // ===================================================
 
   lockMeeting(
     meetingId: string
@@ -221,9 +257,9 @@ export class MeetingService {
   }
 
 
-  // =====================================================
+  // ===================================================
   // KICK USER
-  // =====================================================
+  // ===================================================
 
   kickUser(
     meetingId: string,
@@ -231,25 +267,27 @@ export class MeetingService {
   ): Observable<void> {
 
     const params =
-      new HttpParams()
-        .set(
-          'userId',
-          userId.toString()
-        );
+      new URLSearchParams();
+
+    params.set(
+      'userId',
+      userId.toString()
+    );
 
     return this.http.post<void>(
       `${this.apiUrl}/${meetingId}/kick`,
       null,
       {
-        params
+        params: {
+          userId:
+            userId.toString()
+        }
       }
     );
   }
-
-
-  // =====================================================
+  // ===================================================
   // PARTICIPANTS
-  // =====================================================
+  // ===================================================
 
   getParticipants(
     meetingId: string
@@ -259,4 +297,5 @@ export class MeetingService {
       `${this.apiUrl}/${meetingId}/participants`
     );
   }
+
 }
