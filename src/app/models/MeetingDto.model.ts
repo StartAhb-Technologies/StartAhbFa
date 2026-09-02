@@ -37,11 +37,19 @@ export interface ParticipantDto {
   joinTime?: Date | string;
 }
 
+export interface UpcomingMeetingsDto {
+  title?: string;
+  date?: string;
+  startTime?: string;
+  endTime?: string;
+  meetingId?: string;
+  hostEmail?: string;
+}
+
 export enum MeetingType {
   INSTANT = 'INSTANT',
   SCHEDULED = 'SCHEDULED'
 }
-
 export enum MeetingStatus {
   SCHEDULED = 'SCHEDULED',
   ACTIVE = 'ACTIVE',

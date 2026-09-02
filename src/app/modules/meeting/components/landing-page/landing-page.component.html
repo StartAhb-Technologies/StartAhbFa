@@ -4,22 +4,20 @@
   <!-- ========================= LEFT SIDEBAR ========================= -->
   <div class="sidebar">
 
-    <!-- Sidebar Brand -->
+    <!-- BRAND -->
     <div class="sidebar-brand">
-
       <div class="logo">
         <mat-icon>videocam</mat-icon>
       </div>
 
       <span>Meetings</span>
-
     </div>
 
 
-    <!-- Sidebar Menu -->
+    <!-- SIDEBAR MENU -->
     <div class="sidebar-menu">
 
-      <!-- Dashboard -->
+      <!-- DASHBOARD -->
       <div
         class="menu-item"
         [class.active]="activePage === 'dashboard'"
@@ -31,7 +29,7 @@
       </div>
 
 
-      <!-- Calendar -->
+      <!-- CALENDAR -->
       <div
         class="menu-item"
         [class.active]="activePage === 'calendar'"
@@ -43,7 +41,7 @@
       </div>
 
 
-      <!-- Recordings -->
+      <!-- RECORDINGS -->
       <div
         class="menu-item"
         [class.active]="activePage === 'recordings'"
@@ -55,7 +53,7 @@
       </div>
 
 
-      <!-- Attendance -->
+      <!-- ATTENDANCE -->
       <div
         class="menu-item"
         [class.active]="activePage === 'attendance'"
@@ -71,17 +69,16 @@
   </div>
 
 
-  <!-- ========================= RIGHT SIDE ========================= -->
+  <!-- ========================= MAIN CONTENT ========================= -->
   <div class="main-content">
 
 
     <!-- ========================= TOP CONTROLS ========================= -->
     <div class="page-controls">
 
-      <!-- Notification Wrapper -->
+      <!-- NOTIFICATIONS -->
       <div class="notification-wrapper">
 
-        <!-- Notification Button -->
         <button
           type="button"
           class="notification-button"
@@ -97,12 +94,12 @@
         </button>
 
 
-        <!-- ================= NOTIFICATION POPUP ================= -->
+        <!-- NOTIFICATION MENU -->
         <div
           class="notification-menu"
           *ngIf="showNotifications">
 
-          <!-- Notification Header -->
+          <!-- HEADER -->
           <div class="notification-header">
 
             <h2>Notifications</h2>
@@ -121,7 +118,7 @@
           </div>
 
 
-          <!-- Notification List -->
+          <!-- LIST -->
           <div class="notification-list">
 
             <div
@@ -130,22 +127,20 @@
               *ngFor="let notification of sortedNotifications"
               (click)="openNotification(notification)">
 
-              <!-- Unread Dot -->
+              <!-- UNREAD DOT -->
               <span
                 class="item-unread-dot"
                 *ngIf="!notification.read">
               </span>
 
 
-              <!-- Notification Icon -->
+              <!-- ICON -->
               <div class="notification-icon meeting">
-
                 <mat-icon>videocam</mat-icon>
-
               </div>
 
 
-              <!-- Notification Content -->
+              <!-- CONTENT -->
               <div class="notification-content">
 
                 <strong>
@@ -159,11 +154,9 @@
               </div>
 
 
-              <!-- Notification Time -->
+              <!-- TIME -->
               <span class="notification-time">
-
                 {{ notification.time }}
-
               </span>
 
             </div>
@@ -190,7 +183,7 @@
       <div class="left-panel">
 
 
-        <!-- New Meeting -->
+        <!-- NEW MEETING -->
         <div
           class="action-card orange"
           (click)="openNewMeeting()">
@@ -202,7 +195,7 @@
         </div>
 
 
-        <!-- Join Meeting -->
+        <!-- JOIN MEETING -->
         <div
           class="action-card blue"
           (click)="onJoinMeeting()">
@@ -214,7 +207,7 @@
         </div>
 
 
-        <!-- Schedule Meeting -->
+        <!-- SCHEDULE MEETING -->
         <div
           class="action-card purple"
           (click)="onScheduleMeeting()">
@@ -232,7 +225,7 @@
       <div class="right-panel">
 
 
-        <!-- Upcoming Meetings Header -->
+        <!-- HEADER -->
         <div class="panel-header">
 
           <h2>Upcoming Meetings</h2>
@@ -244,16 +237,15 @@
         </div>
 
 
-        <!-- ================= MEETINGS LIST ================= -->
+        <!-- MEETINGS LIST -->
         <div class="meetings-list">
 
-
-          <!-- Meetings Available -->
+          <!-- MEETINGS EXIST -->
           <ng-container
             *ngIf="upcomingMeetings.length > 0; else noMeetings">
 
 
-            <!-- ================= MEETING CARD ================= -->
+            <!-- MEETING CARD -->
             <div
               *ngFor="let meeting of upcomingMeetings"
               class="meeting-card"
@@ -262,33 +254,29 @@
               }">
 
 
-              <!-- ================= MEETING INFO ================= -->
+              <!-- MEETING INFO -->
               <div class="meeting-info">
 
 
-                <!-- Meeting Title -->
+                <!-- TITLE -->
                 <div class="meeting-title">
-
                   {{ meeting.title }}
-
                 </div>
 
 
-                <!-- Meeting Time -->
+                <!-- TIME -->
                 <div class="meeting-time">
 
                   {{ meeting.startTime | date:'MMM d, h:mm a' }}
 
                   <span *ngIf="meeting.endTime">
-
                     - {{ meeting.endTime | date:'h:mm a' }}
-
                   </span>
 
                 </div>
 
 
-                <!-- Meeting Status -->
+                <!-- STATUS -->
                 <div
                   class="meeting-status"
                   [ngClass]="getMeetingStatus(meeting).toLowerCase()">
@@ -298,7 +286,7 @@
                 </div>
 
 
-                <!-- ================= MEETING ID ================= -->
+                <!-- MEETING ID -->
                 <div class="meeting-id-row">
 
                   <span class="meeting-id-label">
@@ -310,7 +298,7 @@
                   </span>
 
 
-                  <!-- Copy Meeting ID -->
+                  <!-- COPY -->
                   <button
                     type="button"
                     class="copy-btn"
@@ -318,13 +306,11 @@
                     title="Copy Meeting ID">
 
                     <mat-icon>
-
                       {{
                         copiedMeetingId === meeting.meetingId
                           ? 'check'
                           : 'content_copy'
                       }}
-
                     </mat-icon>
 
                   </button>
@@ -334,16 +320,13 @@
               </div>
 
 
-              <!-- ================================================= -->
-              <!-- ================= HOST MENU ====================== -->
-              <!-- ================================================= -->
-
+              <!-- HOST MENU -->
               <div
                 class="meeting-menu-wrapper"
                 *ngIf="isMeetingHost(meeting)">
 
 
-                <!-- Three Dot Button -->
+                <!-- THREE DOT BUTTON -->
                 <button
                   type="button"
                   class="meeting-menu-button"
@@ -355,14 +338,14 @@
                 </button>
 
 
-                <!-- ================= OPTIONS MENU ================= -->
+                <!-- OPTIONS MENU -->
                 <div
                   class="meeting-options-menu"
                   *ngIf="openMeetingMenuId === meeting.meetingId"
                   (click)="$event.stopPropagation()">
 
 
-                  <!-- View Participants -->
+                  <!-- VIEW PARTICIPANTS -->
                   <button
                     type="button"
                     class="meeting-option"
@@ -377,7 +360,7 @@
                   </button>
 
 
-                  <!-- Add Participants -->
+                  <!-- ADD PARTICIPANTS -->
                   <button
                     type="button"
                     class="meeting-option"
@@ -392,7 +375,7 @@
                   </button>
 
 
-                  <!-- Remove Participant -->
+                  <!-- REMOVE PARTICIPANT -->
                   <button
                     type="button"
                     class="meeting-option"
@@ -407,7 +390,7 @@
                   </button>
 
 
-                  <!-- Delete Meeting -->
+                  <!-- DELETE MEETING -->
                   <button
                     type="button"
                     class="meeting-option delete-option"
@@ -421,24 +404,16 @@
 
                   </button>
 
-
                 </div>
-                <!-- END OPTIONS MENU -->
-
 
               </div>
-              <!-- END HOST MENU -->
-
 
             </div>
-            <!-- END MEETING CARD -->
-
 
           </ng-container>
-          <!-- END MEETINGS AVAILABLE -->
 
 
-          <!-- ================= NO MEETINGS ================= -->
+          <!-- NO MEETINGS -->
           <ng-template #noMeetings>
 
             <div class="no-meetings">
@@ -453,54 +428,26 @@
 
           </ng-template>
 
-
         </div>
-        <!-- END MEETINGS LIST -->
-
 
       </div>
-      <!-- END RIGHT PANEL -->
-
 
     </div>
-    <!-- END DASHBOARD -->
 
 
     <!-- ============================================================ -->
-    <!-- ========================== CALENDAR ======================== -->
+<!-- ========================== CALENDAR ======================== -->
+<!-- ============================================================ -->
+
+<div
+  class="inner-page"
+  *ngIf="activePage === 'calendar'">
+
+  <app-calendar></app-calendar>
+
+</div>
     <!-- ============================================================ -->
-
-    <div
-      class="inner-page"
-      *ngIf="activePage === 'calendar'">
-
-
-      <!-- Page Title -->
-      <div class="page-title">
-
-        <h1>Calendar</h1>
-
-        <p>
-          Manage your meetings and schedules
-        </p>
-
-      </div>
-
-
-      <!-- Calendar -->
-      <div class="calendar-box">
-
-        <!-- KEEP YOUR EXISTING CALENDAR CODE HERE -->
-
-      </div>
-
-
-    </div>
-    <!-- END CALENDAR -->
-
-
-    <!-- ============================================================ -->
-    <!-- ========================= RECORDINGS ====================== -->
+    <!-- ========================= RECORDINGS ======================= -->
     <!-- ============================================================ -->
 
     <div
@@ -508,7 +455,6 @@
       *ngIf="activePage === 'recordings'">
 
 
-      <!-- Page Title -->
       <div class="page-title">
 
         <h1>Recordings</h1>
@@ -520,16 +466,18 @@
       </div>
 
 
-      <!-- Recordings -->
       <div class="recordings-box">
 
-        <!-- KEEP YOUR EXISTING RECORDINGS CODE HERE -->
+        <!-- KEEP YOUR EXISTING RECORDINGS COMPONENT/CODE HERE -->
 
       </div>
 
-
     </div>
-    <!-- END RECORDINGS -->
+
+
+    <!-- ============================================================ -->
+    <!-- ========================= ATTENDANCE ======================= -->
+    <!-- ============================================================ -->
 
     <div
       class="inner-page"
@@ -541,8 +489,5 @@
 
 
   </div>
-  <!-- END MAIN CONTENT -->
-
 
 </div>
-<!-- END PAGE WRAPPER -->

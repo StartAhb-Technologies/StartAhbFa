@@ -1,1 +1,674 @@
-<p>calender works!</p>
+<div class="calendar-page">
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <div class="page-heading">
+      <div class="page-icon">
+        <mat-icon>calendar_month</mat-icon>
+      </div>
+
+      <div>
+        <h1>Calendar</h1>
+        <p>Manage your meetings and schedules</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- CALENDAR CARD -->
+  <section class="calendar-card">
+
+    <!-- TOOLBAR -->
+    <div class="calendar-toolbar">
+
+      <div class="toolbar-left">
+
+        <button
+          type="button"
+          class="today-button"
+          (click)="goToToday()">
+          Today
+        </button>
+
+        <div class="navigation-buttons">
+
+          <button
+            type="button"
+            class="icon-button"
+            aria-label="Previous"
+            (click)="previous()">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+
+          <button
+            type="button"
+            class="icon-button"
+            aria-label="Next"
+            (click)="next()">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+
+        </div>
+
+        <!-- MONTH / YEAR PICKER -->
+        <div class="month-picker-wrap">
+
+          <button
+            type="button"
+            class="calendar-title-button"
+            (click)="toggleMonthPicker()"
+            [attr.aria-expanded]="monthPickerOpen">
+
+            <span>{{ getViewTitle() }}</span>
+
+            <mat-icon>
+              {{ monthPickerOpen ? 'expand_less' : 'expand_more' }}
+            </mat-icon>
+
+          </button>
+
+          <span class="meeting-count">
+            {{ getViewMeetingCount() }}
+            {{ getViewMeetingCount() === 1 ? 'meeting' : 'meetings' }}
+          </span>
+
+          <div
+            class="month-picker"
+            *ngIf="monthPickerOpen">
+
+            <div class="picker-year-row">
+
+              <button
+                type="button"
+                class="picker-arrow"
+                aria-label="Previous year"
+                (click)="previousYear()">
+                <mat-icon>chevron_left</mat-icon>
+              </button>
+
+              <strong>{{ currentYear }}</strong>
+
+              <button
+                type="button"
+                class="picker-arrow"
+                aria-label="Next year"
+                (click)="nextYear()">
+                <mat-icon>chevron_right</mat-icon>
+              </button>
+
+            </div>
+
+            <div class="month-picker-grid">
+
+              <button
+                type="button"
+                *ngFor="
+                  let month of monthNames;
+                  let index = index
+                "
+                [class.selected]="
+                  index === currentMonth &&
+                  currentView !== 'year'
+                "
+                (click)="selectMonth(index)">
+
+                {{ month | slice:0:3 }}
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- VIEW PICKER -->
+      <div class="view-picker-wrap">
+
+        <button
+          type="button"
+          class="view-picker-button"
+          (click)="toggleViewPicker()"
+          [attr.aria-expanded]="viewPickerOpen">
+
+          <mat-icon>calendar_view_week</mat-icon>
+
+          <span>{{ getCurrentViewLabel() }}</span>
+
+          <mat-icon class="view-chevron">
+            {{ viewPickerOpen ? 'expand_less' : 'expand_more' }}
+          </mat-icon>
+
+        </button>
+
+        <div
+          class="view-dropdown"
+          *ngIf="viewPickerOpen">
+
+          <button
+            type="button"
+            *ngFor="let option of viewOptions"
+            [class.selected]="currentView === option.value"
+            (click)="changeView(option.value)">
+
+            <span>{{ option.label }}</span>
+
+            <mat-icon *ngIf="currentView === option.value">
+              check
+            </mat-icon>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- LOADING -->
+    <div
+      class="loading-bar"
+      *ngIf="isLoading">
+
+      <mat-icon>sync</mat-icon>
+      Loading meetings...
+
+    </div>
+
+    <!-- ERROR -->
+    <div
+      class="error-bar"
+      *ngIf="errorMessage">
+
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+
+    </div>
+
+    <!-- =====================================================
+         MONTH VIEW
+         ===================================================== -->
+    <!-- =====================================================
+     MONTH VIEW
+     ===================================================== -->
+<div
+  class="month-view"
+  *ngIf="currentView === 'month'"
+>
+
+  <div class="week-header">
+    <div class="week-day">MON</div>
+    <div class="week-day">TUE</div>
+    <div class="week-day">WED</div>
+    <div class="week-day">THU</div>
+    <div class="week-day">FRI</div>
+    <div class="week-day weekend">SAT</div>
+    <div class="week-day weekend">SUN</div>
+  </div>
+
+  <div class="calendar-grid">
+
+    <div
+      class="calendar-day"
+      *ngFor="let day of calendarDays"
+      [class.other-month]="!day.isCurrentMonth"
+      [class.today]="isToday(day.date)"
+    >
+
+      <div class="day-header">
+
+        <span class="day-number">
+          {{ day.dayNumber }}
+        </span>
+
+        <span
+          class="today-label"
+          *ngIf="isToday(day.date)"
+        >
+          Today
+        </span>
+
+        <span
+          class="day-count"
+          *ngIf="day.meetings && day.meetings.length > 0"
+        >
+          {{ day.meetings.length }}
+        </span>
+
+      </div>
+
+      <div class="day-meetings">
+
+        <button
+          type="button"
+          class="meeting-card"
+          *ngFor="let meeting of day.meetings"
+          [ngClass]="getStatusClass(meeting)"
+          (click)="selectMeeting(meeting)"
+        >
+
+          <div class="meeting-card-main">
+            <span class="status-dot"></span>
+
+            <span class="meeting-card-title">
+              {{ meeting.title }}
+            </span>
+          </div>
+
+          <span class="meeting-card-time">
+            {{ meeting.startTime }}
+
+            <ng-container *ngIf="meeting.endTime">
+              - {{ meeting.endTime }}
+            </ng-container>
+          </span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+    <!-- =====================================================
+         WEEK VIEW
+         ===================================================== -->
+<!-- =====================================================
+     WEEK VIEW
+     ===================================================== -->
+
+<div
+  class="week-view"
+  *ngIf="currentView === 'week'"
+>
+
+  <div
+    class="week-view-day"
+    *ngFor="let day of weekDays"
+    [class.today]="isToday(day.date)"
+  >
+
+    <div class="week-view-header">
+
+      <span class="week-view-name">
+        {{ day.date | date:'EEE' }}
+      </span>
+
+      <strong class="week-view-number">
+        {{ day.dayNumber }}
+      </strong>
+
+      <small>
+        {{ day.date | date:'MMM' }}
+      </small>
+
+    </div>
+
+
+    <div class="week-view-meetings">
+
+      <button
+        type="button"
+        class="week-meeting"
+        *ngFor="let meeting of day.meetings"
+        [ngClass]="getStatusClass(meeting)"
+        (click)="selectMeeting(meeting)"
+      >
+
+        <span class="week-meeting-time">
+          {{ meeting.startTime }}
+
+          <ng-container *ngIf="meeting.endTime">
+            - {{ meeting.endTime }}
+          </ng-container>
+        </span>
+
+        <strong class="week-meeting-title">
+          {{ meeting.title }}
+        </strong>
+
+        <span class="week-meeting-status">
+          {{ meeting.status }}
+        </span>
+
+      </button>
+
+
+      <div
+        class="week-no-meetings"
+        *ngIf="day.meetings.length === 0"
+      >
+        No meetings
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+    <!-- =====================================================
+         TODAY VIEW
+         ===================================================== -->
+    <div
+      class="today-view"
+      *ngIf="currentView === 'today'">
+
+      <div class="today-heading">
+
+        <div class="today-date-icon">
+          <mat-icon>event</mat-icon>
+        </div>
+
+        <div>
+
+          <span>Today</span>
+
+          <h2>
+            {{ currentDate | date:'EEEE, MMMM d, yyyy' }}
+          </h2>
+
+          <p>
+            {{ getTodayMeetings().length }}
+            {{ getTodayMeetings().length === 1 ? 'meeting' : 'meetings' }}
+            scheduled
+          </p>
+
+        </div>
+
+      </div>
+
+      <div
+        class="today-meetings"
+        *ngIf="getTodayMeetings().length > 0">
+
+        <button
+          type="button"
+          class="today-meeting"
+          *ngFor="
+            let meeting of getTodayMeetings();
+            trackBy: trackMeeting
+          "
+          [ngClass]="getStatusClass(meeting)"
+          (click)="selectMeeting(meeting)">
+
+          <div class="today-time">
+
+            {{ meeting.startTime }}
+
+            <ng-container *ngIf="meeting.endTime">
+              <br />
+              {{ meeting.endTime }}
+            </ng-container>
+
+          </div>
+
+          <div class="today-meeting-info">
+
+            <h3>
+              {{ meeting.title }}
+            </h3>
+
+            <span *ngIf="meeting.duration">
+              Duration: {{ meeting.duration }}
+            </span>
+
+          </div>
+
+          <span class="today-status">
+            {{ meeting.status }}
+          </span>
+
+        </button>
+
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="getTodayMeetings().length === 0">
+
+        <mat-icon>event_available</mat-icon>
+
+        <h3>
+          No meetings scheduled for today
+        </h3>
+
+        <p>
+          You don't have any meetings scheduled for this day.
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- =====================================================
+         YEAR VIEW
+         ===================================================== -->
+    <div
+      class="year-view"
+      *ngIf="currentView === 'year'">
+
+      <div class="year-summary">
+
+        <div>
+
+          <span>YEAR</span>
+
+          <strong>
+            {{ currentYear }}
+          </strong>
+
+        </div>
+
+        <div class="year-total">
+
+          <strong>
+            {{ yearMeetingCount }}
+          </strong>
+
+          <span>
+            {{ yearMeetingCount === 1 ? 'meeting' : 'meetings' }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="year-grid">
+
+        <button
+          type="button"
+          class="year-month-card"
+          *ngFor="
+            let month of yearMonths;
+            trackBy: trackMonth
+          "
+          (click)="goToMonth(month.monthIndex)">
+
+          <div class="year-month-top">
+
+            <strong>
+              {{ month.name }}
+            </strong>
+
+            <mat-icon>
+              chevron_right
+            </mat-icon>
+
+          </div>
+
+          <div class="year-month-count">
+            {{ month.meetingCount }}
+          </div>
+
+          <span class="year-month-label">
+            {{ month.meetingCount === 1 ? 'meeting' : 'meetings' }}
+          </span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="calendar-footer">
+
+      <div class="legend">
+
+        <span class="legend-item">
+          <i class="legend-dot scheduled"></i>
+          Scheduled
+        </span>
+
+        <span class="legend-item">
+          <i class="legend-dot upcoming"></i>
+          Upcoming
+        </span>
+
+        <span class="legend-item">
+          <i class="legend-dot active"></i>
+          Active
+        </span>
+
+        <span class="legend-item">
+          <i class="legend-dot ended"></i>
+          Ended
+        </span>
+
+      </div>
+
+      <div class="hover-hint">
+
+        <mat-icon>info</mat-icon>
+
+        Click a meeting for details
+
+      </div>
+
+    </footer>
+
+  </section>
+
+  <!-- =====================================================
+       MEETING DETAILS OVERLAY
+       ===================================================== -->
+  <div
+    class="details-backdrop"
+    *ngIf="selectedMeeting"
+    (click)="closeMeetingDetails()">
+
+    <section
+      class="meeting-details"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()">
+
+      <button
+        type="button"
+        class="details-close"
+        aria-label="Close"
+        (click)="closeMeetingDetails()">
+
+        <mat-icon>close</mat-icon>
+
+      </button>
+
+      <span class="details-label">
+        MEETING DETAILS
+      </span>
+
+      <h2>
+        {{ selectedMeeting.title }}
+      </h2>
+
+      <span
+        class="details-status"
+        [ngClass]="getStatusClass(selectedMeeting)">
+        {{ selectedMeeting.status }}
+      </span>
+
+      <div class="details-divider"></div>
+
+      <div class="details-row">
+
+        <mat-icon>event</mat-icon>
+
+        <div>
+
+          <span>Date</span>
+
+          <strong>
+            {{ selectedMeeting.date | date:'EEEE, MMMM d, yyyy' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div class="details-row">
+
+        <mat-icon>schedule</mat-icon>
+
+        <div>
+
+          <span>Time</span>
+
+          <strong>
+
+            {{ selectedMeeting.startTime }}
+
+            <ng-container *ngIf="selectedMeeting.endTime">
+              - {{ selectedMeeting.endTime }}
+            </ng-container>
+
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div
+        class="details-row"
+        *ngIf="selectedMeeting.duration">
+
+        <mat-icon>timer</mat-icon>
+
+        <div>
+
+          <span>Duration</span>
+
+          <strong>
+            {{ selectedMeeting.duration }}
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div
+        class="details-row"
+        *ngIf="selectedMeeting.meetingId !== undefined">
+
+        <mat-icon>confirmation_number</mat-icon>
+
+        <div>
+
+          <span>Meeting ID</span>
+
+          <strong>
+            {{ selectedMeeting.meetingId }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
