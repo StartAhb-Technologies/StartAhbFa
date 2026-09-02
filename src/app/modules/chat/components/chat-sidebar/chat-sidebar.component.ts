@@ -18,7 +18,7 @@ import { Router } from '@angular/router';
     RouterOutlet,
     CalendarComponent,
     ActivityComponent,
-    CallsComponent
+    CallsComponent,
   ],
   templateUrl: './chat-sidebar.component.html',
   styleUrls: ['./chat-sidebar.component.scss'],

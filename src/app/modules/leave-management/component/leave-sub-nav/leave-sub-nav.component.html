@@ -1,0 +1,12 @@
+
+<div class="sub-nav-bar">
+  <div class="sub-nav-tabs">
+    <button
+      *ngFor="let tab of tabs"
+      class="sub-nav-pill"
+      [class.active]="activeTab === tab.id"
+      (click)="setActiveTab(tab.id)">
+      {{ tab.label }}
+    </button>
+  </div>
+</div>
