@@ -14,14 +14,11 @@ import { CallsComponent } from '../calls/calls.component';
     FormsModule,
     RouterLink,
     RouterLinkActive,
-    RouterOutlet],
-    CalendarComponent
+    RouterOutlet,
+    CalendarComponent,
+    ActivityComponent,
+    CallsComponent,
   ],
-  CommonModule,
-  FormsModule,
-  ActivityComponent,
-  CallsComponent
-],
   templateUrl: './chat-sidebar.component.html',
   styleUrls: ['./chat-sidebar.component.scss'],
 })
