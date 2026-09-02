@@ -5,6 +5,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { ActivityComponent } from '../activity/activity.component';
 import { CallsComponent } from '../calls/calls.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-chat-sidebar',
@@ -14,25 +15,29 @@ import { CallsComponent } from '../calls/calls.component';
     FormsModule,
     RouterLink,
     RouterLinkActive,
-    RouterOutlet],
-    CalendarComponent
+    RouterOutlet,
+    CalendarComponent,
+    ActivityComponent,
+    CallsComponent
   ],
-  CommonModule,
-  FormsModule,
-  ActivityComponent,
-  CallsComponent
-],
   templateUrl: './chat-sidebar.component.html',
   styleUrls: ['./chat-sidebar.component.scss'],
 })
 export class ChatSidebarComponent implements OnInit {
 
+  constructor(
+    private router: Router
+  ) {}
+
   loggedInUser: any = null;
 
-  activeIcon = 'chat';
+  activeIcon = 'chatWorkspace';
 
   searchText = '';
 
+  goBackHome(): void {
+  this.router.navigate(['/']);
+}
 
   ngOnInit(): void {
 

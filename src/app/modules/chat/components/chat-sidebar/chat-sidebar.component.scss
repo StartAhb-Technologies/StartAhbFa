@@ -4,17 +4,9 @@
 
 .chat-module {
   position: fixed;
-
-  /*
-   * IMPORTANT:
-   * This starts BELOW your existing global navbar.
-   */
-  top: 60px;
-
+  top: 0;
   left: 0;
-
   right: 0;
-
   bottom: 0;
 
   display: flex;
@@ -36,7 +28,7 @@
 .chat-window-header {
   position: relative;
 
-  height: 40px;
+  height: 50px;
 
   min-height: 40px;
 
@@ -53,28 +45,6 @@
   box-sizing: border-box;
 
   border-bottom: 1px solid #d5d5d5;
-}
-
-
-/* =========================================================
-   LEFT APPLICATION ICON
-   ========================================================= */
-
-.window-app-area {
-  position: absolute;
-
-  left: 0;
-  top: 0;
-
-  height: 100%;
-
-  display: flex;
-
-  align-items: center;
-
-  padding-left: 8px;
-
-  box-sizing: border-box;
 }
 
 /* =========================================================
@@ -97,46 +67,6 @@
   align-items: center;
 
   gap: 2px;
-}
-/* =========================================================
-   APPLICATION ICON
-   ========================================================= */
-
-.window-app-button {
-  width: 42px;
-
-  height: 40px;
-
-  border: none;
-
-  background: transparent;
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  cursor: pointer;
-
-  padding: 0;
-}
-
-
-.window-app-button svg {
-  width: 22px;
-
-  height: 22px;
-
-  fill: none;
-
-  stroke: #222;
-
-  stroke-width: 1.6;
-
-  stroke-linecap: round;
-
-  stroke-linejoin: round;
 }
 
 
@@ -196,7 +126,7 @@
 .module-search {
   width: 360px;
 
-  height: 32px;
+  height: 35px;
 
   margin: 0;
 
@@ -212,7 +142,7 @@
 
   border: 1px solid #d5d5d5;
 
-  border-radius: 2px;
+  border-radius: 5px;
 }
 
 
@@ -559,4 +489,91 @@
     margin: 0 4px;
   }
 
+}
+
+/* =========================================================
+   CHAT HEADER RIGHT
+   ========================================================= */
+
+.chat-header-right {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  padding-right: 12px;
+}
+
+
+/* =========================================================
+   CHAT MODULE PROFILE
+   ========================================================= */
+
+.chat-module-profile {
+  width: 70px;
+  height: 35px;
+
+  border-radius: 50%;
+
+  background: #a9ddec;
+
+  color: #222;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  border-color: black;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  user-select: none;
+}
+
+
+/* =========================================================
+   HEADER SEPARATOR
+   ========================================================= */
+
+.header-separator {
+  width: 1px;
+  height: 22px;
+
+  background: #bdbdbd;
+
+  margin: 0 14px;
+}
+
+
+/* =========================================================
+   BACK BUTTON
+   ========================================================= */
+
+.chat-back-button {
+  border: none;
+
+  // background: transparent;
+
+  background-color: red;
+
+  width: 100%;
+
+  height: 80%;
+
+  color: white;
+
+  font-family: inherit;
+
+  font-size: 14px;
+
+  padding: 7px 10px;
+
+  cursor: pointer;
+
+  border-radius: 5px;
+}
+
+
+.chat-back-button:hover {
+  background: rgb(233, 15, 15);
 }
