@@ -71,6 +71,23 @@ export class BoardCalendarComponent
 
   currentDate = new Date();
 
+  months: string[] = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+];
+
+selectedMonthIndex = this.currentDate.getMonth();
+
 
   selectedDate: Date | null = null;
 
@@ -565,36 +582,57 @@ showViewMenu = false;
 
   previousMonth(): void {
 
-    this.currentDate =
-      new Date(
-        this.currentDate.getFullYear(),
-        this.currentDate.getMonth() - 1,
-        1
-      );
+  this.currentDate = new Date(
+    this.currentDate.getFullYear(),
+    this.currentDate.getMonth() - 1,
+    1
+  );
 
+  this.selectedMonthIndex = this.currentDate.getMonth();
 
-    this.generateCalendar();
+  this.generateCalendar();
+}
 
+  /* =========================================
+   SELECT MONTH
+========================================= */
+
+selectMonth(index: number): void {
+
+  if (index < 0 || index > 11) {
+    return;
   }
+
+  this.selectedMonthIndex = index;
+
+  this.currentDate = new Date(
+    this.currentDate.getFullYear(),
+    index,
+    1
+  );
+
+  this.selectedDate = null;
+
+  this.generateCalendar();
+}
 
 
   /* =========================================
      NEXT MONTH
   ========================================= */
 
-  nextMonth(): void {
+ nextMonth(): void {
 
-    this.currentDate =
-      new Date(
-        this.currentDate.getFullYear(),
-        this.currentDate.getMonth() + 1,
-        1
-      );
+  this.currentDate = new Date(
+    this.currentDate.getFullYear(),
+    this.currentDate.getMonth() + 1,
+    1
+  );
 
+  this.selectedMonthIndex = this.currentDate.getMonth();
 
-    this.generateCalendar();
-
-  }
+  this.generateCalendar();
+}
 
 
   /* =========================================
@@ -603,25 +641,20 @@ showViewMenu = false;
 
   goToToday(): void {
 
-    const today =
-      new Date();
+  const today = new Date();
 
+  this.currentDate = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    1
+  );
 
-    this.currentDate =
-      new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        1
-      );
+  this.selectedMonthIndex = today.getMonth();
 
+  this.selectedDate = new Date();
 
-    this.selectedDate =
-      new Date();
-
-
-    this.generateCalendar();
-
-  }
+  this.generateCalendar();
+}
 
 
   /* =========================================
