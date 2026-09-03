@@ -9,7 +9,7 @@ import { TaskDetailPanelComponent } from '../../task-detail-panel/task-detail-pa
 import { BacklogResponse, SprintGroup } from 'src/app/models/Board.model';
 import { TaskResponse } from 'src/app/models/Ticket.model';
 
-type ColumnKey = 'TO_DO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETE';
+type ColumnKey = 'OPEN' | 'TO_DO' | 'IN_PROGRESS' | 'IN_TESTING' | 'DONE';
 
 interface Column {
   key: ColumnKey;
@@ -25,8 +25,6 @@ interface Column {
   styleUrl: './active-sprints.component.scss'
 })
 export class ActiveSprintsComponent {
-
-  /** Only sprints currently in ACTIVE status — this is the whole point of this tab. */
   activeSprints$: Observable<SprintGroup[]> = this.boardContext.backlog$.pipe(
     map((backlog: BacklogResponse | null) => backlog ? backlog.sprints.filter(s => s.status === 'ACTIVE') : [])
   );
@@ -35,13 +33,19 @@ export class ActiveSprintsComponent {
 
   constructor(public boardContext: BoardContextService) {}
 
-  /** Builds the 4 Kanban columns for one active sprint from its flat task list. */
+  // Calculates the sum of all tasks across all columns in the active sprint(s)
+  getTotalTaskCount(activeSprints: SprintGroup[] | null): number {
+    if (!activeSprints) return 0;
+    return activeSprints.reduce((total, sprint) => total + sprint.tasks.length, 0);
+  }
+
   buildColumns(sprint: SprintGroup): Column[] {
     const columnDefs: { key: ColumnKey; label: string }[] = [
-      { key: 'TO_DO', label: 'To Do' },
+      { key: 'OPEN', label: 'Open' },
+      { key: 'TO_DO', label: 'TO_DO' },
       { key: 'IN_PROGRESS', label: 'In Progress' },
-      { key: 'IN_REVIEW', label: 'In Review' },
-      { key: 'COMPLETE', label: 'Complete' },
+      { key: 'IN_TESTING', label: 'In Testing' },
+      { key: 'DONE', label: 'Done' },
     ];
     return columnDefs.map(def => ({
       key: def.key,
@@ -51,7 +55,7 @@ export class ActiveSprintsComponent {
   }
 
   columnDropListIds(sprintId: number): string[] {
-    return ['TO_DO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETE'].map(s => `col-${sprintId}-${s}`);
+    return ['OPEN', 'TO_DO', 'IN_PROGRESS', 'IN_TESTING', 'DONE'].map(s => `col-${sprintId}-${s}`);
   }
 
   drop(event: CdkDragDrop<TaskResponse[]>, targetStatus: ColumnKey): void {
@@ -63,11 +67,6 @@ export class ActiveSprintsComponent {
     transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
     task.status = targetStatus;
     this.boardContext.updateStatus(task, targetStatus);
-  }
-
-  completeSprint(sprintId: number): void {
-    if (!confirm('Complete this sprint?')) return;
-    this.boardContext.completeSprint(sprintId);
   }
 
   getAssigneeInitials(userId?: number): string { return this.boardContext.getAssigneeInitials(userId); }

@@ -2,28 +2,59 @@
 
   <ng-container *ngIf="(activeSprints$ | async) as activeSprints">
 
+    <!-- TOP TOOLBAR -->
+    <div class="board-toolbar">
+      <div class="search-box">
+        <i class="material-icons search-icon">search</i>
+        <input type="text" placeholder="Search board or issues" />
+      </div>
+
+      <!-- AVATARS AND DYNAMIC TOTAL COUNT -->
+      <!-- AVATARS AND DYNAMIC TOTAL COUNT INSIDE CIRCLE -->
+      <div class="avatar-group">
+        <div class="avatar bg-orange" title="Alex Miller">AM</div>
+        <div class="avatar bg-green" title="Nina Patel">NP</div>
+        <div class="avatar bg-red" title="Sam Perez">SP</div>
+        <div class="avatar bg-purple" title="David Park">DP</div>
+
+        <!-- This now dynamically shows +0, +6, etc. based on the board tasks -->
+        <div class="avatar empty-count" title="Total Tasks">
+          +{{ getTotalTaskCount(activeSprints) }}
+        </div>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="filter-dropdowns">
+        <button class="filter-btn">Epic <i class="material-icons">expand_more</i></button>
+        <button class="filter-btn">Type <i class="material-icons">expand_more</i></button>
+        <button class="filter-btn">Label <i class="material-icons">expand_more</i></button>
+        <button class="clear-filters-btn">Clear filters</button>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
     <div class="empty-state" *ngIf="activeSprints.length === 0">
       <i class="material-icons empty-icon">directions_run</i>
       <h3>No active sprint</h3>
       <p>Start a sprint from the Backlogs tab to see it here as a Kanban board.</p>
     </div>
 
+    <!-- KANBAN BOARD -->
     <div class="sprint-kanban" *ngFor="let sprint of activeSprints">
-      <div class="kanban-header">
-        <h3>{{ sprint.name }}</h3>
-        <span class="dates" *ngIf="sprint.startDate && sprint.endDate">
-          {{ sprint.startDate | date:'d MMM' }} – {{ sprint.endDate | date:'d MMM' }}
-        </span>
-        <button class="btn-secondary-sm" (click)="completeSprint(sprint.sprintId)">Complete sprint</button>
-      </div>
-
       <div class="kanban-columns">
+
+        <!-- LOOPS THROUGH ALL 5 COLUMNS -->
         <div class="kanban-column" *ngFor="let column of buildColumns(sprint)">
+
+          <!-- COLUMN HEADER WITH INDIVIDUAL TASK COUNT -->
           <div class="column-header">
             <span class="column-title">{{ column.label }}</span>
-            <span class="column-count">{{ column.tasks.length }}</span>
+            <span class="column-count" [ngClass]="{'done-count': column.key === 'DONE'}">
+              {{ column.tasks.length }}
+            </span>
           </div>
 
+          <!-- COLUMN BODY & DRAG/DROP ZONE -->
           <div
             class="column-body"
             cdkDropList
@@ -32,13 +63,31 @@
             [cdkDropListConnectedTo]="columnDropListIds(sprint.sprintId)"
             (cdkDropListDropped)="drop($event, column.key)"
           >
+            <!-- TASK CARDS -->
             <div class="kanban-card" *ngFor="let task of column.tasks" cdkDrag [cdkDragData]="task" (click)="openTaskDetail(task)">
-              <span class="card-key" *ngIf="task.key">{{ task.key }}</span>
+              <span class="card-key">{{ task.key || 'TECH-000' }}</span>
               <p class="card-title">{{ task.title }}</p>
+
               <div class="card-footer">
-                <span class="card-points" *ngIf="task.storyPoints">{{ task.storyPoints }} pts</span>
-                <span class="card-avatar" [title]="getAssigneeName(task.assignedTo)">{{ getAssigneeInitials(task.assignedTo) }}</span>
+                <div class="card-tags">
+                  <span class="type-tag" [ngClass]="task.type?.toLowerCase() || 'task'">
+                     <i class="material-icons type-icon" *ngIf="task.type === 'Bug'">bug_report</i>
+                     <i class="material-icons type-icon" *ngIf="task.type === 'Story'">book</i>
+                     <i class="material-icons type-icon" *ngIf="task.type !== 'Bug' && task.type !== 'Story'">check_box</i>
+                     {{ task.type || 'Task' }}
+                  </span>
+                  <span class="priority-tag" [ngClass]="task.priority?.toLowerCase() || 'low'">
+                     {{ task.priority || 'Low' }}
+                  </span>
+                </div>
+                <span class="card-avatar" [title]="getAssigneeName(task.assignedTo)">
+                  {{ getAssigneeInitials(task.assignedTo) }}
+                </span>
               </div>
+            </div>
+
+            <div class="add-issue-btn" *ngIf="column.key !== 'OPEN' && column.key !== 'DONE'">
+              + Add issue
             </div>
 
             <div class="column-empty" *ngIf="column.tasks.length === 0">No items</div>
