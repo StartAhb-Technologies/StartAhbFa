@@ -1,66 +1,210 @@
+/* =====================================================
+   SIDE NAVIGATION
+===================================================== */
+
 .side-nav {
-  width: 240px;
-  background: #fafbfc;
+
+  width: 225px;
+
+  min-height: 100%;
+
+  background: #f7f8f9;
+
   border-right: 1px solid #e5e7eb;
-  height: 100%;
-  padding: 12px 8px;
-  box-sizing: border-box;
-  transition: width 0.18s ease;
-  overflow-x: hidden;
+
+  padding-top: 18px;
+
   flex-shrink: 0;
+
+  transition:
+    width 0.2s ease;
+
 }
+
+
+/* =====================================================
+   COLLAPSED
+===================================================== */
 
 .side-nav.collapsed {
-  width: 64px;
+
+  width: 70px;
+
 }
+
+
+/* =====================================================
+   LIST
+===================================================== */
 
 .nav-list {
+
   list-style: none;
+
   margin: 0;
+
   padding: 0;
+
 }
+
+
+/* =====================================================
+   NAV ITEM
+===================================================== */
+
+.nav-item {
+
+  margin: 0 10px 4px 10px;
+
+}
+
+
+/* =====================================================
+   NAV LINK
+===================================================== */
 
 .nav-link {
+
+  height: 58px;
+
+  padding:
+    0 16px;
+
   display: flex;
+
   align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  margin-bottom: 2px;
+
+  gap: 15px;
+
   border-radius: 6px;
-  color: #42526e;
+
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background 0.12s ease, color 0.12s ease;
 
-  &:hover {
-    background: #ebecf0;
-    color: #172b4d;
-  }
+  font-size: 15px;
 
-  &.active {
-    background: #e6f0ff;
-    color: #0052cc;
+  font-weight: 600;
 
-    .nav-icon {
-      color: #0052cc;
-    }
-  }
+  color: #172b4d;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease;
+
 }
+
+
+/* =====================================================
+   HOVER
+===================================================== */
+
+.nav-link:hover {
+
+  background: #ebedf0;
+
+}
+
+
+/* =====================================================
+   ACTIVE
+===================================================== */
+
+.nav-link.active {
+
+  background: #dfeee2;
+
+}
+
+
+/* =====================================================
+   ICON
+===================================================== */
 
 .nav-icon {
-  font-size: 20px;
-  color: #6b778c;
+
+  width: 22px;
+
+  height: 22px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  font-size: 23px;
+
   flex-shrink: 0;
+
 }
+
+
+/* =====================================================
+   LABEL
+===================================================== */
 
 .nav-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
 }
 
-.collapsed .nav-link {
+
+/* =====================================================
+   COLLAPSED NAV
+===================================================== */
+
+.side-nav.collapsed .nav-item {
+
+  margin-left: 8px;
+
+  margin-right: 8px;
+
+}
+
+
+.side-nav.collapsed .nav-link {
+
   justify-content: center;
-  padding: 10px 0;
+
+  padding:
+    0 10px;
+
+}
+
+
+.side-nav.collapsed .nav-icon {
+
+  margin: 0;
+
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 650px) {
+
+  .side-nav {
+
+    width: 70px;
+
+  }
+
+  .nav-link {
+
+    justify-content: center;
+
+    padding:
+      0 10px;
+
+  }
+
+  .nav-label {
+
+    display: none;
+
+  }
+
 }

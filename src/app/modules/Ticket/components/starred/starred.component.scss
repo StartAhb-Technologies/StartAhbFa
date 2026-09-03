@@ -1,41 +1,762 @@
-.placeholder-page {
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.starred-page {
+
+  width: 100%;
+
+  min-height: 100%;
+
+  background: #ffffff;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  color: #172b4d;
+
+}
+
+
+/* =========================================================
+   MAIN CONTENT
+========================================================= */
+
+.main-content {
+
+  width: 100%;
+
+  min-width: 0;
+
+  padding:
+    22px
+    18px
+    0
+    18px;
+
+  background: #ffffff;
+
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.top-header {
+
   display: flex;
-  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 13px;
+
+}
+
+
+.top-header h2 {
+
+  margin: 0;
+
+  font-size: 20px;
+
+  font-weight: 700;
+
+  color: #172b4d;
+
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+========================================================= */
+
+.close-btn {
+
+  width: 32px;
+
+  height: 32px;
+
+  border: none;
+
+  background: transparent;
+
+  color: #172b4d;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 4px;
+
+  padding: 0;
+
+}
+
+
+.close-btn .material-icons {
+
+  font-size: 21px;
+
+}
+
+
+.close-btn:hover {
+
+  background: #f1f2f4;
+
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+.search-container {
+
+  width: 100%;
+
+  height: 40px;
+
+  border:
+    1px solid
+    #b7bcc5;
+
+  border-radius: 6px;
+
+  display: flex;
+
+  align-items: center;
+
+  padding: 0 10px;
+
+  margin-bottom: 27px;
+
+  background: #ffffff;
+
+}
+
+
+.search-container:focus-within {
+
+  border-color: #4c9aff;
+
+  box-shadow:
+    0 0 0 1px
+    #4c9aff;
+
+}
+
+
+.search-icon {
+
+  width: 28px;
+
+  height: 28px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  margin-right: 5px;
+
+  color: #172b4d;
+
+}
+
+
+.search-icon .material-icons {
+
+  font-size: 21px;
+
+}
+
+
+.search-container input {
+
+  width: 100%;
+
+  height: 100%;
+
+  border: none;
+
+  outline: none;
+
+  font-size: 14px;
+
+  color: #172b4d;
+
+  background: transparent;
+
+}
+
+
+.search-container input::placeholder {
+
+  color: #6b778c;
+
+}
+
+
+/* =========================================================
+   LIST HEADER
+========================================================= */
+
+.list-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 12px;
+
+}
+
+
+.count {
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: #172b4d;
+
+}
+
+
+/* =========================================================
+   SORT
+========================================================= */
+
+.sort-wrapper {
+
+  position: relative;
+
+}
+
+
+.sort {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  border: none;
+
+  background: transparent;
+
+  color: #172b4d;
+
+  font-size: 13px;
+
+  cursor: pointer;
+
+  padding:
+    6px
+    8px;
+
+  border-radius: 5px;
+
+}
+
+
+.sort:hover {
+
+  background: #f4f5f7;
+
+}
+
+
+.sort .material-icons {
+
+  font-size: 17px;
+
+}
+
+
+.sort-icon {
+
+  font-size: 17px;
+
+}
+
+
+.arrow {
+
+  font-size: 17px;
+
+}
+
+
+/* =========================================================
+   LIST
+========================================================= */
+
+.starred-list {
+
+  width: 100%;
+
+}
+
+
+/* =========================================================
+   STARRED ITEM
+========================================================= */
+
+.starred-item {
+
+  min-height: 66px;
+
+  border-top:
+    1px solid
+    #e5e7eb;
+
+  display: flex;
+
+  align-items: center;
+
+  padding:
+    10px
+    5px;
+
+  gap: 12px;
+
+  position: relative;
+
+  transition:
+    background
+    0.15s
+    ease;
+
+}
+
+
+.starred-item:hover {
+
+  background: #f8f9fa;
+
+}
+
+
+/* =========================================================
+   STAR
+========================================================= */
+
+.item-star {
+
+  width: 28px;
+
+  height: 28px;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border: none;
+
+  background: transparent;
+
+  color: #b6b9be;
+
+  cursor: pointer;
+
+  padding: 0;
+
+  border-radius: 4px;
+
+}
+
+
+.item-star .material-icons {
+
+  font-size: 20px;
+
+}
+
+
+.item-star:hover {
+
+  color: #f2b01e;
+
+  background: #fff8e1;
+
+}
+
+
+.item-star.starred {
+
+  color: #f2b01e;
+
+}
+
+
+.item-star.starred:hover {
+
+  color: #d99b00;
+
+}
+
+
+/* =========================================================
+   ITEM TYPE ICON
+========================================================= */
+
+.item-type-icon {
+
+  width: 28px;
+
+  height: 28px;
+
+  flex-shrink: 0;
+
+  border-radius: 4px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+
+.item-type-icon .material-icons {
+
+  font-size: 17px;
+
+}
+
+
+/* =========================================================
+   BLUE ICON
+========================================================= */
+
+.blue-icon {
+
+  background: #dbeafe;
+
+  color: #2563eb;
+
+  border:
+    1px solid
+    #60a5fa;
+
+}
+
+
+/* =========================================================
+   GREEN STORY ICON
+========================================================= */
+
+.green-icon {
+
+  background: #21a366;
+
+  color: #ffffff;
+
+  border:
+    1px solid
+    #16803c;
+
+}
+
+
+/*
+  IMPORTANT:
+
+  Green Story icon screenshot laga
+  white bookmark icon.
+*/
+
+.green-icon .material-icons {
+
+  color: #ffffff;
+
+  font-size: 18px;
+
+}
+
+
+/* =========================================================
+   PURPLE ICON
+========================================================= */
+
+.purple-icon {
+
+  background: #e8d9ff;
+
+  color: #6d28d9;
+
+  border:
+    1px solid
+    #9b6de3;
+
+}
+
+
+/* =========================================================
+   ITEM CONTENT
+========================================================= */
+
+.item-content {
+
+  flex: 1;
+
+  min-width: 0;
+
+}
+
+
+.item-title {
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  color: #172b4d;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  margin-bottom: 5px;
+
+}
+
+
+.item-details {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  font-size: 12px;
+
+  color: #6b778c;
+
+}
+
+
+.separator {
+  display: flex;
+  align-items: center;
+}
+
+.separator .material-icons {
+  font-size: 5px;
+  color: #97a0af;
+}
+
+/* =========================================================
+   PROJECT WRAPPER
+========================================================= */
+
+.project-wrapper {
+
+  position: relative;
+
+  flex-shrink: 0;
+
+}
+/* =========================================================
+   PROJECT BUTTON
+========================================================= */
+.project-badge {
+  min-width: 170px;
+  height: 28px;
+  padding:
+    0
+    8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #f4f5f7;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #42526e;
+  cursor: pointer;
+}
+.project-badge:hover {
+  background: #ebedf0;
+}
+.project-badge .material-icons {
+  font-size: 15px;
+}
+.badge-icon {
+  color: #2167d5;
+}
+.project-arrow {
+  margin-left: auto;
+}
+/* =========================================================
+   MORE
+========================================================= */
+.more-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+.more-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #172b4d;
+  cursor: pointer;
+  display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  height: 100%;
-  min-height: 60vh;
-  color: #6b778c;
+  border-radius: 4px;
+  padding: 0;
 }
-
-.placeholder-icon {
-  font-size: 56px;
-  color: #c1c7d0;
-  margin-bottom: 12px;
+.more-btn .material-icons {
+  font-size: 19px;
 }
-
-.placeholder-title {
-  font-size: 20px;
-  font-weight: 700;
+.more-btn:hover {
+  background: #ebedf0;
+}
+/* =========================================================
+   DROPDOWN
+========================================================= */
+.dropdown-menu {
+  position: absolute;
+  z-index: 1000;
+  min-width: 170px;
+  padding: 5px;
+  background: #ffffff;
+  border:
+    1px solid
+    #dfe1e6;
+  border-radius: 6px;
+  box-shadow:
+    0 4px 12px
+    rgba(0, 0, 0, 0.15);
+}
+.dropdown-menu button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding:
+    8px
+    10px;
+  font-size: 13px;
   color: #172b4d;
-  margin: 0 0 8px;
+  cursor: pointer;
+  border-radius: 4px;
 }
-
-.placeholder-text {
-  font-size: 14px;
-  max-width: 420px;
-  line-height: 1.5;
-  margin: 0 0 16px;
+.dropdown-menu button:hover {
+  background: #f4f5f7;
 }
-
-.placeholder-tag {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: #e6f0ff;
+/* =========================================================
+   SORT MENU
+========================================================= */
+.sort-menu {
+  right: 0;
+  top: 36px;
+}
+/* =========================================================
+   PROJECT MENU
+========================================================= */
+.project-menu {
+  right: 0;
+  top: 33px;
+}
+/* =========================================================
+   MORE MENU
+========================================================= */
+.more-menu {
+  right: 0;
+  top: 32px;
+  min-width: 135px;
+}
+/* =========================================================
+   BOTTOM LINK
+========================================================= */
+.bottom-link {
+  width: 100%;
+  height: 55px;
+  border: none;
+  border-top:
+    1px solid
+    #e5e7eb;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 5px;
+  color: #172b4d;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.bottom-link:hover {
+  background: #f8f9fa;
+}
+.bottom-link.active {
   color: #0052cc;
-  padding: 4px 10px;
-  border-radius: 12px;
+  font-weight: 600;
+}
+.bottom-link .material-icons {
+  font-size: 18px;
+}
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+@media (max-width: 900px) {
+  .project-badge {
+    min-width: 145px;
+  }
+}
+@media (max-width: 700px) {
+  .project-wrapper {
+    display: none;
+  }
+  .main-content {
+    padding: 18px;
+  }
+}
+@media (max-width: 500px) {
+  .main-content {
+    padding: 15px;
+  }
+  .item-title {
+    font-size: 13px;
+  }
+  .item-details {
+    font-size: 11px;
+  }
 }
