@@ -1,54 +1,818 @@
 <div class="summary-tab" *ngIf="stats$ | async as stats">
 
-  <div class="stat-cards">
-    <div class="stat-card">
-      <span class="stat-value">{{ stats.totalTasks }}</span>
-      <span class="stat-label">Total work items</span>
+  <!-- =========================
+       TOP SUMMARY CARDS
+  ========================== -->
+
+  <div class="summary-cards">
+
+    <div class="summary-card">
+      <div class="card-icon completed-icon">
+        <span class="material-icons">check_circle</span>
+      </div>
+
+      <div class="card-content">
+        <span class="card-number">
+          {{ stats.completed }}
+        </span>
+
+        <span class="card-title">
+          Completed
+        </span>
+      </div>
     </div>
-    <div class="stat-card">
-      <span class="stat-value">{{ stats.sprintCount }}</span>
-      <span class="stat-label">Sprints</span>
+
+
+    <div class="summary-card">
+      <div class="card-icon updated-icon">
+        <span class="material-icons">update</span>
+      </div>
+
+      <div class="card-content">
+        <span class="card-number">
+          {{ stats.updated }}
+        </span>
+
+        <span class="card-title">
+          Updated
+        </span>
+      </div>
     </div>
-    <div class="stat-card">
-      <span class="stat-value">{{ stats.backlogCount }}</span>
-      <span class="stat-label">In backlog</span>
+
+
+    <div class="summary-card">
+      <div class="card-icon created-icon">
+        <span class="material-icons">add_circle_outline</span>
+      </div>
+
+      <div class="card-content">
+        <span class="card-number">
+          {{ stats.created }}
+        </span>
+
+        <span class="card-title">
+          Created
+        </span>
+      </div>
     </div>
-    <div class="stat-card">
-      <span class="stat-value">{{ stats.totalStoryPoints }}</span>
-      <span class="stat-label">Total story points</span>
+
+
+    <div class="summary-card">
+      <div class="card-icon due-icon">
+        <span class="material-icons">schedule</span>
+      </div>
+
+      <div class="card-content">
+        <span class="card-number">
+          {{ stats.dueSoon }}
+        </span>
+
+        <span class="card-title">
+          Due soon
+        </span>
+      </div>
     </div>
+
   </div>
 
-  <div class="active-sprint-banner" *ngIf="stats.activeSprintName">
-    <i class="material-icons">directions_run</i>
-    Currently active: <strong>{{ stats.activeSprintName }}</strong>
-  </div>
-  <div class="active-sprint-banner muted" *ngIf="!stats.activeSprintName">
-    <i class="material-icons">info_outline</i>
-    No sprint is currently active.
+
+  <!-- =========================
+      ACTIVE SPRINT
+  ========================== -->
+
+  <div
+    class="active-sprint"
+    *ngIf="stats.activeSprintName">
+
+    <span class="material-icons">
+      directions_run
+    </span>
+
+    <div>
+      <span class="sprint-label">
+        Active sprint
+      </span>
+
+      <strong>
+        {{ stats.activeSprintName }}
+      </strong>
+    </div>
+
   </div>
 
-  <h3 class="section-title">Status breakdown (all work items)</h3>
 
-  <div class="status-bar-row">
-    <span class="status-label">To Do</span>
-    <div class="bar-track"><div class="bar-fill todo" [style.width.%]="percent(stats.toDo, stats.totalTasks)"></div></div>
-    <span class="status-count">{{ stats.toDo }}</span>
-  </div>
-  <div class="status-bar-row">
-    <span class="status-label">In Progress</span>
-    <div class="bar-track"><div class="bar-fill progress" [style.width.%]="percent(stats.inProgress, stats.totalTasks)"></div></div>
-    <span class="status-count">{{ stats.inProgress }}</span>
-  </div>
-  <div class="status-bar-row">
-    <span class="status-label">In Review</span>
-    <div class="bar-track"><div class="bar-fill review" [style.width.%]="percent(stats.inReview, stats.totalTasks)"></div></div>
-    <span class="status-count">{{ stats.inReview }}</span>
-  </div>
-  <div class="status-bar-row">
-    <span class="status-label">Complete</span>
-    <div class="bar-track"><div class="bar-fill complete" [style.width.%]="percent(stats.complete, stats.totalTasks)"></div></div>
-    <span class="status-count">{{ stats.complete }}</span>
+  <!-- =========================
+       MAIN GRID
+  ========================== -->
+
+  <div class="dashboard-grid">
+
+
+    <!-- =========================
+         STATUS OVERVIEW
+    ========================== -->
+
+    <section class="dashboard-card status-card">
+
+      <div class="section-header">
+        <div>
+          <h2>Status overview</h2>
+
+          <p>
+            Current status of all work items
+          </p>
+        </div>
+      </div>
+
+
+      <div class="status-content">
+
+        <!-- Donut -->
+
+        <div class="donut-wrapper">
+
+          <div
+            class="donut"
+            [style.background]="
+              'conic-gradient(' +
+              '#36B37E 0 ' +
+              percent(stats.complete, stats.totalTasks) + '%, ' +
+
+              '#0052CC ' +
+              percent(stats.complete, stats.totalTasks) + '% ' +
+              percent(
+                stats.complete + stats.inProgress,
+                stats.totalTasks
+              ) + '%, ' +
+
+              '#6554C0 ' +
+              percent(
+                stats.complete + stats.inProgress,
+                stats.totalTasks
+              ) + '% ' +
+              percent(
+                stats.complete +
+                stats.inProgress +
+                stats.inReview,
+                stats.totalTasks
+              ) + '%, ' +
+
+              '#7A869A ' +
+              percent(
+                stats.complete +
+                stats.inProgress +
+                stats.inReview,
+                stats.totalTasks
+              ) + '% 100%' +
+              ')'
+            ">
+            
+            <div class="donut-center">
+
+              <strong>
+                {{ stats.totalTasks }}
+              </strong>
+
+              <span>
+                work items
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- Status legend -->
+
+        <div class="status-legend">
+
+          <div class="legend-item">
+
+            <span class="legend-dot todo"></span>
+
+            <span>
+              To Do
+            </span>
+
+            <strong>
+              {{ stats.toDo }}
+            </strong>
+
+          </div>
+
+
+          <div class="legend-item">
+
+            <span class="legend-dot progress"></span>
+
+            <span>
+              In Progress
+            </span>
+
+            <strong>
+              {{ stats.inProgress }}
+            </strong>
+
+          </div>
+
+
+          <div class="legend-item">
+
+            <span class="legend-dot review"></span>
+
+            <span>
+              In Review
+            </span>
+
+            <strong>
+              {{ stats.inReview }}
+            </strong>
+
+          </div>
+
+
+          <div class="legend-item">
+
+            <span class="legend-dot complete"></span>
+
+            <span>
+              Complete
+            </span>
+
+            <strong>
+              {{ stats.complete }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         BOARD INFORMATION
+    ========================== -->
+
+    <section class="dashboard-card">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>Board overview</h2>
+
+          <p>
+            Work currently available on this board
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="overview-list">
+
+        <div class="overview-row">
+
+          <div class="overview-icon">
+            <span class="material-icons">
+              view_kanban
+            </span>
+          </div>
+
+          <div class="overview-info">
+
+            <span>
+              Total work items
+            </span>
+
+            <strong>
+              {{ stats.totalTasks }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="overview-row">
+
+          <div class="overview-icon">
+            <span class="material-icons">
+              inventory_2
+            </span>
+          </div>
+
+          <div class="overview-info">
+
+            <span>
+              Backlog
+            </span>
+  
+
+            <strong>
+              {{ stats.backlogCount }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="overview-row">
+
+          <div class="overview-icon">
+            <span class="material-icons">
+              flag
+            </span>
+          </div>
+
+          <div class="overview-info">
+
+            <span>
+              Sprints
+            </span>
+
+            <strong>
+              {{ stats.sprintCount }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="overview-row">
+
+          <div class="overview-icon">
+            <span class="material-icons">
+              analytics
+            </span>
+          </div>
+
+          <div class="overview-info">
+
+            <span>
+              Story points
+            </span>
+
+            <strong>
+              {{ stats.totalStoryPoints }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         PRIORITY BREAKDOWN
+    ========================== -->
+
+    <section class="dashboard-card">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>Priority</h2>
+
+          <p>
+            Work items by priority
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="priority-list">
+
+        <div class="priority-row">
+
+          <div class="priority-name">
+            <span class="priority-icon highest">
+              !
+            </span>
+
+            Highest
+          </div>
+
+          <div class="priority-bar">
+
+            <div
+              class="priority-fill highest"
+              [style.width.%]="
+                priorityPercent(
+                  stats.highestPriority,
+                  stats
+                )
+              ">
+            </div>
+
+          </div>
+
+          <strong>
+            {{ stats.highestPriority }}
+          </strong>
+
+        </div>
+
+
+        <div class="priority-row">
+
+          <div class="priority-name">
+            <span class="priority-icon high">
+              ↑
+            </span>
+
+            High
+          </div>
+
+          <div class="priority-bar">
+
+            <div
+              class="priority-fill high"
+              [style.width.%]="
+                priorityPercent(
+                  stats.highPriority,
+                  stats
+                )
+              ">
+            </div>
+
+          </div>
+
+          <strong>
+            {{ stats.highPriority }}
+          </strong>
+
+        </div>
+
+
+        <div class="priority-row">
+
+          <div class="priority-name">
+            <span class="priority-icon medium">
+              →
+            </span>
+
+            Medium
+          </div>
+
+          <div class="priority-bar">
+
+            <div
+              class="priority-fill medium"
+              [style.width.%]="
+                priorityPercent(
+                  stats.mediumPriority,
+                  stats
+                )
+              ">
+            </div>
+
+          </div>
+
+          <strong>
+            {{ stats.mediumPriority }}
+          </strong>
+
+        </div>
+
+
+        <div class="priority-row">
+
+          <div class="priority-name">
+            <span class="priority-icon low">
+              ↓
+            </span>
+
+            Low
+          </div>
+
+          <div class="priority-bar">
+
+            <div
+              class="priority-fill low"
+              [style.width.%]="
+                priorityPercent(
+                  stats.lowPriority,
+                  stats
+                )
+              ">
+            </div>
+
+          </div>
+
+          <strong>
+            {{ stats.lowPriority }}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         TYPES OF WORK
+    ========================== -->
+
+    <section class="dashboard-card">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>Types of work</h2>
+
+          <p>
+            Distribution of work items
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="work-type-list"
+        *ngIf="stats.taskTypes.length > 0">
+
+        <div
+          class="work-type-row"
+          *ngFor="
+            let item of stats.taskTypes
+          ">
+
+          <div class="work-type-name">
+
+            <span class="material-icons">
+              task_alt
+            </span>
+
+            {{ item.type }}
+
+          </div>
+
+
+          <div class="work-type-bar">
+
+            <div
+              class="work-type-fill"
+              [style.width.%]="
+                typePercent(
+                  item.count,
+                  stats
+                )
+              ">
+            </div>
+
+          </div>
+
+
+          <strong>
+            {{ item.count }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="empty-state"
+        *ngIf="stats.taskTypes.length === 0">
+
+        No work items available.
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         RECENT ACTIVITY
+    ========================== -->
+
+    <section class="dashboard-card recent-card">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>Recent activity</h2>
+
+          <p>
+            Recently updated work items
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="activity-list"
+        *ngIf="stats.recentTasks.length > 0">
+
+        <div
+          class="activity-item"
+          *ngFor="
+            let task of stats.recentTasks
+          ">
+
+          <div class="activity-icon">
+
+            <span class="material-icons">
+              assignment
+            </span>
+
+          </div>
+
+
+          <div class="activity-content">
+
+            <strong>
+              {{ task.title || task.name || 'Untitled task' }}
+            </strong>
+
+            <span>
+
+              {{
+                task.status ||
+                'No status'
+              }}
+
+              <span
+                *ngIf="
+                  task.updatedAt ||
+                  task.updated_at
+                ">
+
+                · Updated
+                {{
+                  formatDate(
+                    task.updatedAt ||
+                    task.updated_at
+                  )
+                }}
+
+              </span>
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div
+        class="empty-state"
+        *ngIf="stats.recentTasks.length === 0">
+
+        No recent activity.
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         AUTOMATIONS
+    ========================== -->
+
+    <section class="dashboard-card automation-card">
+
+      <div class="automation-icon">
+
+        <span class="material-icons">
+          auto_awesome
+        </span>
+
+      </div>
+
+
+      <div class="automation-content">
+
+        <h2>
+          Agentic automations
+        </h2>
+
+        <p>
+          Automate repetitive work and keep your
+          board up to date with intelligent workflows.
+        </p>
+
+       <button
+  type="button"
+  class="automation-button"
+  (click)="openAutomations()">
+  Explore automations
+</button>
+
+      </div>
+
+    </section>
+
   </div>
 
+</div>
+
+<!-- Automations Modal -->
+<div
+  class="automation-modal-backdrop"
+  *ngIf="isAutomationsOpen"
+  (click)="closeAutomations()">
+
+  <div
+    class="automation-modal"
+    (click)="$event.stopPropagation()">
+
+    <div class="automation-modal-header">
+      <div>
+        <h2>Automations</h2>
+        <p>Create and manage your board automations.</p>
+      </div>
+
+      <button
+        type="button"
+        class="automation-close-button"
+        (click)="closeAutomations()"
+        aria-label="Close">
+        ×
+      </button>
+    </div>
+
+    <div class="automation-modal-body">
+
+      <div class="automation-option">
+        <div>
+          <h3>When a ticket is created</h3>
+          <p>Choose an action to perform automatically.</p>
+        </div>
+
+        <button
+          type="button"
+          class="automation-action-button">
+          Configure
+        </button>
+      </div>
+
+      <div class="automation-option">
+        <div>
+          <h3>When status changes</h3>
+          <p>Configure an action for ticket status changes.</p>
+        </div>
+
+        <button
+          type="button"
+          class="automation-action-button">
+          Configure
+        </button>
+      </div>
+
+      <div class="automation-option">
+        <div>
+          <h3>When a ticket is assigned</h3>
+          <p>Configure an action when a ticket is assigned.</p>
+        </div>
+
+        <button
+          type="button"
+          class="automation-action-button">
+          Configure
+        </button>
+      </div>
+
+    </div>
+
+    <div class="automation-modal-footer">
+      <button
+        type="button"
+        class="automation-cancel-button"
+        (click)="closeAutomations()">
+        Close
+      </button>
+    </div>
+
+  </div>
 </div>

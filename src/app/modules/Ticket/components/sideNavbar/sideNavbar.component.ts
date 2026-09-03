@@ -11,20 +11,49 @@ interface NavItem {
 @Component({
   selector: 'app-sideNavbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [
+    CommonModule,
+    RouterModule
+  ],
   templateUrl: './sideNavbar.component.html',
   styleUrl: './sideNavbar.component.scss'
 })
 export class SideNavbarComponent {
 
-  // Driven by TicketLayoutComponent via the collapse arrow in the top bar
   @Input() collapsed = false;
 
   navItems: NavItem[] = [
-    { label: 'For You', icon: 'person_outline', route: 'for-you' },
-    { label: 'Recent',  icon: 'history',        route: 'recent'  },
-    { label: 'Starred', icon: 'star_border',     route: 'starred' },
-    { label: 'Spaces',  icon: 'apps',            route: 'spaces'  },
-    { label: 'Boards',  icon: 'view_kanban',     route: 'boards'  },
+
+    {
+      label: 'For You',
+      icon: 'person_outline',
+      route: 'for-you'
+    },
+
+    {
+      label: 'Recent',
+      icon: 'history',
+      route: 'recent'
+    },
+
+    {
+      label: 'Starred',
+      icon: 'star_border',
+      route: 'starred'
+    },
+
+    {
+      label: 'Spaces',
+      icon: 'apps',
+      route: 'spaces'
+    },
+
+    {
+      label: 'Boards',
+      icon: 'view_kanban',
+      route: 'boards'
+    }
+
   ];
+
 }

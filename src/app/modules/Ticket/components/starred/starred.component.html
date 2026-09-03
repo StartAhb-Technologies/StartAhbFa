@@ -1,6 +1,258 @@
-<div class="placeholder-page">
-  <i class="material-icons placeholder-icon">star_border</i>
-  <h2 class="placeholder-title">Starred</h2>
-  <p class="placeholder-text">Boards, tickets, and spaces you've starred for quick access will show up here.</p>
-  <span class="placeholder-tag">Coming soon</span>
+<div class="starred-page">
+  <!-- =====================================================
+       MAIN CONTENT
+  ====================================================== -->
+  <main class="main-content">
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+    <div class="top-header">
+      <h2>
+        Starred
+      </h2>
+      <!-- CLOSE BUTTON -->
+      <button
+        type="button"
+        class="close-btn"
+        title="Close"
+        (click)="closeStarred()"
+      >
+        <i class="material-icons">
+          close
+        </i>
+      </button>
+    </div>
+    <!-- =====================================================
+         SEARCH
+    ====================================================== -->
+    <div class="search-container">
+      <span class="search-icon">
+        <i class="material-icons">
+          search
+        </i>
+      </span>
+      <input
+        type="text"
+        placeholder="Search starred items"
+        [(ngModel)]="searchText"
+      />
+    </div>
+    <!-- =====================================================
+         LIST HEADER
+    ====================================================== -->
+    <div class="list-header">
+      <!-- COUNT -->
+      <span class="count">
+        {{ filteredItems.length }}
+        starred items
+      </span>
+      <!-- SORT -->
+      <div class="sort-wrapper">
+        <button
+          type="button"
+          class="sort"
+          (click)="toggleSortMenu()"
+        >
+          <i class="material-icons sort-icon">
+            sort
+          </i>
+          <span>
+            {{ selectedSort }}
+          </span>
+          <i class="material-icons arrow">
+            expand_more
+          </i>
+        </button>
+        <!-- SORT DROPDOWN -->
+        <div
+          class="dropdown-menu sort-menu"
+          *ngIf="showSortMenu"
+        >
+          <button
+            type="button"
+            (click)="selectSort('Newest first')"
+          >
+            Newest first
+          </button>
+          <button
+            type="button"
+            (click)="selectSort('Oldest first')"
+          >
+          
+          </button>
+          <button
+            type="button"
+            (click)="selectSort('A - Z')"
+          >
+            A - Z
+          </button>
+          <button
+            type="button"
+            (click)="selectSort('Z - A')"
+          >
+            Z - A
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- =====================================================
+         STARRED LIST
+    ====================================================== -->
+    <div class="starred-list">
+      <!-- ===================================================
+           STARRED ITEM
+      ==================================================== -->
+      <div
+        class="starred-item"
+        *ngFor="let item of filteredItems"
+      >
+        <!-- =================================================
+             STAR BUTTON
+        ================================================== -->
+        <button
+          type="button"
+          class="item-star"
+          [class.starred]="item.isStarred"
+          (click)="toggleStar(item)"
+          [title]="
+            item.isStarred
+              ? 'Remove star'
+              : 'Add star'
+          "
+        >
+          <i class="material-icons">
+            {{
+              item.isStarred
+                ? 'star'
+                : 'star_border'
+            }}
+          </i>
+        </button>
+        <!-- =================================================
+             ISSUE TYPE ICON
+        ================================================== -->
+        <div
+          class="item-type-icon"
+          [ngClass]="item.iconClass"
+        >
+          <i class="material-icons">
+            {{ item.icon }}
+          </i>
+        </div>
+        <!-- =================================================
+             ITEM CONTENT
+        ================================================== -->
+        <div class="item-content">
+          <!-- TITLE -->
+          <div class="item-title">
+            {{ item.title }}
+          </div>
+          <!-- DETAILS -->
+          <div class="item-details">
+            <span>
+              {{ item.type }}
+            </span>
+           <span class="separator">
+  <i class="material-icons">
+    fiber_manual_record
+  </i>
+</span>
+            <span>
+              {{ item.id }}
+            </span>
+            <span class="separator">
+  <i class="material-icons">fiber_manual_record</i>
+</span>
+            <span>
+              {{ item.project }}
+            </span>
+          </div>
+        </div>
+        <div class="project-wrapper">
+          <button
+            type="button"
+            class="project-badge"
+            (click)="toggleProjectMenu()"
+          >
+            <i class="material-icons badge-icon">
+              add
+            </i>
+            <span>
+              {{ item.project }}
+            </span>
+            <i class="material-icons project-arrow">
+              expand_more
+            </i>
+          </button>
+          <div
+            class="dropdown-menu project-menu"
+            *ngIf="showProjectMenu"
+          >
+            <button
+              type="button"
+              (click)="selectProject('All Projects')"
+            >
+              All Projects
+            </button>
+            <button
+              type="button"
+              (click)="selectProject('Platform Assessments')"
+            >
+              Platform Assessments
+            </button>
+          </div>
+        </div>
+        <div class="more-wrapper">
+          <button
+            type="button"
+            class="more-btn"
+            title="More"
+            (click)="toggleMoreMenu(item.id)"
+          >
+            <i class="material-icons">
+              more_horiz
+            </i>
+          </button>
+          <div
+            class="dropdown-menu more-menu"
+            *ngIf="openMenuId === item.id"
+          >
+            <button
+              type="button"
+              (click)="viewItem(item)"
+            >
+              View item
+            </button>
+            <button
+              type="button"
+              (click)="removeStar(item)"
+            >
+              Remove star
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="bottom-link"
+      [class.active]="viewAllStarred"
+      (click)="toggleViewAllStarred()"
+    >
+      <i class="material-icons bottom-icon">
+        {{
+          viewAllStarred
+            ? 'list'
+            : 'view_list'
+        }}
+      </i>
+      <span>
+        {{
+          viewAllStarred
+            ? 'Show all items'
+            : 'View all starred items'
+        }}
+      </span>
+    </button>
+  </main>
 </div>

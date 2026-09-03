@@ -1,6 +1,644 @@
-<div class="placeholder-page">
-  <i class="material-icons placeholder-icon">person_outline</i>
-  <h2 class="placeholder-title">For You</h2>
-  <p class="placeholder-text">A personalized feed of what's relevant to you — recent activity, assigned work, and updates — will appear here.</p>
-  <span class="placeholder-tag">Coming soon</span>
+<div class="for-you-page">
+
+  <!-- =====================================================
+       RECOMMENDED SPACES
+       ===================================================== -->
+
+  <section class="recommended-spaces-section">
+
+    <div class="section-header">
+
+      <div class="recommended-title">
+        Recommended spaces
+      </div>
+
+      <button
+        type="button"
+        class="view-all-button"
+        (click)="viewAllSpaces()">
+
+        View all spaces
+
+      </button>
+
+    </div>
+
+
+    <!-- Recommended Space Cards -->
+
+    <div class="spaces-list">
+
+      <button
+        type="button"
+        class="space-card"
+        *ngFor="let space of recommendedSpaces"
+        (click)="openSpace(space.name)">
+
+        <span
+          class="space-icon"
+          [ngClass]="space.iconClass">
+
+          {{ space.initials }}
+
+        </span>
+
+        <span class="space-details">
+
+          <span class="space-name">
+            {{ space.name }}
+          </span>
+
+          <span class="space-type">
+            {{ space.type }}
+          </span>
+
+        </span>
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       FOR YOU SECTION
+       ===================================================== -->
+
+  <section class="for-you-section">
+
+    <h2 class="for-you-title">
+      For you
+    </h2>
+
+
+    <!-- ===================================================
+         ACTIVITY FILTER NAVIGATION
+         =================================================== -->
+
+    <nav
+      class="activity-filters"
+      aria-label="For You activity filters">
+
+      <button
+        *ngFor="let filter of activityFilters"
+        type="button"
+        class="filter-button"
+        [class.active]="selectedFilter === filter"
+        [attr.aria-selected]="selectedFilter === filter"
+        (click)="selectFilter(filter)">
+
+        <span class="filter-text">
+          {{ filter }}
+        </span>
+
+
+        <!-- Assigned to me count -->
+
+        <span
+          *ngIf="
+            filter === 'Assigned to me' &&
+            assignedToMeCount > 0
+          "
+          class="count-badge">
+
+          {{ assignedToMeCount }}
+
+        </span>
+
+      </button>
+
+    </nav>
+
+
+    <!-- ===================================================
+         ACTIVITY LIST
+         =================================================== -->
+
+    <div class="activity-container">
+
+      <!-- =================================================
+           IN THE LAST MONTH
+           ================================================= -->
+
+      <div class="activity-group">
+
+        <div class="activity-group-title">
+          In the last month
+        </div>
+
+
+        <!-- Activity rows -->
+
+        <div
+          *ngFor="let activity of filteredActivities"
+          class="activity-row"
+          (click)="openActivity(activity)">
+
+
+          <!-- =================================================
+               ISSUE TYPE ICON
+               ================================================= -->
+
+          <div
+            class="issue-type-icon"
+            [class.task-icon]="activity.type === 'Task'"
+            [class.story-icon]="activity.type === 'Story'">
+
+            <span class="material-icons issue-icon">
+
+              {{
+                activity.type === 'Task'
+                  ? 'check_box'
+                  : 'bookmark_border'
+              }}
+
+            </span>
+
+          </div>
+
+
+          <!-- =================================================
+               ISSUE TITLE + META
+               ================================================= -->
+
+          <div class="activity-content">
+
+            <div class="activity-title">
+              {{ activity.title }}
+            </div>
+
+
+            <div class="activity-meta">
+
+              <span class="activity-type">
+                {{ activity.type }}
+              </span>
+
+              <span class="meta-separator">
+                •
+              </span>
+
+              <span class="activity-key">
+                {{ activity.key }}
+              </span>
+
+              <span class="meta-separator">
+                •
+              </span>
+
+              <span class="activity-space">
+                {{ activity.space }}
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- =================================================
+               USER AVATAR STACK
+               ================================================= -->
+
+          <div class="activity-users">
+
+            <span
+              *ngFor="
+                let avatar of getVisibleAvatars(activity.avatars);
+                let avatarIndex = index
+              "
+              class="avatar avatar-with-name"
+              [ngClass]="getAvatarClass(avatarIndex)">
+
+              {{ avatar }}
+
+
+              <!-- Full name popup -->
+
+              <span class="avatar-name-popup">
+
+                {{ getAvatarName(avatar) }}
+
+              </span>
+
+            </span>
+
+
+            <!-- Overflow -->
+
+            <span
+              *ngIf="getAvatarOverflow(activity.avatars) > 0"
+              class="avatar overflow-avatar avatar-with-name">
+
+              +{{ getAvatarOverflow(activity.avatars) }}
+
+
+              <!-- Overflow names popup -->
+
+              <span class="avatar-name-popup overflow-name-popup">
+
+                {{ getOverflowAvatarNames(activity.avatars) }}
+
+              </span>
+
+            </span>
+
+          </div>
+
+
+          <!-- =================================================
+               DATE
+               ================================================= -->
+
+          <div class="activity-date">
+            {{ activity.date }}
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             EMPTY STATE
+             ================================================= -->
+
+        <div
+          *ngIf="filteredActivities.length === 0"
+          class="empty-activity">
+
+          No activities available for
+          <strong>{{ selectedFilter }}</strong>.
+
+        </div>
+
+
+        <!-- =================================================
+             MORE THAN A MONTH AGO
+             ================================================= -->
+
+        <div class="older-activity">
+
+          <button
+            type="button"
+            class="older-activity-button"
+            (click)="toggleOlderActivities()">
+
+            <span class="older-title">
+              More than a month ago
+            </span>
+
+            <span
+              class="older-arrow"
+              [class.expanded]="showOlderActivities">
+
+              <span class="material-icons">
+                keyboard_arrow_down
+              </span>
+
+            </span>
+
+          </button>
+
+
+          <!-- =================================================
+               EXPANDED OLDER ACTIVITIES
+               ================================================= -->
+
+          <div
+            *ngIf="showOlderActivities"
+            class="older-activity-list">
+
+
+            <div
+              *ngFor="let activity of filteredOlderActivities"
+              class="activity-row"
+              (click)="openActivity(activity)">
+
+
+              <!-- Issue icon -->
+
+              <div
+                class="issue-type-icon"
+                [class.task-icon]="activity.type === 'Task'"
+                [class.story-icon]="activity.type === 'Story'">
+
+                <span class="material-icons issue-icon">
+
+                  {{
+                    activity.type === 'Task'
+                      ? 'check_box'
+                      : 'bookmark_border'
+                  }}
+
+                </span>
+
+              </div>
+
+
+              <!-- Content -->
+
+              <div class="activity-content">
+
+                <div class="activity-title">
+                  {{ activity.title }}
+                </div>
+
+                <div class="activity-meta">
+
+                  <span class="activity-type">
+                    {{ activity.type }}
+                  </span>
+
+                  <span class="meta-separator">
+                    •
+                  </span>
+
+                  <span class="activity-key">
+                    {{ activity.key }}
+                  </span>
+
+                  <span class="meta-separator">
+                    •
+                  </span>
+
+                  <span class="activity-space">
+                    {{ activity.space }}
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <!-- Avatars -->
+
+              <div class="activity-users">
+
+                <span
+                  *ngFor="
+                    let avatar of getVisibleAvatars(activity.avatars);
+                    let avatarIndex = index
+                  "
+                  class="avatar avatar-with-name"
+                  [ngClass]="getAvatarClass(avatarIndex)">
+
+                  {{ avatar }}
+
+
+                  <span class="avatar-name-popup">
+
+                    {{ getAvatarName(avatar) }}
+
+                  </span>
+
+                </span>
+
+
+                <span
+                  *ngIf="getAvatarOverflow(activity.avatars) > 0"
+                  class="avatar overflow-avatar avatar-with-name">
+
+                  +{{ getAvatarOverflow(activity.avatars) }}
+
+
+                  <span class="avatar-name-popup overflow-name-popup">
+
+                    {{ getOverflowAvatarNames(activity.avatars) }}
+
+                  </span>
+
+                </span>
+
+              </div>
+
+
+              <!-- Date -->
+
+              <div class="activity-date">
+                {{ activity.date }}
+              </div>
+
+            </div>
+
+
+            <!-- No older records -->
+
+            <div
+              *ngIf="filteredOlderActivities.length === 0"
+              class="empty-older-activity">
+
+              No older activity available for
+              <strong>{{ selectedFilter }}</strong>.
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       ACTIVITY DETAILS POPUP
+       ===================================================== -->
+
+  <div
+    *ngIf="selectedActivity"
+    class="activity-modal-backdrop"
+    (click)="closeActivity()">
+
+
+    <div
+      class="activity-modal"
+      (click)="$event.stopPropagation()">
+
+
+      <!-- =================================================
+           POPUP HEADER
+           ================================================= -->
+
+      <div class="activity-modal-header">
+
+        <div class="activity-modal-heading">
+          Activity details
+        </div>
+
+
+        <button
+          type="button"
+          class="activity-modal-close"
+          (click)="closeActivity()">
+
+          <span class="material-icons">
+            close
+          </span>
+
+        </button>
+
+      </div>
+
+
+      <!-- =================================================
+           POPUP CONTENT
+           ================================================= -->
+
+      <div class="activity-modal-content">
+
+
+        <!-- Issue icon -->
+
+        <div
+          class="activity-modal-icon"
+          [class.task-icon]="selectedActivity.type === 'Task'"
+          [class.story-icon]="selectedActivity.type === 'Story'">
+
+          <span class="material-icons">
+
+            {{
+              selectedActivity.type === 'Task'
+                ? 'check_box'
+                : 'bookmark_border'
+            }}
+
+          </span>
+
+        </div>
+
+
+        <!-- Title -->
+
+        <div class="activity-modal-title">
+
+          {{ selectedActivity.title }}
+
+        </div>
+
+
+        <!-- Activity information -->
+
+        <div class="activity-modal-info">
+
+
+          <div class="activity-modal-info-row">
+
+            <span class="activity-modal-label">
+              Type
+            </span>
+
+            <span class="activity-modal-value">
+              {{ selectedActivity.type }}
+            </span>
+
+          </div>
+
+
+          <div class="activity-modal-info-row">
+
+            <span class="activity-modal-label">
+              Issue key
+            </span>
+
+            <span class="activity-modal-value">
+              {{ selectedActivity.key }}
+            </span>
+
+          </div>
+
+
+          <div class="activity-modal-info-row">
+
+            <span class="activity-modal-label">
+              Space
+            </span>
+
+            <span class="activity-modal-value">
+              {{ selectedActivity.space }}
+            </span>
+
+          </div>
+
+
+          <div class="activity-modal-info-row">
+
+            <span class="activity-modal-label">
+              Date
+            </span>
+
+            <span class="activity-modal-value">
+              {{ selectedActivity.date }}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- Assigned users -->
+
+        <div class="activity-modal-users-section">
+
+          <div class="activity-modal-label">
+            Assigned users
+          </div>
+
+
+          <div class="activity-modal-users">
+
+            <div
+              *ngFor="
+                let avatar of selectedActivity.avatars;
+                let avatarIndex = index
+              "
+              class="activity-modal-user">
+
+
+              <span
+                class="avatar activity-modal-avatar"
+                [ngClass]="getAvatarClass(avatarIndex)">
+
+                {{ avatar }}
+
+              </span>
+
+
+              <span class="activity-modal-user-name">
+
+                {{ getAvatarName(avatar) }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           POPUP FOOTER
+           ================================================= -->
+
+      <div class="activity-modal-footer">
+
+        <button
+          type="button"
+          class="activity-modal-done"
+          (click)="closeActivity()">
+
+          Close
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
 </div>

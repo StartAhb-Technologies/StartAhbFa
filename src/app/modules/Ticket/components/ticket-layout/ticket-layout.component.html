@@ -45,7 +45,11 @@
     </div>
 
     <div class="top-bar-right">
-      <button class="btn-create" routerLink="/layout/ticket/raise">
+      <button
+        type="button"
+        class="btn-create"
+        (click)="openCreateModal()"
+      >
         <i class="material-icons">add</i>
         Create
       </button>
@@ -82,5 +86,10 @@
     (closed)="closePanel()"
     (taskUpdated)="onTaskUpdated($event)"
   ></app-task-detail-panel>
+
+  <app-raise-ticket
+    *ngIf="showCreateModal"
+    (modalClosed)="closeModal()"
+  ></app-raise-ticket>
 
 </div>

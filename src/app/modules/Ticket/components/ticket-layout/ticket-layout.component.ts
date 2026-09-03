@@ -7,12 +7,13 @@ import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { TicketService, SearchResult } from 'src/app/core/services/Ticket/ticket.service';
 import { TaskDetailPanelComponent } from '../task-detail-panel/task-detail-panel.component';
 import { SideNavbarComponent } from '../sideNavbar/sideNavbar.component';
+import { RaiseTicketComponent } from '../raise-ticket/raise-ticket.component';
 import { TaskResponse } from 'src/app/models/Ticket.model';
 
 @Component({
   selector: 'app-ticket-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, RouterOutlet, FormsModule, TaskDetailPanelComponent, SideNavbarComponent],
+  imports: [CommonModule, RouterModule, RouterOutlet, FormsModule, TaskDetailPanelComponent, SideNavbarComponent, RaiseTicketComponent],
   templateUrl: './ticket-layout.component.html',
   styleUrls: ['./ticket-layout.component.scss']
 })
@@ -27,6 +28,7 @@ export class TicketLayoutComponent {
 
   // NEW — controls the collapse arrow next to the workspace name in the top bar
   sidebarCollapsed = false;
+  showCreateModal = false;
 
   private searchSubject = new Subject<string>();
 
@@ -91,6 +93,13 @@ export class TicketLayoutComponent {
   }
 
   closePanel(): void { this.selectedTask = null; }
+  openCreateModal(): void {
+    this.showCreateModal = true;
+  }
+
+  closeModal(): void {
+    this.showCreateModal = false;
+  }
 
   onTaskUpdated(updated: TaskResponse): void {
     this.selectedTask = updated;

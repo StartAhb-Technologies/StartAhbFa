@@ -1,46 +1,292 @@
-<div class="lists-tab">
+<div class="lists-tab" (click)="closeMenus()">
+  <div class="lists-toolbar" (click)="$event.stopPropagation()">
+    <div class="toolbar-main">
+      <label class="lists-search" aria-label="Search work items">
+        <span class="material-icons">search</span>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (ngModelChange)="onSearch()"
+          placeholder="Search work"
+          autocomplete="off" />
+      </label>
 
-  <div class="filter-bar">
-    <div class="search-box">
-      <i class="material-icons">search</i>
-      <input type="text" placeholder="Search all items" [(ngModel)]="searchText" />
+      <div class="user-filter-group" *ngIf="quickUsers.length">
+        <button
+          *ngFor="let user of quickUsers; trackBy: trackByUserId"
+          type="button"
+          class="toolbar-avatar"
+          [class.active]="selectedAssigneeId === user.id"
+          [title]="user.name"
+          (click)="setUserFilter(user.id)">
+          {{ user.initials }}
+        </button>
+
+        <span
+          class="toolbar-avatar overflow"
+          *ngIf="overflowUserCount > 0"
+          [title]="overflowUserCount + ' additional users'">
+          +{{ overflowUserCount > 40 ? 40 : overflowUserCount }}
+        </span>
+      </div>
+
+      <!-- ASSIGNEE -->
+      <div class="filter-wrap">
+        <button type="button" class="filter-button" [class.selected]="selectedAssigneeId !== null" (click)="toggleFilter('assignee')">
+          Assignee
+          <span class="material-icons">expand_more</span>
+        </button>
+        <div class="filter-menu" *ngIf="openFilter === 'assignee'" (click)="$event.stopPropagation()">
+          <button type="button" [class.checked]="selectedAssigneeId === null" (click)="setAssignee(null)">All assignees</button>
+          <button type="button" [class.checked]="selectedAssigneeId === 0" (click)="setAssignee(0)">
+            <span class="menu-avatar">?</span>Unassigned
+          </button>
+          <button *ngFor="let user of assigneeOptions; trackBy: trackByUserId" type="button" [class.checked]="selectedAssigneeId === user.id" (click)="setAssignee(user.id)">
+            <span class="menu-avatar">{{ user.initials }}</span>{{ user.name }}
+          </button>
+        </div>
+      </div>
+
+      <!-- REPORTER -->
+      <div class="filter-wrap">
+        <button type="button" class="filter-button" [class.selected]="selectedReporterId !== null" (click)="toggleFilter('reporter')">
+          Reporter
+          <span class="material-icons">expand_more</span>
+        </button>
+        <div class="filter-menu" *ngIf="openFilter === 'reporter'" (click)="$event.stopPropagation()">
+          <button type="button" [class.checked]="selectedReporterId === null" (click)="setReporter(null)">All reporters</button>
+          <button *ngFor="let user of reporterOptions; trackBy: trackByUserId" type="button" [class.checked]="selectedReporterId === user.id" (click)="setReporter(user.id)">
+            <span class="menu-avatar">{{ user.initials }}</span>{{ user.name }}
+          </button>
+        </div>
+      </div>
+
+      <!-- PRIORITY -->
+      <div class="filter-wrap">
+        <button type="button" class="filter-button" [class.selected]="!!selectedPriority" (click)="toggleFilter('priority')">
+          Priority
+          <span class="material-icons">expand_more</span>
+        </button>
+        <div class="filter-menu" *ngIf="openFilter === 'priority'" (click)="$event.stopPropagation()">
+          <button type="button" [class.checked]="!selectedPriority" (click)="setPriority('')">All priorities</button>
+          <button *ngFor="let option of priorityOptions; trackBy: trackByOptionValue" type="button" [class.checked]="selectedPriority === option.value" (click)="setPriority(option.value)">
+            <span class="priority-icon" [ngClass]="'priority-' + priorityClass(option.value)"></span>
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- STATUS -->
+      <div class="filter-wrap">
+        <button type="button" class="filter-button" [class.selected]="!!selectedStatus" (click)="toggleFilter('status')">
+          Status
+          <span class="material-icons">expand_more</span>
+        </button>
+        <div class="filter-menu" *ngIf="openFilter === 'status'" (click)="$event.stopPropagation()">
+          <button type="button" [class.checked]="!selectedStatus" (click)="setStatus('')">All statuses</button>
+          <button *ngFor="let option of statusOptions; trackBy: trackByOptionValue" type="button" [class.checked]="selectedStatus === option.value" (click)="setStatus(option.value)">
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- MORE -->
+      <div class="filter-wrap">
+        <button type="button" class="filter-button" [class.selected]="groupBy !== 'none'" (click)="toggleMore()">
+          More
+          <span class="material-icons">expand_more</span>
+        </button>
+
+        <div class="more-menu" *ngIf="showMoreMenu" (click)="$event.stopPropagation()">
+          <div class="menu-section-title">Group</div>
+          <button type="button" [class.checked]="groupBy === 'none'" (click)="setGroupBy('none')">No grouping</button>
+          <button type="button" [class.checked]="groupBy === 'status'" (click)="setGroupBy('status')">Group by Status</button>
+          <button type="button" [class.checked]="groupBy === 'assignee'" (click)="setGroupBy('assignee')">Group by Assignee</button>
+          <button type="button" [class.checked]="groupBy === 'reporter'" (click)="setGroupBy('reporter')">Group by Reporter</button>
+
+          <div class="menu-divider"></div>
+          <div class="menu-section-title">Columns</div>
+          <button type="button" [class.checked]="showColumns.assignee" (click)="toggleColumn('assignee')">
+            <span class="material-icons menu-check">{{ showColumns.assignee ? 'check' : 'remove' }}</span> Assignee
+          </button>
+          <button type="button" [class.checked]="showColumns.reporter" (click)="toggleColumn('reporter')">
+            <span class="material-icons menu-check">{{ showColumns.reporter ? 'check' : 'remove' }}</span> Reporter
+          </button>
+          <button type="button" [class.checked]="showColumns.priority" (click)="toggleColumn('priority')">
+            <span class="material-icons menu-check">{{ showColumns.priority ? 'check' : 'remove' }}</span> Priority
+          </button>
+          <button type="button" [class.checked]="showColumns.status" (click)="toggleColumn('status')">
+            <span class="material-icons menu-check">{{ showColumns.status ? 'check' : 'remove' }}</span> Status
+          </button>
+
+          <div class="menu-divider"></div>
+          <button type="button" (click)="clearFilters()">Clear filters</button>
+        </div>
+      </div>
+
+      <button
+        *ngIf="activeFilterCount > 0"
+        type="button"
+        class="clear-filters-link"
+        (click)="clearFilters()">
+        Clear filters
+      </button>
     </div>
-    <select class="status-filter" [(ngModel)]="statusFilter">
-      <option value="">All statuses</option>
-      <option value="TO_DO">To Do</option>
-      <option value="IN_PROGRESS">In Progress</option>
-      <option value="IN_REVIEW">In Review</option>
-      <option value="COMPLETE">Complete</option>
-    </select>
   </div>
 
-  <ng-container *ngIf="allTasks$ | async as allTasks">
-    <div class="table-head">
-      <span class="col-key">Key</span>
-      <span class="col-summary">Summary</span>
-      <span class="col-status">Status</span>
-      <span class="col-points">Points</span>
-      <span class="col-assignee">Assignee</span>
+  <div class="list-card">
+    <div class="table-scroll">
+      <table class="lists-table">
+        <thead>
+          <tr>
+            <th class="checkbox-column">
+              <input
+                type="checkbox"
+                [checked]="allCurrentPageSelected"
+                [indeterminate]="someCurrentPageSelected"
+                (click)="$event.stopPropagation()"
+                (change)="toggleAllCurrentPage()" />
+            </th>
+            <th class="work-item-column">Work Item</th>
+            <th *ngIf="showColumns.assignee">Assignee</th>
+            <th *ngIf="showColumns.reporter">Reporter</th>
+            <th *ngIf="showColumns.priority">Priority</th>
+            <th *ngIf="showColumns.status">Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <ng-container *ngFor="let group of groupedTasks; trackBy: trackByGroup">
+            <tr class="group-row" *ngIf="group.label">
+              <td [attr.colspan]="2 + (showColumns.assignee ? 1 : 0) + (showColumns.reporter ? 1 : 0) + (showColumns.priority ? 1 : 0) + (showColumns.status ? 1 : 0)">
+                <span class="material-icons">expand_more</span>
+                {{ group.label }}
+                <span class="group-count">{{ group.tasks.length }}</span>
+              </td>
+            </tr>
+
+            <tr *ngFor="let task of group.tasks; trackBy: trackByTaskId" class="task-row">
+              <td class="checkbox-column" (click)="$event.stopPropagation()">
+                <input type="checkbox" [checked]="selectedIds.has(task.id)" (change)="toggleRow(task.id)" />
+              </td>
+
+              <td class="work-item-cell" (click)="openTaskDetail(task)">
+                <span class="task-type-icon" [ngClass]="'type-' + typeClass(task.type)" [title]="task.type">
+                  <span class="material-icons">{{ taskTypeIcon(task.type) }}</span>
+                </span>
+                <span class="task-key">{{ task.key || ('#' + task.id) }}</span>
+                <span class="task-title" [title]="task.title">{{ task.title }}</span>
+              </td>
+
+              <td *ngIf="showColumns.assignee" class="person-cell">
+                <div class="person-wrap" *ngIf="task.assignedTo; else unassignedTpl">
+                  <span class="person-avatar">{{ assigneeInitials(task.assignedTo) }}</span>
+                  <span>{{ assigneeName(task.assignedTo) }}</span>
+                </div>
+                <ng-template #unassignedTpl>
+                  <div class="person-wrap muted-person">
+                    <span class="person-avatar unassigned-avatar"><span class="material-icons">person_outline</span></span>
+                    <span>Unassigned</span>
+                  </div>
+                </ng-template>
+              </td>
+
+              <td *ngIf="showColumns.reporter" class="person-cell">
+                <div class="person-wrap">
+                  <span class="person-avatar reporter-avatar">{{ reporterInitials(task.createdBy) }}</span>
+                  <span>{{ reporterName(task.createdBy) }}</span>
+                </div>
+              </td>
+
+              <td *ngIf="showColumns.priority" class="priority-cell">
+                <span class="priority-indicator" [ngClass]="'priority-' + priorityClass(task.priority)"></span>
+                <span>{{ priorityLabel(task.priority) }}</span>
+              </td>
+
+              <td *ngIf="showColumns.status" class="status-cell" (click)="$event.stopPropagation()">
+                <select
+                  class="status-select"
+                  [ngClass]="statusClass(task.status)"
+                  [ngModel]="task.status"
+                  (ngModelChange)="changeStatus(task, $event)">
+                  <option *ngFor="let option of statusOptions" [value]="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+              </td>
+            </tr>
+          </ng-container>
+
+          <tr *ngIf="!paginatedTasks.length">
+            <td [attr.colspan]="2 + (showColumns.assignee ? 1 : 0) + (showColumns.reporter ? 1 : 0) + (showColumns.priority ? 1 : 0) + (showColumns.status ? 1 : 0)" class="empty-list">
+              <span class="material-icons">search_off</span>
+              <strong>Nothing matches your filters</strong>
+              <span>Try a different search or clear the active filters.</span>
+              <button type="button" class="empty-clear" (click)="clearFilters()">Clear filters</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <div class="empty-row" *ngIf="filtered(allTasks).length === 0">No items match your filters.</div>
+    <div class="list-footer">
+      <div class="footer-left">
+        <button type="button" class="create-link" (click)="startCreate()">
+          <span class="material-icons">add</span>
+          Create
+        </button>
+        <span class="selected-count" *ngIf="selectedIds.size">{{ selectedIds.size }} selected</span>
+      </div>
 
-    <div class="table-row" *ngFor="let task of filtered(allTasks)" (click)="openTaskDetail(task)">
-      <span class="col-key">{{ task.key || ('#' + task.id) }}</span>
-      <span class="col-summary">{{ task.title }}</span>
-      <span class="col-status"><span class="status-pill" [ngClass]="statusBadgeClass(task.status)">{{ task.status }}</span></span>
-      <span class="col-points">{{ task.storyPoints ?? '—' }}</span>
-      <span class="col-assignee">
-        <span class="avatar-btn" [title]="getAssigneeName(task.assignedTo)">{{ getAssigneeInitials(task.assignedTo) }}</span>
-      </span>
+      <div class="pagination">
+        <span>{{ rangeStart }}–{{ rangeEnd }} of {{ filteredTasks.length }}</span>
+        <button type="button" class="page-button" [disabled]="currentPage === 1" (click)="changePage(-1)" title="Previous page">
+          <span class="material-icons">chevron_left</span>
+        </button>
+        <button type="button" class="page-button" [disabled]="currentPage === totalPages" (click)="changePage(1)" title="Next page">
+          <span class="material-icons">chevron_right</span>
+        </button>
+        <button type="button" class="refresh-button" [class.spinning]="isRefreshing" (click)="refresh()" title="Refresh list">
+          <span class="material-icons">refresh</span>
+        </button>
+      </div>
     </div>
-  </ng-container>
+  </div>
+
+  <!-- Quick create uses the existing board-scoped BoardContextService API. -->
+  <div class="create-overlay" *ngIf="showCreate" (click)="cancelCreate()">
+    <div class="quick-create-card" (click)="$event.stopPropagation()">
+      <div class="quick-create-header">
+        <div>
+          <h3>Create work item</h3>
+          <p>Creates a new ticket in the current board backlog.</p>
+        </div>
+        <button type="button" class="close-create" (click)="cancelCreate()" title="Close">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <label>Summary</label>
+      <input
+        class="quick-create-input"
+        [(ngModel)]="createTitle"
+        (keyup.enter)="createTask()"
+        placeholder="What needs to be done?"
+        maxlength="250" />
+
+      <div class="quick-create-actions">
+        <button type="button" class="secondary-action" (click)="cancelCreate()">Cancel</button>
+        <button type="button" class="primary-action" [disabled]="!createTitle.trim() || isCreating" (click)="createTask()">
+          {{ isCreating ? 'Creating…' : 'Create' }}
+        </button>
+      </div>
+    </div>
+  </div>
 
   <app-task-detail-panel
     *ngIf="selectedTask"
     [task]="selectedTask"
     (closed)="closeTaskDetail()"
-    (taskUpdated)="onTaskUpdatedFromPanel($event)"
-  ></app-task-detail-panel>
-
+    (taskUpdated)="onTaskUpdatedFromPanel($event)">
+  </app-task-detail-panel>
 </div>
