@@ -1,62 +1,399 @@
 <div class="spaces-page">
-  <!-- Page Header -->
+
+  <!-- ================= HEADER ================= -->
+
   <header class="spaces-header">
+
     <div class="header-titles">
+
       <h2>Spaces</h2>
-      <p>Organize your teams and projects into dedicated workspaces</p>
+
+      <p>
+        Organize your teams and projects into dedicated workspaces
+      </p>
+
     </div>
-    <button class="btn-create">+ Create Space</button>
+
+    <!-- TOP CREATE BUTTON -->
+
+    <button
+      type="button"
+      class="btn-create"
+      (click)="openCreateSpace()">
+
+      <span class="plus-symbol">+</span>
+
+      Create Space
+
+    </button>
+
   </header>
 
-  <!-- Spaces Grid -->
+
+  <!-- ================= ERROR MESSAGE ================= -->
+
+  <div
+    class="message error-message"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- ================= SPACES GRID ================= -->
+
   <div class="spaces-grid">
-    
-    <!-- Generated Cards -->
-    <div class="space-card" *ngFor="let space of spaces">
+
+
+    <!-- ================= SPACE CARD ================= -->
+
+    <div
+      class="space-card"
+      *ngFor="let space of spaces; let i = index"
+      (click)="openSpace(space)">
+
+
+      <!-- CARD HEADER -->
+
       <div class="card-header">
-        <div class="space-icon" [style.backgroundColor]="space.iconColor">
-          {{ space.initial }}
+
+
+        <!-- SPACE ICON -->
+
+        <div
+          class="space-icon"
+          [style.backgroundColor]="space.color">
+
+          {{ space.icon }}
+
         </div>
+
+
+        <!-- SPACE INFORMATION -->
+
         <div class="space-info">
-          <h3>{{ space.title }}</h3>
-          <span class="meta">{{ space.projectsCount }} projects &bull; {{ space.membersCount }} members</span>
+
+          <h3>
+            {{ space.name }}
+          </h3>
+
+          <span class="meta">
+
+            {{ space.projectCount }} projects
+
+            <span class="separator">•</span>
+
+            {{ space.memberCount }} members
+
+          </span>
+
         </div>
-        <button class="btn-more">
-          <!-- SVG for 3 dots icon -->
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="1"></circle>
-            <circle cx="12" cy="5" r="1"></circle>
-            <circle cx="12" cy="19" r="1"></circle>
-          </svg>
-        </button>
+
+
+        <!-- ================= THREE DOTS ================= -->
+
+        <div class="context-wrapper">
+
+
+          <button
+            type="button"
+            class="btn-more"
+            aria-label="Space actions"
+            (click)="
+              toggleContextMenu($event, space.id)
+            ">
+
+            ⋮
+
+          </button>
+
+
+          <!-- ================= CONTEXT MENU ================= -->
+
+          <div
+            class="context-menu"
+            *ngIf="openMenuId === space.id"
+            (click)="$event.stopPropagation()">
+
+
+            <!-- EDIT -->
+
+            <button
+              type="button"
+              class="menu-item"
+              (click)="editSpace($event, space)">
+
+              <span class="menu-icon">
+                ✎
+              </span>
+
+              <span>
+                Edit space
+              </span>
+
+            </button>
+
+
+            <!-- MANAGE MEMBERS -->
+
+            <button
+              type="button"
+              class="menu-item"
+              (click)="manageMembers($event, space)">
+
+              <span class="menu-icon">
+                ♙
+              </span>
+
+              <span>
+                Manage members
+              </span>
+
+            </button>
+
+
+            <!-- DIVIDER -->
+
+            <div class="menu-divider"></div>
+
+
+            <!-- ARCHIVE -->
+
+            <button
+              type="button"
+              class="menu-item archive-item"
+              (click)="archiveSpace($event, space)">
+
+              <span class="menu-icon">
+                ▣
+              </span>
+
+              <span>
+                Archive space
+              </span>
+
+            </button>
+
+          </div>
+
+        </div>
+
       </div>
+
+
+      <!-- ================= CARD BODY ================= -->
 
       <div class="card-body">
-        <p>{{ space.description }}</p>
+
+        <p>
+          {{ space.description }}
+        </p>
+
       </div>
+
+
+      <!-- ================= CARD FOOTER ================= -->
 
       <div class="card-footer">
+
         <div class="avatars">
-          <span class="avatar" *ngFor="let member of space.members" [style.backgroundColor]="member.color">
-            {{ member.initials }}
+
+
+          <!-- MEMBER AVATARS -->
+
+          <span
+            class="avatar"
+            *ngFor="let member of space.members"
+            [style.backgroundColor]="
+              getAvatarColor(member)
+            "
+            [title]="member.initials">
+
+            {{ getInitials(member.initials) }}
+
           </span>
-          <span class="avatar extra" *ngIf="space.extraMembers">
-            +{{ space.extraMembers }}
+
+
+          <!-- EXTRA MEMBERS -->
+
+          <span
+            class="avatar extra"
+            *ngIf="overflowCount(space) > 0">
+
+            +{{ overflowCount(space) }}
+
           </span>
+
         </div>
+
       </div>
+
     </div>
 
-    <!-- Empty State / Create Space Card -->
-    <div class="space-card create-card">
-      <button class="btn-create-inline">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-        Create Space
+
+    <!-- ================= CREATE SPACE CARD ================= -->
+
+    <div
+      class="space-card create-card"
+      (click)="openCreateSpace()">
+
+
+      <button
+        type="button"
+        class="btn-create-inline">
+
+        <span class="plus-icon">
+          +
+        </span>
+
+        <span>
+          Create Space
+        </span>
+
       </button>
+
     </div>
 
   </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- CREATE SPACE MODAL                                -->
+<!-- ================================================= -->
+
+<div
+  class="modal-overlay"
+  *ngIf="showCreateModal"
+  (click)="closeCreateSpace()">
+
+
+  <div
+    class="create-modal"
+    (click)="$event.stopPropagation()">
+
+
+    <!-- MODAL HEADER -->
+
+    <div class="modal-header">
+
+      <div>
+
+        <h2>Create Space</h2>
+
+        <p>
+          Create a dedicated workspace for your team.
+        </p>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="close-button"
+        (click)="closeCreateSpace()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <!-- MODAL FORM -->
+
+    <form
+      (ngSubmit)="createSpace()">
+
+
+      <!-- SPACE NAME -->
+
+      <div class="form-group">
+
+        <label>
+          Space Name
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="newSpace.name"
+          name="title"
+          placeholder="Enter space name"
+          required>
+
+      </div>
+
+
+      <!-- DESCRIPTION -->
+
+      <div class="form-group">
+
+        <label>
+          Description
+        </label>
+
+        <textarea
+          [(ngModel)]="newSpace.description"
+          name="description"
+          rows="4"
+          placeholder="Enter space description">
+        </textarea>
+
+      </div>
+
+
+      <!-- COLOR -->
+
+      <div class="form-group">
+
+        <label>
+          Space Color
+        </label>
+
+        <div class="color-selection">
+
+          <input
+            type="color"
+            [(ngModel)]="newSpace.color"
+            name="iconColor">
+
+          <span>
+            {{ newSpace.color }}
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- MODAL FOOTER -->
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="closeCreateSpace()">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="submit"
+          class="btn-save">
+
+          Create Space
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
 </div>
