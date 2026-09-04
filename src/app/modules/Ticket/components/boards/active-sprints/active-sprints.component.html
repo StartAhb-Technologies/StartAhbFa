@@ -70,13 +70,13 @@
 
               <div class="card-footer">
                 <div class="card-tags">
-                  <span class="type-tag" [ngClass]="task.type?.toLowerCase() || 'task'">
+                  <span class="type-tag" [ngClass]="task.type.toLowerCase() || 'task'">
                      <i class="material-icons type-icon" *ngIf="task.type === 'Bug'">bug_report</i>
                      <i class="material-icons type-icon" *ngIf="task.type === 'Story'">book</i>
                      <i class="material-icons type-icon" *ngIf="task.type !== 'Bug' && task.type !== 'Story'">check_box</i>
                      {{ task.type || 'Task' }}
                   </span>
-                  <span class="priority-tag" [ngClass]="task.priority?.toLowerCase() || 'low'">
+                  <span class="priority-tag" [ngClass]="task.priority.toLowerCase() || 'low'">
                      {{ task.priority || 'Low' }}
                   </span>
                 </div>
