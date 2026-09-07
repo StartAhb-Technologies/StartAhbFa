@@ -13,7 +13,7 @@ import {
   MeetingStatus
 } from 'src/app/models/MeetingDto.model';
 
-import { ScheduleMeetingComponent } from '../schedule-meeting/schedule-meeting.component';
+// import { ScheduleMeetingComponent } from '../schedule-meeting/schedule-meeting.component';
 import { JoinMeetingComponent } from '../join-meeting/join-meeting.component';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 import { AttendanceComponent } from '../attendance/attendance.component';
@@ -73,17 +73,17 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   
 
 
-  activePage: string = 'dashboard';
-  currentTime: string = '';
-  currentDate: string = '';
+ activePage: string = 'dashboard';
 
+currentTime: string = '';
+currentDate: string = '';
 
-  upcomingMeetings: MeetingDto[] = [];
-  openMeetingMenuId: string | null = null;
+upcomingMeetings: MeetingDto[] = [];
+openMeetingMenuId: string | null = null;
 
-  showNotifications = false;
+showNotifications = false;
 
-  showSettings = false;
+showSettings = false;
 
 settings = {
   turnOffVideo: false,
@@ -94,8 +94,6 @@ settings = {
 };
 
 activeTab: 'unread' | 'read' = 'unread';
-
-
 
 showPage(page: string): void {
   this.activePage = page;
@@ -665,21 +663,21 @@ deleteMeeting(meeting: MeetingDto): void {
   // SCHEDULE MEETING
   // =========================================================
 
-  onScheduleMeeting(): void {
+  // onScheduleMeeting(): void {
 
-    this.dialog.open(
-      ScheduleMeetingComponent,
-      {
-        width: '520px',
-        height: 'auto',
-        maxHeight: '90vh',
-        disableClose: true,
-        autoFocus: true,
-        panelClass: 'compact-dialog'
-      }
-    );
+  //   this.dialog.open(
+  //     ScheduleMeetingComponent,
+  //     {
+  //       width: '520px',
+  //       height: 'auto',
+  //       maxHeight: '90vh',
+  //       disableClose: true,
+  //       autoFocus: true,
+  //       panelClass: 'compact-dialog'
+  //     }
+  //   );
 
-  }
+  // }
 
 
   // =========================================================

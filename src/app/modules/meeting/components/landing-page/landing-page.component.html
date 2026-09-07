@@ -187,8 +187,7 @@
         <div
           class="action-card orange"
           (click)="openNewMeeting()">
-
-          <mat-icon>videocam</mat-icon>
+<span class="material-icons">videocam</span>
 
           <span>New Meeting</span>
 
@@ -199,28 +198,25 @@
         <div
           class="action-card blue"
           (click)="onJoinMeeting()">
-
-          <mat-icon>add</mat-icon>
+<span class="material-icons">meeting_room</span>
 
           <span>Join Meeting</span>
 
         </div>
 
 
-        <!-- SCHEDULE MEETING -->
-        <div
-          class="action-card purple"
-          (click)="onScheduleMeeting()">
+        <!-- CALENDAR -->
+<div
+  class="action-card purple"
+  (click)="showPage('calendar')">
 
-          <mat-icon>calendar_month</mat-icon>
+ <span class="material-icons">event</span>
 
-          <span>Schedule Meeting</span>
+  <span>Schedule Meeting</span>
 
-        </div>
+</div>
 
       </div>
-
-
       <!-- ================= RIGHT PANEL ================= -->
       <div class="right-panel">
 
