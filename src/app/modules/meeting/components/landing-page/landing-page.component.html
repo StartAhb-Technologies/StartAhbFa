@@ -121,47 +121,70 @@
           <!-- LIST -->
           <div class="notification-list">
 
-            <div
-              class="notification-item"
-              [class.unread-item]="!notification.read"
-              *ngFor="let notification of sortedNotifications"
-              (click)="openNotification(notification)">
-
-              <!-- UNREAD DOT -->
-              <span
-                class="item-unread-dot"
-                *ngIf="!notification.read">
-              </span>
-
-
-              <!-- ICON -->
-              <div class="notification-icon meeting">
-                <mat-icon>videocam</mat-icon>
-              </div>
-
-
-              <!-- CONTENT -->
-              <div class="notification-content">
-
-                <strong>
-                  {{ notification.title }}
-                </strong>
-
-                <p>
-                  {{ notification.message }}
-                </p>
-
-              </div>
-
-
-              <!-- TIME -->
-              <span class="notification-time">
-                {{ notification.time }}
-              </span>
-
+          <!-- No Notifications -->
+            <div class="no-notifications" *ngIf="sortedNotifications.length === 0">
+              <mat-icon>
+                notifications_none
+              </mat-icon>
+              <p>No notifications</p>
             </div>
 
-          </div>
+
+  <!-- Notifications -->
+  <div
+    class="notification-item"
+    [class.unread-item]="!notification.read"
+    *ngFor="let notification of sortedNotifications"
+    (click)="openNotification(notification)">
+
+
+    <!-- Unread Dot -->
+    <span
+      class="item-unread-dot"
+      *ngIf="!notification.read">
+    </span>
+
+
+    <!-- Notification Icon -->
+    <div class="notification-icon meeting">
+
+      <mat-icon>
+        {{ getNotificationIcon(notification) }}
+      </mat-icon>
+
+    </div>
+
+
+    <!-- Notification Content -->
+    <div class="notification-content">
+
+      <strong>
+
+        {{ getNotificationTitle(notification) }}
+
+      </strong>
+
+
+      <p>
+
+        {{ notification.message }}
+
+      </p>
+
+    </div>
+
+
+    <!-- Notification Time -->
+    <span class="notification-time">
+
+      {{ getNotificationTime(notification) }}
+
+    </span>
+
+
+  </div>
+
+</div>
 
         </div>
 
@@ -261,15 +284,21 @@
 
 
                 <!-- TIME -->
-                <div class="meeting-time">
 
-                  {{ meeting.startTime | date:'MMM d, h:mm a' }}
-
-                  <span *ngIf="meeting.endTime">
-                    - {{ meeting.endTime | date:'h:mm a' }}
+              <div class="meeting-time">
+                {{ formatMeetingDate(meeting) }},
+                {{ formatMeetingStartTime(meeting) }}
+                <span *ngIf="formatMeetingEndTime(meeting)">-
+                  {{ formatMeetingEndTime(meeting) }}
+                </span>
+              </div>
+                <!-- <div class="meeting-time">
+                  {{ formatMeetingDate(meeting.displayDate || (meeting.date as string)) }},
+                  {{ formatMeetingTime(meeting.displayStartTime || (meeting.startTime as string)) }}
+                  <span *ngIf="meeting.displayEndTime || meeting.endTime">-
+                    {{ formatMeetingTime(meeting.displayEndTime || (meeting.endTime as string)) }}
                   </span>
-
-                </div>
+                </div> -->
 
 
                 <!-- STATUS -->

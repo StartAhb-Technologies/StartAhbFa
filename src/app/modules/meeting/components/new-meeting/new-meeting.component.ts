@@ -473,41 +473,7 @@ export class NewMeetingComponent {
     }
 
 
-    // ===================================================
-    // 5. VALIDATE HOST EMAIL
-    // ===================================================
-
-    // const emailPattern =
-    //   /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-
-    // const hostEmail =
-    //   this.hostEmail
-    //     .trim()
-    //     .toLowerCase();
-
-
-    // if (!hostEmail) {
-
-    //   alert(
-    //     'Please enter host email'
-    //   );
-
-    //   return;
-    // }
-
-
-    // if (
-    //   !emailPattern.test(hostEmail)
-    // ) {
-
-    //   alert(
-    //     'Please enter a valid host email'
-    //   );
-
-    //   return;
-    // }
-
+  
 
     // ===================================================
     // 6. VALIDATE PARTICIPANTS
@@ -546,10 +512,14 @@ export class NewMeetingComponent {
     // 8. FORMAT DATE
     // ===================================================
 
+    console.log('SELECTED DATE FROM INPUT:', this.date);
+
     const formattedDate =
       this.formatDateForBackend(
         this.date
       );
+
+      console.log('FORMATTED DATE SENT TO BACKEND:', formattedDate);
 
 
     // ===================================================

@@ -1,13 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
+//import { forkJoin } from 'rxjs';
+
+import { MeetingService } from 'src/app/core/services/meeting.service';
+
+import { meetingAttendanceDto } from 'src/app/models/meetingAttendanceDto.model';
 
 interface Participant {
   name: string;
   email: string;
   joinedAt: string;
-  leftAt?: string;
-  duration: string;
+  leftAt?: string | null;
+  durationMinutes: number;
 }
 
 interface Meeting {
@@ -39,134 +44,50 @@ export class AttendanceComponent implements OnInit {
 
   selectedMeeting: Meeting | null = null;
 
+  constructor(private readonly meetingService: MeetingService) {}
+
   ngOnInit(): void {
     this.loadMeetings();
   }
-
+  
   loadMeetings(): void {
+    this.meetingService.getScheduledMeetings().subscribe({
+      next: (meetings) => {
+        console.log('Scheduled Meetings:', meetings);
+        this.meetings = meetings.map(meeting => ({
 
-    /*
-     * Temporary frontend data.
-     *
-     * Later replace this with your backend API call.
-     */
-
-    this.meetings = [
-
-      {
-        id: 'meeting-101',
-        title: 'Team Project Discussion',
-        hostName: 'John Smith',
-        hostEmail: 'john@example.com',
-        startTime: 'Aug 25, 7:30 PM',
-        endTime: 'Aug 25, 8:30 PM',
-
-        totalParticipants: 5,
-        joinedParticipants: 4,
-
-        participants: [
-
-          {
-            name: 'John Smith',
-            email: 'john@example.com',
-            joinedAt: '7:29 PM',
-            leftAt: '8:30 PM',
-            duration: '61 min'
-          },
-
-          {
-            name: 'Rahul Kumar',
-            email: 'rahul@example.com',
-            joinedAt: '7:32 PM',
-            leftAt: '8:28 PM',
-            duration: '56 min'
-          },
-
-          {
-            name: 'Priya Sharma',
-            email: 'priya@example.com',
-            joinedAt: '7:35 PM',
-            leftAt: '8:30 PM',
-            duration: '55 min'
-          },
-
-          {
-            name: 'David Wilson',
-            email: 'david@example.com',
-            joinedAt: '7:40 PM',
-            leftAt: '8:25 PM',
-            duration: '45 min'
-          }
-
-        ]
+          id: meeting.meetingId || '',
+          title: meeting.title || '',
+          hostName: '',
+          hostEmail: meeting.hostEmail || '',
+          startTime:meeting.startTime? meeting.startTime.toString(): '',
+          endTime:meeting.endTime? meeting.endTime.toString(): '',
+          totalParticipants: 0,
+          joinedParticipants: 0,
+          participants: []
+        }));
       },
-
-
-      {
-        id: 'meeting-102',
-        title: 'Sprint Planning',
-        hostName: 'Alex Johnson',
-        hostEmail: 'alex@example.com',
-        startTime: 'Aug 26, 10:00 AM',
-        endTime: 'Aug 26, 11:00 AM',
-
-        totalParticipants: 6,
-        joinedParticipants: 5,
-
-        participants: [
-
-          {
-            name: 'Alex Johnson',
-            email: 'alex@example.com',
-            joinedAt: '9:58 AM',
-            leftAt: '11:00 AM',
-            duration: '62 min'
-          },
-
-          {
-            name: 'Michael Brown',
-            email: 'michael@example.com',
-            joinedAt: '10:02 AM',
-            leftAt: '10:55 AM',
-            duration: '53 min'
-          },
-
-          {
-            name: 'Sarah Williams',
-            email: 'sarah@example.com',
-            joinedAt: '10:05 AM',
-            leftAt: '11:00 AM',
-            duration: '55 min'
-          },
-
-          {
-            name: 'Robert Davis',
-            email: 'robert@example.com',
-            joinedAt: '10:10 AM',
-            leftAt: '10:50 AM',
-            duration: '40 min'
-          },
-
-          {
-            name: 'Emma Wilson',
-            email: 'emma@example.com',
-            joinedAt: '10:15 AM',
-            leftAt: '10:58 AM',
-            duration: '43 min'
-          }
-
-        ]
+      
+      error: (error) => {
+        console.error('Failed to load meetings:',error);
       }
-
-    ];
+    });
   }
 
 
-  selectMeeting(meeting: Meeting): void {
+ selectMeeting( meeting: Meeting): void {
+  
 
-    this.selectedMeeting = meeting;
+  this.selectedMeeting = {
+    ...meeting,
+    participants: []
 
-  }
+  };
+
+  // Fetch attendance from backend
+  this.loadMeetingAttendance(meeting.id);
+
+}
 
 
   backToMeetings(): void {
@@ -185,6 +106,42 @@ export class AttendanceComponent implements OnInit {
       .substring(0, 2)
       .toUpperCase();
 
+  }
+
+  // ===================================================
+// LOAD MEETING ATTENDANCE
+// ===================================================
+
+loadMeetingAttendance(meetingId: string): void {
+  this.meetingService.getMeetingAttendance(meetingId).subscribe({
+    next: (response: meetingAttendanceDto[]) => {
+
+        console.log('Meeting Attendance:',response);
+
+        if (this.selectedMeeting) {
+          this.selectedMeeting.participants = response.map(participant => ({
+                name:participant.name,
+                email:participant.email,
+                joinedAt:participant.joinedAt,
+                leftAt:participant.leftAt,
+                durationMinutes:participant.durationMinutes,
+              })
+            );
+
+
+          // Number of attendance records returned
+          this.selectedMeeting.joinedParticipants = response.length;
+
+        }
+
+      },
+
+      error: (error) => {
+
+        console.error('Failed to fetch meeting attendance:',error);
+      }
+
+    });
   }
 
 }
