@@ -9,7 +9,8 @@ import { TaskDetailPanelComponent } from '../../task-detail-panel/task-detail-pa
 import { BacklogResponse, SprintGroup } from 'src/app/models/Board.model';
 import { TaskResponse } from 'src/app/models/Ticket.model';
 
-type ColumnKey = 'OPEN' | 'TO_DO' | 'IN_PROGRESS' | 'IN_TESTING' | 'DONE';
+// 1. IKKADA MATCH CHEYALI (Backend Enum names exact ga undali)
+type ColumnKey = 'OPEN' | 'TO_DO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETE';
 
 interface Column {
   key: ColumnKey;
@@ -33,19 +34,19 @@ export class ActiveSprintsComponent {
 
   constructor(public boardContext: BoardContextService) {}
 
-  // Calculates the sum of all tasks across all columns in the active sprint(s)
   getTotalTaskCount(activeSprints: SprintGroup[] | null): number {
     if (!activeSprints) return 0;
     return activeSprints.reduce((total, sprint) => total + sprint.tasks.length, 0);
   }
 
   buildColumns(sprint: SprintGroup): Column[] {
+    // 2. IKKADA KOODA BACKEND NAMES VADALI (Labels me istam vachinattu ivvochu UI kosam)
     const columnDefs: { key: ColumnKey; label: string }[] = [
       { key: 'OPEN', label: 'Open' },
-      { key: 'TO_DO', label: 'TO_DO' },
+      { key: 'TO_DO', label: 'To Do' },
       { key: 'IN_PROGRESS', label: 'In Progress' },
-      { key: 'IN_TESTING', label: 'In Testing' },
-      { key: 'DONE', label: 'Done' },
+      { key: 'IN_REVIEW', label: 'In Review' }, // Changed from IN_TESTING
+      { key: 'COMPLETE', label: 'Complete' },   // Changed from DONE
     ];
     return columnDefs.map(def => ({
       key: def.key,
@@ -55,7 +56,8 @@ export class ActiveSprintsComponent {
   }
 
   columnDropListIds(sprintId: number): string[] {
-    return ['OPEN', 'TO_DO', 'IN_PROGRESS', 'IN_TESTING', 'DONE'].map(s => `col-${sprintId}-${s}`);
+    // 3. IKKADA KOODA UPDATE CHEYALI
+    return ['OPEN', 'TO_DO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETE'].map(s => `col-${sprintId}-${s}`);
   }
 
   drop(event: CdkDragDrop<TaskResponse[]>, targetStatus: ColumnKey): void {
@@ -65,7 +67,10 @@ export class ActiveSprintsComponent {
     }
     const task = event.previousContainer.data[event.previousIndex];
     transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
+
     task.status = targetStatus;
+
+    // Ippudu correct ga IN_REVIEW leda COMPLETE ani backend ki velthundi
     this.boardContext.updateStatus(task, targetStatus);
   }
 
@@ -74,6 +79,7 @@ export class ActiveSprintsComponent {
 
   openTaskDetail(task: TaskResponse): void { this.selectedTask = task; }
   closeTaskDetail(): void { this.selectedTask = null; }
+
   onTaskUpdatedFromPanel(updated: TaskResponse): void {
     this.selectedTask = updated;
     this.boardContext.refresh();
