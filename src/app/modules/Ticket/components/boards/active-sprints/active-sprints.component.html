@@ -49,7 +49,7 @@
           <!-- COLUMN HEADER WITH INDIVIDUAL TASK COUNT -->
           <div class="column-header">
             <span class="column-title">{{ column.label }}</span>
-            <span class="column-count" [ngClass]="{'done-count': column.key === 'DONE'}">
+            <span class="column-count" [ngClass]="{'done-count': column.key === 'COMPLETE'}">
               {{ column.tasks.length }}
             </span>
           </div>
@@ -70,13 +70,13 @@
 
               <div class="card-footer">
                 <div class="card-tags">
-                  <span class="type-tag" [ngClass]="task.type?.toLowerCase() || 'task'">
+                  <span class="type-tag" [ngClass]="task.type.toLowerCase() || 'task'">
                      <i class="material-icons type-icon" *ngIf="task.type === 'Bug'">bug_report</i>
                      <i class="material-icons type-icon" *ngIf="task.type === 'Story'">book</i>
                      <i class="material-icons type-icon" *ngIf="task.type !== 'Bug' && task.type !== 'Story'">check_box</i>
                      {{ task.type || 'Task' }}
                   </span>
-                  <span class="priority-tag" [ngClass]="task.priority?.toLowerCase() || 'low'">
+                  <span class="priority-tag" [ngClass]="task.priority.toLowerCase() || 'low'">
                      {{ task.priority || 'Low' }}
                   </span>
                 </div>
@@ -86,7 +86,7 @@
               </div>
             </div>
 
-            <div class="add-issue-btn" *ngIf="column.key !== 'OPEN' && column.key !== 'DONE'">
+            <div class="add-issue-btn" *ngIf="column.key !== 'OPEN' && column.key !== 'COMPLETE'">
               + Add issue
             </div>
 
