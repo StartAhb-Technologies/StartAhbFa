@@ -23,11 +23,10 @@
 //   icon?: string;   // optional — component derives one from the name if omitted
 //   color?: string;  // optional — component picks one from a fixed palette if omitted
 // }
-
 export interface SpaceMember {
   id: number;
   initials: string;
-  color: string;
+  color: string;   // avatar background color, e.g. "#2563eb"
 }
 
 export interface SpaceResponse {
@@ -36,9 +35,8 @@ export interface SpaceResponse {
   description: string;
   icon: string;
   color: string;
-  projectCount: number;
-  memberCount: number;
-  members: SpaceMember[];
+  projectCount: number;   // now a real count from the backend, not demo data
+  memberCount: number;    // now a real count from the backend, not demo data
   createdBy?: number;
   createdAt?: string;
 }
@@ -48,4 +46,19 @@ export interface CreateSpaceRequest {
   description?: string;
   icon?: string;
   color?: string;
+}
+
+// ===================== MEMBER MANAGEMENT (NEW) =====================
+
+export interface SpaceMemberResponse {
+  userId: number;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  role: string;        // "OWNER" | "MEMBER"
+  joinedAt?: string;
+}
+
+export interface AddSpaceMemberRequest {
+  userId: number;
 }

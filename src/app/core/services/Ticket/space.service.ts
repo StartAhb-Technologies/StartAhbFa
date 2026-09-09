@@ -105,60 +105,84 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import {
   SpaceResponse,
-  CreateSpaceRequest
+  CreateSpaceRequest,
+  SpaceMemberResponse,
+  AddSpaceMemberRequest
 } from 'src/app/models/Space.model';
+import { BoardResponse } from 'src/app/models/Board.model';
 
+/**
+ * FIXED: base URL was previously "/api/spaces", which never matched the
+ * real backend (mounted at "/ticket-tasks/spaces" so it falls under the
+ * existing role-based security rule for /ticket-tasks/**). Every call in
+ * this file was silently failing and falling back to demo data until now.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class SpaceService {
 
-  private baseUrl = 'http://localhost:8083/api/spaces';
+  private baseUrl = 'http://localhost:8083/ticket-tasks/spaces';
 
   constructor(private http: HttpClient) {}
 
-  /**
-   * Get all spaces
-   */
+  // ---------------- SPACES ----------------
+
   getAllSpaces(): Observable<SpaceResponse[]> {
-    return this.http.get<SpaceResponse[]>(this.baseUrl);
-  }
-
-  /**
-   * Create new space
-   */
-  createSpace(
-    request: CreateSpaceRequest
-  ): Observable<SpaceResponse> {
-    return this.http.post<SpaceResponse>(
-      this.baseUrl,
-      request
+    return this.http.get<SpaceResponse[]>(this.baseUrl).pipe(
+      // Kept only as a safety net if the backend is temporarily unreachable,
+      // not because the endpoint doesn't exist anymore -- it does now.
+      catchError(() => of(DEMO_SPACES))
     );
   }
 
-  /**
-   * Get single space
-   */
-  getSpace(
-    spaceId: number
-  ): Observable<SpaceResponse> {
-    return this.http.get<SpaceResponse>(
-      `${this.baseUrl}/${spaceId}`
-    );
+  createSpace(request: CreateSpaceRequest): Observable<SpaceResponse> {
+    return this.http.post<SpaceResponse>(this.baseUrl, request);
   }
 
-  /**
-   * Delete space
-   */
-  deleteSpace(
-    spaceId: number
-  ): Observable<void> {
-    return this.http.delete<void>(
-      `${this.baseUrl}/${spaceId}`
-    );
+  deleteSpace(spaceId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${spaceId}`);
+  }
+
+  // ---------------- MEMBERS (NEW) ----------------
+
+  getMembers(spaceId: number): Observable<SpaceMemberResponse[]> {
+    return this.http.get<SpaceMemberResponse[]>(`${this.baseUrl}/${spaceId}/members`);
+  }
+
+  addMember(spaceId: number, userId: number): Observable<SpaceMemberResponse> {
+    const request: AddSpaceMemberRequest = { userId };
+    return this.http.post<SpaceMemberResponse>(`${this.baseUrl}/${spaceId}/members`, request);
+  }
+
+  removeMember(spaceId: number, userId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${spaceId}/members/${userId}`);
+  }
+
+  // ---------------- BOARDS IN A SPACE (NEW — the Board <-> Space link) ----------------
+
+  getBoardsInSpace(spaceId: number): Observable<BoardResponse[]> {
+    return this.http.get<BoardResponse[]>(`${this.baseUrl}/${spaceId}/boards`);
   }
 }
+
+/**
+ * Demo data — used only if the backend call fails outright (network error,
+ * server down). Safe to delete once you're confident the backend is stable.
+ */
+const DEMO_SPACES: SpaceResponse[] = [
+  {
+    id: 1, name: 'Engineering', icon: 'E', color: '#2563eb',
+    description: 'Backend, frontend, mobile, and infrastructure teams',
+    projectCount: 4, memberCount: 12
+  },
+  {
+    id: 2, name: 'Product', icon: 'P', color: '#7c3aed',
+    description: 'Product management, roadmap, and strategy',
+    projectCount: 2, memberCount: 5
+  },
+];

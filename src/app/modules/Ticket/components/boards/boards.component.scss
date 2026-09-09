@@ -158,3 +158,24 @@
     border-bottom-color: #0052cc;
   }
 }
+
+
+/* Needed for the new "Select Space" dropdown in the Create Board form */
+
+.create-panel select.space-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #dfe1e6;
+  border-radius: 4px;
+  font-size: 14px;
+  background: #fff;
+  color: #172b4d;
+}
+
+.create-panel .btn-primary:disabled {
+  background: #a5adba;
+  cursor: not-allowed;
+
+  &:hover { background: #a5adba; }
+}
