@@ -103,11 +103,13 @@
 
           <div class="notification-list">
 
-            <div
-              class="notification-item"
-              [class.unread-item]="!notification.read"
-              *ngFor="let notification of sortedNotifications"
-              (click)="openNotification(notification)">
+          <!-- No Notifications -->
+            <div class="no-notifications" *ngIf="sortedNotifications.length === 0">
+              <mat-icon>
+                notifications_none
+              </mat-icon>
+              <p>No notifications</p>
+            </div>
 
               <span
                 class="item-unread-dot"
@@ -124,23 +126,46 @@
 
               <div class="notification-content">
 
-                <strong>
-                  {{ notification.title }}
-                </strong>
+    <!-- Notification Icon -->
+    <div class="notification-icon meeting">
 
-                <p>
-                  {{ notification.message }}
-                </p>
+      <mat-icon>
+        {{ getNotificationIcon(notification) }}
+      </mat-icon>
 
-              </div>
+    </div>
 
               <span class="notification-time">
                 {{ notification.time }}
               </span>
 
-            </div>
+      <strong>
 
-          </div>
+        {{ getNotificationTitle(notification) }}
+
+      </strong>
+
+
+      <p>
+
+        {{ notification.message }}
+
+      </p>
+
+    </div>
+
+
+    <!-- Notification Time -->
+    <span class="notification-time">
+
+      {{ getNotificationTime(notification) }}
+
+    </span>
+
+
+  </div>
+
+</div>
 
         </div>
 
@@ -200,11 +225,9 @@
             Schedule Meeting
           </span>
 
-        </div>
+</div>
 
       </div>
-
-
       <!-- ================= RIGHT PANEL ================= -->
 
       <div class="right-panel">
@@ -276,8 +299,7 @@
                   <span class="meeting-id-value">
                     {{ meeting.meetingId || 'N/A' }}
                   </span>
-
-                </div>
+                </div> -->
 
 
                 <!-- DATE -->

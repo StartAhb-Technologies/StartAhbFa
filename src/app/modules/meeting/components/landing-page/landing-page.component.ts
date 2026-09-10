@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { Subscription, interval } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 
+
 import { MeetingService } from 'src/app/core/services/meeting.service';
 import { UserService } from 'src/app/core/services/userservice/user.service';
 import {
@@ -14,8 +15,9 @@ import {
   MeetingStatus
 } from 'src/app/models/MeetingDto.model';
 
-import { ScheduleMeetingComponent } from '../schedule-meeting/schedule-meeting.component';
+// import { ScheduleMeetingComponent } from '../schedule-meeting/schedule-meeting.component';
 import { JoinMeetingComponent } from '../join-meeting/join-meeting.component';
+import { Notification } from 'src/app/models/Notification.model';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 import { AttendanceComponent } from '../attendance/attendance.component';
@@ -38,14 +40,14 @@ interface LocalScheduledMeeting {
   createdAt: string;
 }
 
-interface Notification {
-  id: number;
-  title: string;
-  message: string;
-  icon: string;
-  time: string;
-  read: boolean;
-}
+// interface Notification {
+//   id: number;
+//   title: string;
+//   message: string;
+//   icon: string;
+//   time: string;
+//   read: boolean;
+// }
 
 
 @Component({
@@ -78,6 +80,8 @@ export class LandingPageComponent
 
   currentDate: string = '';
 
+currentTime: string = '';
+currentDate: string = '';
 
   // =========================================================
   // UPCOMING MEETINGS
@@ -130,9 +134,9 @@ upcomingParticipantMessageType:
   'success' | 'error' | '' = '';
 
 
-  showNotifications = false;
+showNotifications = false;
 
-  showSettings = false;
+showSettings = false;
 
 
   settings = {
@@ -255,7 +259,7 @@ upcomingParticipantMessageType:
     /*
      * Load localStorage meetings first.
      */
-    this.loadLocalScheduledMeetings();
+    //this.loadLocalScheduledMeetings();
 
 
     /*
@@ -296,6 +300,8 @@ upcomingParticipantMessageType:
     }
 
   }
+
+
 
 
   // =========================================================
@@ -603,9 +609,11 @@ viewParticipants(
         this.isLoadingUpcomingParticipants =
           false;
 
-      },
+      console.log(
+        this.upcomingMeetings
+      );
 
-      error: (err) => {
+    },
 
         console.error(
           'Error loading meeting participants:',
@@ -623,9 +631,9 @@ viewParticipants(
           'error'
         );
 
-      }
+    }
 
-    });
+  });
 
 }
 private loadAvailableParticipants(): void {
@@ -2030,6 +2038,35 @@ const result =
 
   }
 
+formatMeetingEndTime(
+  meeting: MeetingDto
+): string {
+
+  if (meeting.displayEndTime) {
+    return meeting.displayEndTime;
+  }
+
+  if (typeof meeting.endTime === 'string') {
+    return meeting.endTime;
+  }
+
+  return '';
+}
+// formatMeetingTime(
+//   time: string | undefined
+// ): string {
+
+//   if (!time) {
+
+//     return '';
+
+//   }
+
+
+//   return time;
+
+// }
+
 
   // =========================================================
   // SAFE DATE CONVERSION
@@ -2091,8 +2128,8 @@ const result =
   // =========================================================
 
   private toDate(
-    value: string | Date | undefined
-  ): Date | undefined {
+  value: string | Date | undefined
+): Date | undefined {
 
     if (!value) {
 
@@ -2100,6 +2137,8 @@ const result =
 
     }
 
+  // Already a Date object
+  if (value instanceof Date) {
 
     if (
       value instanceof Date
@@ -2109,12 +2148,18 @@ const result =
 
     }
 
+  const raw =
+    value.trim();
 
     const date =
       new Date(
         value
       );
 
+  // ============================================
+  // FORMAT: YYYY-MM-DD
+  // Example: 2026-09-05
+  // ============================================
 
     return isNaN(
       date.getTime()
@@ -2122,7 +2167,71 @@ const result =
       ? undefined
       : date;
 
+    const month =
+      Number(isoDate[2]) - 1;
+
+    const day =
+      Number(isoDate[3]);
+
+    // Create LOCAL date
+    return new Date(
+      year,
+      month,
+      day,
+      12,
+      0,
+      0,
+      0
+    );
   }
+
+
+  // ============================================
+  // FORMAT: DD-MM-YYYY
+  // Example: 05-09-2026
+  // ============================================
+
+  const ddMmYyyy =
+    raw.match(
+      /^(\d{1,2})-(\d{1,2})-(\d{4})$/
+    );
+
+  if (ddMmYyyy) {
+
+    const day =
+      Number(ddMmYyyy[1]);
+
+    const month =
+      Number(ddMmYyyy[2]) - 1;
+
+    const year =
+      Number(ddMmYyyy[3]);
+
+    // Create LOCAL date
+    return new Date(
+      year,
+      month,
+      day,
+      12,
+      0,
+      0,
+      0
+    );
+  }
+
+
+  // ============================================
+  // FULL DATETIME FALLBACK
+  // ============================================
+
+  const parsed =
+    new Date(raw);
+
+  return isNaN(parsed.getTime())
+    ? undefined
+    : parsed;
+
+}
 
 
   // =========================================================
@@ -2287,21 +2396,21 @@ const result =
   // SCHEDULE MEETING
   // =========================================================
 
-  onScheduleMeeting(): void {
+  // onScheduleMeeting(): void {
 
-    this.dialog.open(
-      ScheduleMeetingComponent,
-      {
-        width: '520px',
-        height: 'auto',
-        maxHeight: '90vh',
-        disableClose: true,
-        autoFocus: true,
-        panelClass: 'compact-dialog'
-      }
-    );
+  //   this.dialog.open(
+  //     ScheduleMeetingComponent,
+  //     {
+  //       width: '520px',
+  //       height: 'auto',
+  //       maxHeight: '90vh',
+  //       disableClose: true,
+  //       autoFocus: true,
+  //       panelClass: 'compact-dialog'
+  //     }
+  //   );
 
-  }
+  // }
 
 
   // =========================================================
