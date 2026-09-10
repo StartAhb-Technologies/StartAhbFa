@@ -4,7 +4,6 @@
   <!-- ========================= LEFT SIDEBAR ========================= -->
   <div class="sidebar">
 
-    <!-- BRAND -->
     <div class="sidebar-brand">
       <div class="logo">
         <mat-icon>videocam</mat-icon>
@@ -13,11 +12,8 @@
       <span>Meetings</span>
     </div>
 
-
-    <!-- SIDEBAR MENU -->
     <div class="sidebar-menu">
 
-      <!-- DASHBOARD -->
       <div
         class="menu-item"
         [class.active]="activePage === 'dashboard'"
@@ -28,8 +24,6 @@
 
       </div>
 
-
-      <!-- CALENDAR -->
       <div
         class="menu-item"
         [class.active]="activePage === 'calendar'"
@@ -40,8 +34,6 @@
 
       </div>
 
-
-      <!-- RECORDINGS -->
       <div
         class="menu-item"
         [class.active]="activePage === 'recordings'"
@@ -52,8 +44,6 @@
 
       </div>
 
-
-      <!-- ATTENDANCE -->
       <div
         class="menu-item"
         [class.active]="activePage === 'attendance'"
@@ -72,11 +62,8 @@
   <!-- ========================= MAIN CONTENT ========================= -->
   <div class="main-content">
 
-
-    <!-- ========================= TOP CONTROLS ========================= -->
     <div class="page-controls">
 
-      <!-- NOTIFICATIONS -->
       <div class="notification-wrapper">
 
         <button
@@ -93,13 +80,10 @@
 
         </button>
 
-
-        <!-- NOTIFICATION MENU -->
         <div
           class="notification-menu"
           *ngIf="showNotifications">
 
-          <!-- HEADER -->
           <div class="notification-header">
 
             <h2>Notifications</h2>
@@ -117,8 +101,6 @@
 
           </div>
 
-
-          <!-- LIST -->
           <div class="notification-list">
 
             <div
@@ -127,20 +109,19 @@
               *ngFor="let notification of sortedNotifications"
               (click)="openNotification(notification)">
 
-              <!-- UNREAD DOT -->
               <span
                 class="item-unread-dot"
                 *ngIf="!notification.read">
               </span>
 
-
-              <!-- ICON -->
               <div class="notification-icon meeting">
-                <mat-icon>videocam</mat-icon>
+
+                <mat-icon>
+                  videocam
+                </mat-icon>
+
               </div>
 
-
-              <!-- CONTENT -->
               <div class="notification-content">
 
                 <strong>
@@ -153,8 +134,6 @@
 
               </div>
 
-
-              <!-- TIME -->
               <span class="notification-time">
                 {{ notification.time }}
               </span>
@@ -178,43 +157,48 @@
       class="landing-container"
       *ngIf="activePage === 'dashboard'">
 
-
       <!-- ================= LEFT PANEL ================= -->
+
       <div class="left-panel">
 
-
-        <!-- NEW MEETING -->
         <div
           class="action-card orange"
           (click)="openNewMeeting()">
 
-          <mat-icon>videocam</mat-icon>
+          <mat-icon>
+            videocam
+          </mat-icon>
 
-          <span>New Meeting</span>
+          <span>
+            New Meeting
+          </span>
 
         </div>
 
-
-        <!-- JOIN MEETING -->
         <div
           class="action-card blue"
           (click)="onJoinMeeting()">
 
-          <mat-icon>add</mat-icon>
+          <mat-icon>
+            add
+          </mat-icon>
 
-          <span>Join Meeting</span>
+          <span>
+            Join Meeting
+          </span>
 
         </div>
-
-
-        <!-- SCHEDULE MEETING -->
         <div
           class="action-card purple"
           (click)="onScheduleMeeting()">
 
-          <mat-icon>calendar_month</mat-icon>
+          <mat-icon>
+            calendar_month
+          </mat-icon>
 
-          <span>Schedule Meeting</span>
+          <span>
+            Schedule Meeting
+          </span>
 
         </div>
 
@@ -222,13 +206,14 @@
 
 
       <!-- ================= RIGHT PANEL ================= -->
+
       <div class="right-panel">
 
-
-        <!-- HEADER -->
         <div class="panel-header">
 
-          <h2>Upcoming Meetings</h2>
+          <h2>
+            Upcoming Meetings
+          </h2>
 
           <p class="current-time">
             {{ currentTime }}
@@ -237,15 +222,13 @@
         </div>
 
 
-        <!-- MEETINGS LIST -->
+        <!-- ================= MEETINGS LIST ================= -->
+
         <div class="meetings-list">
 
-          <!-- MEETINGS EXIST -->
           <ng-container
             *ngIf="upcomingMeetings.length > 0; else noMeetings">
 
-
-            <!-- MEETING CARD -->
             <div
               *ngFor="let meeting of upcomingMeetings"
               class="meeting-card"
@@ -254,157 +237,234 @@
               }">
 
 
-              <!-- MEETING INFO -->
+              <!-- ================= MEETING INFORMATION ================= -->
+
               <div class="meeting-info">
 
 
-                <!-- TITLE -->
-                <div class="meeting-title">
-                  {{ meeting.title }}
-                </div>
+                <!-- TITLE + STATUS -->
 
+                <div class="meeting-title-row">
 
-                <!-- TIME -->
-                <div class="meeting-time">
+                  <div class="meeting-title">
+                    {{ meeting.title || 'Untitled Meeting' }}
+                  </div>
 
-                  {{ meeting.startTime | date:'MMM d, h:mm a' }}
+                  <div
+                    class="meeting-status"
+                    [ngClass]="getMeetingStatus(meeting).toLowerCase()">
 
-                  <span *ngIf="meeting.endTime">
-                    - {{ meeting.endTime | date:'h:mm a' }}
-                  </span>
+                    {{ getMeetingStatus(meeting) }}
 
-                </div>
-
-
-                <!-- STATUS -->
-                <div
-                  class="meeting-status"
-                  [ngClass]="getMeetingStatus(meeting).toLowerCase()">
-
-                  {{ getMeetingStatus(meeting) }}
+                  </div>
 
                 </div>
 
 
                 <!-- MEETING ID -->
-                <div class="meeting-id-row">
 
-                  <span class="meeting-id-label">
+                <div class="meeting-detail-row">
+
+                  <mat-icon>
+                    tag
+                  </mat-icon>
+
+                  <span class="detail-label">
                     Meeting ID:
                   </span>
 
-                  <span class="meeting-id">
-                    {{ meeting.meetingId }}
+                  <span class="meeting-id-value">
+                    {{ meeting.meetingId || 'N/A' }}
                   </span>
 
+                </div>
 
-                  <!-- COPY -->
-                  <button
-                    type="button"
-                    class="copy-btn"
-                    (click)="copyMeetingId(meeting.meetingId); $event.stopPropagation()"
-                    title="Copy Meeting ID">
 
-                    <mat-icon>
-                      {{
-                        copiedMeetingId === meeting.meetingId
-                          ? 'check'
-                          : 'content_copy'
-                      }}
-                    </mat-icon>
+                <!-- DATE -->
 
-                  </button>
+                <div class="meeting-detail-row">
+
+                  <mat-icon>
+                    calendar_today
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Date:
+                  </span>
+
+                  <span>
+                    {{ getMeetingDate(meeting) }}
+                  </span>
+
+                </div>
+                <!-- TIME -->
+                <div class="meeting-detail-row">
+
+                  <mat-icon>
+                    schedule
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Time:
+                  </span>
+
+                  <span>
+                    {{ getMeetingStartTime(meeting) }}
+
+                    <span *ngIf="meeting.endTime">
+                      - {{ getMeetingEndTime(meeting) }}
+                    </span>
+                  </span>
+
+                </div>
+
+
+                <!-- DURATION -->
+
+                <div class="meeting-detail-row">
+
+                  <mat-icon>
+                    timelapse
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Duration:
+                  </span>
+
+                  <span>
+                    {{ getMeetingDuration(meeting) || 'N/A' }}
+                  </span>
+
+                </div>
+
+
+                <!-- HOST -->
+
+                <div
+                  class="meeting-detail-row"
+                  *ngIf="meeting.hostEmail">
+
+                  <mat-icon>
+                    person
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Host:
+                  </span>
+
+                  <span class="meeting-host-email">
+                      {{ getHostName(meeting) }}
+                  </span>
 
                 </div>
 
               </div>
+              <!-- ================= HOST ACTIONS ================= -->
 
-
-              <!-- HOST MENU -->
               <div
-                class="meeting-menu-wrapper"
+                class="meeting-actions host-actions"
                 *ngIf="isMeetingHost(meeting)">
 
-
-                <!-- THREE DOT BUTTON -->
                 <button
                   type="button"
-                  class="meeting-menu-button"
-                  (click)="toggleMeetingMenu(meeting, $event)"
-                  title="Meeting options">
+                  class="meeting-action-button"
+                  (click)="viewParticipants(meeting); $event.stopPropagation()"
+                  title="View Participants"
+                  aria-label="View Participants">
 
-                  <mat-icon>more_vert</mat-icon>
+                  <mat-icon>
+                    groups
+                  </mat-icon>
 
                 </button>
 
+                <button
+                  type="button"
+                  class="meeting-action-button"
+                  (click)="editMeeting(meeting); $event.stopPropagation()"
+                  title="Edit Meeting"
+                  aria-label="Edit Meeting">
 
-                <!-- OPTIONS MENU -->
-                <div
-                  class="meeting-options-menu"
-                  *ngIf="openMeetingMenuId === meeting.meetingId"
-                  (click)="$event.stopPropagation()">
+                  <mat-icon>
+                    edit
+                  </mat-icon>
 
+                </button>
 
-                  <!-- VIEW PARTICIPANTS -->
-                  <button
-                    type="button"
-                    class="meeting-option"
-                    (click)="viewParticipants(meeting)">
+                <button
+                  type="button"
+                  class="meeting-action-button delete-action"
+                  (click)="deleteMeeting(meeting); $event.stopPropagation()"
+                  title="Delete Meeting"
+                  aria-label="Delete Meeting">
 
-                    <mat-icon>groups</mat-icon>
+                  <mat-icon>
+                    delete
+                  </mat-icon>
 
-                    <span>
-                      View Participants
-                    </span>
+                </button>
 
-                  </button>
+                <button
+                  type="button"
+                  class="meeting-action-button"
+                  (click)="copyMeetingId(meeting.meetingId); $event.stopPropagation()"
+                  title="Copy Meeting ID"
+                  aria-label="Copy Meeting ID">
 
+                  <mat-icon>
 
-                  <!-- ADD PARTICIPANTS -->
-                  <button
-                    type="button"
-                    class="meeting-option"
-                    (click)="addParticipants(meeting)">
+                    {{
+                      copiedMeetingId === meeting.meetingId
+                        ? 'check'
+                        : 'content_copy'
+                    }}
 
-                    <mat-icon>person_add</mat-icon>
+                  </mat-icon>
 
-                    <span>
-                      Add Participants
-                    </span>
+                </button>
 
-                  </button>
-
-
-                  <!-- REMOVE PARTICIPANT -->
-                  <button
-                    type="button"
-                    class="meeting-option"
-                    (click)="removeParticipant(meeting)">
-
-                    <mat-icon>person_remove</mat-icon>
-
-                    <span>
-                      Remove Participant
-                    </span>
-
-                  </button>
+              </div>
 
 
-                  <!-- DELETE MEETING -->
-                  <button
-                    type="button"
-                    class="meeting-option delete-option"
-                    (click)="deleteMeeting(meeting)">
+              <!-- ================= PARTICIPANT ACTIONS ================= -->
 
-                    <mat-icon>delete</mat-icon>
+              <div
+                class="meeting-actions participant-actions"
+                *ngIf="!isMeetingHost(meeting)">
 
-                    <span>
-                      Delete Meeting
-                    </span>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  (click)="copyMeetingId(meeting.meetingId); $event.stopPropagation()"
+                  title="Copy Meeting ID"
+                  aria-label="Copy Meeting ID">
 
-                  </button>
+                  <mat-icon>
 
-                </div>
+                    {{
+                      copiedMeetingId === meeting.meetingId
+                        ? 'check'
+                        : 'content_copy'
+                    }}
+
+                  </mat-icon>
+
+                </button>
+
+                <button
+                  type="button"
+                  class="join-now-button"
+                  (click)="joinUpcomingMeeting(meeting); $event.stopPropagation()">
+
+                  <mat-icon>
+                    play_arrow
+                  </mat-icon>
+
+                  <span>
+                    Join Now
+                  </span>
+
+                </button>
 
               </div>
 
@@ -413,12 +473,15 @@
           </ng-container>
 
 
-          <!-- NO MEETINGS -->
+          <!-- ================= NO MEETINGS ================= -->
+
           <ng-template #noMeetings>
 
             <div class="no-meetings">
 
-              <mat-icon>event_available</mat-icon>
+              <mat-icon>
+                event_available
+              </mat-icon>
 
               <p>
                 No upcoming meetings
@@ -433,38 +496,842 @@
       </div>
 
     </div>
-
-
-    <!-- ============================================================ -->
-<!-- ========================== CALENDAR ======================== -->
+<!-- ============================================================ -->
+<!-- ============ UPCOMING MEETING PARTICIPANTS ================= -->
 <!-- ============================================================ -->
 
 <div
-  class="inner-page"
-  *ngIf="activePage === 'calendar'">
+  class="upcoming-participants-overlay"
+  *ngIf="isUpcomingParticipantsOpen"
+  (click)="closeUpcomingParticipants()">
 
-  <app-calendar></app-calendar>
+  <div
+    class="upcoming-participants-dialog"
+    (click)="$event.stopPropagation()">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="upcoming-participants-header">
+
+      <div class="participants-header-info">
+
+        <div class="participants-header-icon">
+          <mat-icon>
+            groups
+          </mat-icon>
+        </div>
+
+        <div>
+
+          <h2>
+            Participants
+          </h2>
+
+          <p *ngIf="selectedUpcomingMeeting">
+            {{ selectedUpcomingMeeting.title }}
+          </p>
+
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="close-participants-button"
+        (click)="closeUpcomingParticipants()"
+        title="Close"
+        aria-label="Close">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+      </button>
+
+    </div>
+
+
+    <!-- ================= MESSAGE ================= -->
+
+    <div
+      class="upcoming-participant-message"
+      *ngIf="upcomingParticipantMessage"
+      [class.success]="
+        upcomingParticipantMessageType === 'success'
+      "
+      [class.error]="
+        upcomingParticipantMessageType === 'error'
+      ">
+
+      <mat-icon>
+        {{
+          upcomingParticipantMessageType === 'success'
+            ? 'check_circle'
+            : 'error'
+        }}
+      </mat-icon>
+
+      <span>
+        {{ upcomingParticipantMessage }}
+      </span>
+
+    </div>
+
+
+    <!-- ================= ADD PARTICIPANTS ================= -->
+
+    <div class="upcoming-add-participant-section">
+
+      <button
+        type="button"
+        class="upcoming-add-participant-button"
+        *ngIf="!isAddingUpcomingParticipant"
+        (click)="isAddingUpcomingParticipant = true">
+
+        <mat-icon>
+          person_add
+        </mat-icon>
+
+        <span>
+          Add Participants
+        </span>
+
+      </button>
+
+
+      <!-- ================= SEARCH USERS ================= -->
+
+      <div
+        class="upcoming-add-participant-form"
+        *ngIf="isAddingUpcomingParticipant">
+
+        <div class="participant-search-wrapper">
+
+          <mat-icon>
+            search
+          </mat-icon>
+
+          <input
+            type="text"
+            [(ngModel)]="participantSearchText"
+            placeholder="Search by name or email"
+            autocomplete="off">
+
+          <button
+            type="button"
+            *ngIf="participantSearchText"
+            class="clear-participant-search"
+            (click)="participantSearchText = ''"
+            aria-label="Clear search">
+
+            <mat-icon>
+              close
+            </mat-icon>
+
+          </button>
+
+        </div>
+
+
+        <!-- ================= LOADING USERS ================= -->
+
+        <div
+          class="participants-loading"
+          *ngIf="isLoadingAvailableParticipants">
+
+          <mat-icon class="loading-icon">
+            sync
+          </mat-icon>
+
+          <span>
+            Loading users...
+          </span>
+
+        </div>
+
+
+        <!-- ================= USER RESULTS ================= -->
+
+        <div
+          class="available-participants-list"
+          *ngIf="
+            !isLoadingAvailableParticipants
+          ">
+
+          <button
+            type="button"
+            class="available-participant-item"
+            *ngFor="
+              let user of getFilteredAvailableParticipants()
+            "
+            [class.selected]="
+              isParticipantSelected(user)
+            "
+            (click)="toggleParticipantSelection(user)">
+
+            <div class="available-participant-avatar">
+
+              <mat-icon>
+                person
+              </mat-icon>
+
+            </div>
+
+            <div class="available-participant-info">
+
+              <strong>
+                {{ getParticipantName(user) }}
+              </strong>
+
+              <span>
+                {{ getParticipantEmail(user) }}
+              </span>
+
+            </div>
+
+            <div
+              class="participant-selection-indicator">
+
+              <mat-icon>
+                {{
+                  isParticipantSelected(user)
+                    ? 'check_circle'
+                    : 'radio_button_unchecked'
+                }}
+              </mat-icon>
+
+            </div>
+
+          </button>
+
+
+          <div
+            class="no-search-results"
+            *ngIf="
+              getFilteredAvailableParticipants().length === 0
+            ">
+
+            <mat-icon>
+              person_search
+            </mat-icon>
+
+            <span>
+              No available users found
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================= ADD ACTIONS ================= -->
+
+        <div class="upcoming-add-participant-actions">
+
+          <div class="selected-participant-count">
+
+            <span>
+              {{ selectedParticipantEmails.length }}
+            </span>
+
+            selected
+
+          </div>
+
+          <div class="participant-form-buttons">
+
+            <button
+              type="button"
+              class="upcoming-cancel-button"
+              (click)="cancelAddUpcomingParticipant()">
+
+              Cancel
+
+            </button>
+
+            <button
+              type="button"
+              class="upcoming-confirm-add-button"
+              [disabled]="
+                selectedParticipantEmails.length === 0 ||
+                isAddingParticipants
+              "
+              (click)="addUpcomingParticipant()">
+
+              <mat-icon>
+                {{
+                  isAddingParticipants
+                    ? 'sync'
+                    : 'person_add'
+                }}
+              </mat-icon>
+
+              <span>
+                {{
+                  isAddingParticipants
+                    ? 'Adding...'
+                    : 'Add Selected'
+                }}
+              </span>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================= CURRENT PARTICIPANTS ================= -->
+
+    <div class="current-participants-heading">
+
+      <span>
+        Current Participants
+      </span>
+
+      <span class="participant-count">
+        {{ upcomingParticipants.length }}
+      </span>
+
+    </div>
+
+
+    <div class="upcoming-participants-list">
+
+      <!-- ================= LOADING ================= -->
+
+      <div
+        class="participants-loading"
+        *ngIf="isLoadingUpcomingParticipants">
+
+        <mat-icon class="loading-icon">
+          sync
+        </mat-icon>
+
+        <span>
+          Loading participants...
+        </span>
+
+      </div>
+
+
+      <!-- ================= PARTICIPANTS ================= -->
+
+      <div
+        class="upcoming-participant-item"
+        *ngFor="let participant of upcomingParticipants">
+
+        <div class="upcoming-participant-avatar">
+
+          <mat-icon>
+            person
+          </mat-icon>
+
+        </div>
+
+        <div class="upcoming-participant-info">
+
+          <strong>
+            {{ getParticipantName(participant) }}
+          </strong>
+
+          <span>
+            {{ getParticipantEmail(participant) }}
+          </span>
+
+        </div>
+
+        <button
+          type="button"
+          class="upcoming-remove-participant-button"
+          [disabled]="isRemovingParticipant"
+          (click)="removeUpcomingParticipant(participant)"
+          title="Remove Participant"
+          aria-label="Remove Participant">
+
+          <mat-icon>
+            person_remove
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+
+      <!-- ================= EMPTY STATE ================= -->
+
+      <div
+        class="upcoming-no-participants"
+        *ngIf="
+          !isLoadingUpcomingParticipants &&
+          upcomingParticipants.length === 0
+        ">
+
+        <div class="empty-participants-icon">
+
+          <mat-icon>
+            group_off
+          </mat-icon>
+
+        </div>
+
+        <strong>
+          No participants yet
+        </strong>
+
+        <p>
+          Add participants to invite them to this meeting.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
 
 </div>
-    <!-- ============================================================ -->
+    <!-- ========================== CALENDAR ======================== -->
+
+    <div
+      class="inner-page"
+      *ngIf="activePage === 'calendar'">
+
+      <app-calendar></app-calendar>
+
+    </div>
+
+<!-- ============================================================ -->
+<!-- ====================== EDIT MEETING ======================== -->
+<!-- ============================================================ -->
+
+<div
+  class="edit-meeting-overlay"
+  *ngIf="isEditMeetingOpen"
+  (click)="closeEditMeeting()">
+
+  <div
+    class="edit-meeting-card"
+    (click)="$event.stopPropagation()">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="edit-meeting-header">
+
+      <div class="edit-meeting-header-info">
+
+        <div class="edit-meeting-icon">
+          <mat-icon>
+            edit
+          </mat-icon>
+        </div>
+
+        <div>
+          <h2>
+            Edit Meeting
+          </h2>
+
+          <p>
+            Update meeting details
+          </p>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="edit-meeting-close-button"
+        (click)="closeEditMeeting()"
+        title="Close"
+        aria-label="Close">
+
+        <mat-icon>
+          close
+        </mat-icon>
+
+      </button>
+
+    </div>
+
+
+    <!-- ================= MESSAGE ================= -->
+
+    <div
+      class="edit-meeting-message"
+      *ngIf="editMeetingMessage"
+      [class.success]="
+        editMeetingMessageType === 'success'
+      "
+      [class.error]="
+        editMeetingMessageType === 'error'
+      ">
+
+      <mat-icon>
+        {{
+          editMeetingMessageType === 'success'
+            ? 'check_circle'
+            : 'error'
+        }}
+      </mat-icon>
+
+      <span>
+        {{ editMeetingMessage }}
+      </span>
+
+    </div>
+
+
+    <!-- ================= FORM ================= -->
+
+    <div class="edit-meeting-form">
+
+      <!-- TITLE -->
+
+      <div class="edit-meeting-field full-width">
+
+        <label>
+          Meeting Title
+        </label>
+
+        <div class="edit-meeting-input-wrapper">
+
+          <mat-icon>
+            title
+          </mat-icon>
+
+          <input
+            type="text"
+            [(ngModel)]="editMeetingTitle"
+            placeholder="Enter meeting title"
+            maxlength="100"
+            autocomplete="off">
+
+        </div>
+
+      </div>
+
+
+      <!-- DATE + DURATION -->
+
+      <div class="edit-meeting-row">
+
+        <div class="edit-meeting-field">
+
+          <label>
+            Date
+          </label>
+
+          <div class="edit-meeting-input-wrapper">
+
+            <mat-icon>
+              calendar_today
+            </mat-icon>
+
+            <input
+              type="date"
+              [(ngModel)]="editMeetingDate">
+
+          </div>
+
+        </div>
+
+
+        <div class="edit-meeting-field">
+
+          <label>
+            Duration
+          </label>
+
+          <div class="edit-meeting-input-wrapper">
+
+            <mat-icon>
+              timelapse
+            </mat-icon>
+
+            <select
+              [(ngModel)]="editMeetingDuration">
+
+              <option [ngValue]="15">
+                15 minutes
+              </option>
+
+              <option [ngValue]="30">
+                30 minutes
+              </option>
+
+              <option [ngValue]="45">
+                45 minutes
+              </option>
+
+              <option [ngValue]="60">
+                1 hour
+              </option>
+
+              <option [ngValue]="90">
+                1 hour 30 minutes
+              </option>
+
+              <option [ngValue]="120">
+                2 hours
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- START TIME + END TIME -->
+
+      <div class="edit-meeting-row">
+
+        <div class="edit-meeting-field">
+
+          <label>
+            Start Time
+          </label>
+
+          <div class="edit-meeting-input-wrapper">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            <input
+              type="time"
+              [(ngModel)]="editMeetingStartTime">
+
+          </div>
+
+        </div>
+
+
+        <div class="edit-meeting-field">
+
+          <label>
+            End Time
+          </label>
+
+          <div class="edit-meeting-input-wrapper">
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            <input
+              type="time"
+              [(ngModel)]="editMeetingEndTime">
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================= ACTIONS ================= -->
+
+    <div class="edit-meeting-actions">
+
+      <button
+        type="button"
+        class="edit-meeting-cancel-button"
+        [disabled]="isUpdatingMeeting"
+        (click)="closeEditMeeting()">
+
+        Cancel
+
+      </button>
+
+      <button
+        type="button"
+        class="edit-meeting-save-button"
+        [disabled]="isUpdatingMeeting"
+        (click)="saveEditedMeeting()">
+
+        <mat-icon>
+          {{
+            isUpdatingMeeting
+              ? 'sync'
+              : 'save'
+          }}
+        </mat-icon>
+
+        <span>
+          {{
+            isUpdatingMeeting
+              ? 'Saving...'
+              : 'Save Changes'
+          }}
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+<!-- ============================================================ -->
+<!-- ===================== DELETE MEETING ======================= -->
+<!-- ============================================================ -->
+
+<div
+  class="delete-meeting-overlay"
+  *ngIf="isDeleteMeetingOpen"
+  (click)="closeDeleteMeeting()">
+
+  <div
+    class="delete-meeting-card"
+    (click)="$event.stopPropagation()">
+
+    <!-- ================= ICON ================= -->
+
+    <div class="delete-meeting-icon">
+
+      <mat-icon>
+        delete
+      </mat-icon>
+
+    </div>
+
+
+    <!-- ================= CONTENT ================= -->
+
+    <div class="delete-meeting-content">
+
+      <h2>
+        Delete Meeting?
+      </h2>
+
+      <p>
+        Are you sure you want to delete
+        <strong>
+          "{{ selectedDeleteMeeting?.title || 'this meeting' }}"
+        </strong>?
+      </p>
+
+      <span class="delete-meeting-warning">
+        This action cannot be undone.
+      </span>
+
+    </div>
+
+
+    <!-- ================= MESSAGE ================= -->
+
+    <div
+      class="delete-meeting-message"
+      *ngIf="deleteMeetingMessage"
+      [class.success]="
+        deleteMeetingMessageType === 'success'
+      "
+      [class.error]="
+        deleteMeetingMessageType === 'error'
+      ">
+
+      <mat-icon>
+        {{
+          deleteMeetingMessageType === 'success'
+            ? 'check_circle'
+            : 'error'
+        }}
+      </mat-icon>
+
+      <span>
+        {{ deleteMeetingMessage }}
+      </span>
+
+    </div>
+
+
+    <!-- ================= ACTIONS ================= -->
+
+    <div class="delete-meeting-actions">
+
+      <button
+        type="button"
+        class="delete-meeting-cancel-button"
+        [disabled]="isDeletingMeeting"
+        (click)="closeDeleteMeeting()">
+
+        Cancel
+
+      </button>
+
+      <button
+        type="button"
+        class="delete-meeting-confirm-button"
+        [disabled]="isDeletingMeeting"
+        (click)="confirmDeleteMeeting()">
+
+        <mat-icon>
+          {{
+            isDeletingMeeting
+              ? 'sync'
+              : 'delete'
+          }}
+        </mat-icon>
+
+        <span>
+          {{
+            isDeletingMeeting
+              ? 'Deleting...'
+              : 'Delete Meeting'
+          }}
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+<!-- ====================== COPY MESSAGE ====================== -->
+
+<div
+  class="copy-meeting-toast"
+  *ngIf="copyMeetingMessage">
+
+  <mat-icon>
+    {{
+      copyMeetingMessage.includes('successfully')
+        ? 'check_circle'
+        : 'error'
+    }}
+  </mat-icon>
+
+  <span>
+    {{ copyMeetingMessage }}
+  </span>
+
+</div>
     <!-- ========================= RECORDINGS ======================= -->
-    <!-- ============================================================ -->
 
     <div
       class="inner-page"
       *ngIf="activePage === 'recordings'">
 
-
       <div class="page-title">
 
-        <h1>Recordings</h1>
+        <h1>
+          Recordings
+        </h1>
 
         <p>
           View and manage your meeting recordings
         </p>
 
       </div>
-
 
       <div class="recordings-box">
 
@@ -475,9 +1342,7 @@
     </div>
 
 
-    <!-- ============================================================ -->
     <!-- ========================= ATTENDANCE ======================= -->
-    <!-- ============================================================ -->
 
     <div
       class="inner-page"
@@ -486,7 +1351,6 @@
       <app-attendance></app-attendance>
 
     </div>
-
 
   </div>
 

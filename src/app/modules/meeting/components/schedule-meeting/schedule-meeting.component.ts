@@ -11,13 +11,29 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 
-import { CommonModule } from '@angular/common';
+import {
+  CommonModule
+} from '@angular/common';
 
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import {
+  MatFormFieldModule
+} from '@angular/material/form-field';
+
+import {
+  MatInputModule
+} from '@angular/material/input';
+
+import {
+  MatCheckboxModule
+} from '@angular/material/checkbox';
+
+import {
+  MatButtonModule
+} from '@angular/material/button';
+
+import {
+  MatIconModule
+} from '@angular/material/icon';
 
 import {
   MatDialogRef,
@@ -25,8 +41,13 @@ import {
   MatDialogModule
 } from '@angular/material/dialog';
 
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
+import {
+  MatDatepickerModule
+} from '@angular/material/datepicker';
+
+import {
+  MatNativeDateModule
+} from '@angular/material/core';
 
 import {
   MeetingService
@@ -101,8 +122,8 @@ export class ScheduleMeetingComponent
     public dialogRef:
       MatDialogRef<ScheduleMeetingComponent>,
 
-   @Inject(MAT_DIALOG_DATA)
-  public readonly data: any
+    @Inject(MAT_DIALOG_DATA)
+    public readonly data: any
   ) {}
 
 
@@ -113,18 +134,23 @@ export class ScheduleMeetingComponent
   ngOnInit(): void {
 
     const user =
-      this.userDataService.getCurrentUserData();
+      this.userDataService
+        .getCurrentUserData();
 
 
-    // Current time + 30 minutes
+    // ===================================================
+    // CURRENT TIME + 30 MINUTES
+    // ===================================================
 
-    const now = new Date();
+    const now =
+      new Date();
 
     now.setMinutes(
       now.getMinutes() + 30
     );
 
-    this.minDateTime = now;
+    this.minDateTime =
+      now;
 
 
     // ===================================================
@@ -187,6 +213,7 @@ export class ScheduleMeetingComponent
         ]
 
       });
+
   }
 
 
@@ -196,7 +223,9 @@ export class ScheduleMeetingComponent
 
   onSubmit(): void {
 
-    // Form validation
+    // ===================================================
+    // FORM VALIDATION
+    // ===================================================
 
     if (
       this.meetingForm.invalid
@@ -222,6 +251,7 @@ export class ScheduleMeetingComponent
 
     // ===================================================
     // CONVERT START TIME
+    // Used ONLY for validation
     // ===================================================
 
     const startTime =
@@ -232,6 +262,7 @@ export class ScheduleMeetingComponent
 
     // ===================================================
     // CONVERT END TIME
+    // Used ONLY for validation
     // ===================================================
 
     const endTime =
@@ -301,18 +332,147 @@ export class ScheduleMeetingComponent
 
 
     // ===================================================
-    // CREATE EXISTING MEETING DTO
-    // =====================================================
+    // GET RAW DATETIME-LOCAL VALUES
+    //
+    // Example:
+    // 2026-09-09T12:30
+    // ===================================================
+
+    const startDateTime =
+      String(
+        formValue.startTime
+      );
+
+    const endDateTime =
+      String(
+        formValue.endTime
+      );
+
+
+    // ===================================================
+    // EXTRACT DATE DIRECTLY
+    //
+    // IMPORTANT:
+    // Do NOT use toISOString() here.
+    // This prevents the date from moving
+    // one day backward because of UTC.
+    // ===================================================
+
+    const datePart =
+      startDateTime.split('T')[0];
+
+
+    const dateParts =
+      datePart.split('-');
+
+
+    if (
+      dateParts.length !== 3
+    ) {
+
+      alert(
+        'Invalid meeting date.'
+      );
+
+      return;
+    }
+
+
+    const year =
+      dateParts[0];
+
+    const month =
+      dateParts[1];
+
+    const day =
+      dateParts[2];
+
+
+    const formattedDate =
+      `${day}-${month}-${year}`;
+
+
+    // ===================================================
+    // EXTRACT TIME DIRECTLY
+    // ===================================================
+
+    const startTimePart =
+      startDateTime.split('T')[1];
+
+    const endTimePart =
+      endDateTime.split('T')[1];
+
+
+    if (
+      !startTimePart ||
+      !endTimePart
+    ) {
+
+      alert(
+        'Invalid meeting time.'
+      );
+
+      return;
+    }
+
+
+    // ===================================================
+    // FORMAT START TIME FOR JAVA
+    // ===================================================
+
+    const formattedStartTime =
+      this.formatTimeForBackend(
+        startTimePart
+      );
+
+
+    // ===================================================
+    // FORMAT END TIME FOR JAVA
+    // ===================================================
+
+    const formattedEndTime =
+      this.formatTimeForBackend(
+        endTimePart
+      );
+
+
+    // ===================================================
+    // VALIDATE FORMATTED VALUES
+    // ===================================================
+
+    if (
+      !formattedDate ||
+      !formattedStartTime ||
+      !formattedEndTime
+    ) {
+
+      alert(
+        'Invalid date or time.'
+      );
+
+      return;
+    }
+
+
+    // ===================================================
+    // CREATE MEETING DTO
+    // ===================================================
 
     const meeting: MeetingDto = {
 
       ...formValue,
 
-      startTime: startTime,
+      date:
+        formattedDate,
 
-      endTime: endTime,
+      startTime:
+        formattedStartTime,
 
-      type: MeetingType.SCHEDULED
+      endTime:
+        formattedEndTime,
+
+      type:
+        MeetingType.SCHEDULED
 
     };
 
@@ -322,18 +482,61 @@ export class ScheduleMeetingComponent
     // ===================================================
 
     console.log(
-      'Sending meeting:',
+      '================================='
+    );
+
+    console.log(
+      'SENDING SCHEDULED MEETING'
+    );
+
+    console.log(
+      '================================='
+    );
+
+    console.log(
+      'Original startTime:',
+      formValue.startTime
+    );
+
+    console.log(
+      'Original endTime:',
+      formValue.endTime
+    );
+
+    console.log(
+      'Formatted Date:',
+      formattedDate
+    );
+
+    console.log(
+      'Formatted Start Time:',
+      formattedStartTime
+    );
+
+    console.log(
+      'Formatted End Time:',
+      formattedEndTime
+    );
+
+    console.log(
+      'Meeting Request:',
       meeting
     );
 
 
     // ===================================================
-    // EXISTING MEETING API
+    // CALL JAVA BACKEND
     // ===================================================
 
     this.meetingService
-      .createMeeting(meeting)
+      .createMeeting(
+        meeting
+      )
       .subscribe({
+
+        // ===============================================
+        // SUCCESS
+        // ===============================================
 
         next: (
           createdMeeting: MeetingDto
@@ -344,14 +547,22 @@ export class ScheduleMeetingComponent
             createdMeeting
           );
 
+
           alert(
             'Meeting scheduled successfully!'
           );
 
+
           this.dialogRef.close(
             createdMeeting
           );
+
         },
+
+
+        // ===============================================
+        // ERROR
+        // ===============================================
 
         error: (
           error: any
@@ -361,6 +572,7 @@ export class ScheduleMeetingComponent
             'Scheduling error:',
             error
           );
+
 
           if (
             error?.status === 400
@@ -374,6 +586,7 @@ export class ScheduleMeetingComponent
             return;
           }
 
+
           if (
             error?.status === 0
           ) {
@@ -386,15 +599,107 @@ export class ScheduleMeetingComponent
             return;
           }
 
+
           alert(
             'Error scheduling meeting.'
           );
+
         }
 
       });
+
   }
 
 
+  // =====================================================
+  // FORMAT TIME FOR JAVA
+  //
+  // Angular datetime-local:
+  // HH:mm
+  //
+  // Java:
+  // hh:mm a
+  //
+  // Example:
+  // 12:30 -> 12:30 PM
+  // 14:00 -> 02:00 PM
+  // 00:30 -> 12:30 AM
+  // =====================================================
+
+  private formatTimeForBackend(
+    time: string
+  ): string {
+
+    if (!time) {
+
+      return '';
+    }
+
+
+    const parts =
+      time.split(':');
+
+
+    if (
+      parts.length < 2
+    ) {
+
+      return '';
+    }
+
+
+    let hours =
+      Number(
+        parts[0]
+      );
+
+
+    const minutes =
+      parts[1];
+
+
+    if (
+      Number.isNaN(hours) ||
+      Number.isNaN(
+        Number(minutes)
+      )
+    ) {
+
+      return '';
+    }
+
+
+    const period =
+      hours >= 12
+        ? 'PM'
+        : 'AM';
+
+
+    if (
+      hours === 0
+    ) {
+
+      hours = 12;
+
+    } else if (
+      hours > 12
+    ) {
+
+      hours =
+        hours - 12;
+    }
+
+
+    const formattedHours =
+      String(hours)
+        .padStart(2, '0');
+
+
+    return (
+      `${formattedHours}:${minutes} ${period}`
+    );
+
+  }
   // =====================================================
   // CLOSE
   // =====================================================
@@ -402,6 +707,7 @@ export class ScheduleMeetingComponent
   onClose(): void {
 
     this.dialogRef.close();
+
   }
 
 }

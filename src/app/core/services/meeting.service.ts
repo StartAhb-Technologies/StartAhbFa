@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 
 import {
-  HttpClient
+  HttpClient,
+   HttpParams
 } from '@angular/common/http';
 
 import { Observable } from 'rxjs';
@@ -136,10 +137,6 @@ export class MeetingService {
     );
   }
 
-
-  // ===================================================
-  // JOIN MEETING
-  // ===================================================
 // ===================================================
 // JOIN MEETING
 // ===================================================
@@ -198,7 +195,18 @@ joinMeeting(
     );
   }
 
+// ===================================================
+// CALENDAR MEETINGS
+// ===================================================
 
+getCalendarMeetings():
+  Observable<UpcomingMeetingsDto[]> {
+
+  return this.http.get<UpcomingMeetingsDto[]>(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/calendar`
+  );
+
+}
   // ===================================================
   // PAST MEETINGS
   // ===================================================
@@ -297,5 +305,108 @@ joinMeeting(
       `${this.apiUrl}/${meetingId}/participants`
     );
   }
+  // ===================================================
+  // GET ALL USERS
+  // ===================================================
 
+  getAllUsers(): Observable<any[]> {
+
+    return this.http.get<any[]>(
+      `${this.meetingBaseUrl}/api/meeting/users`
+    );
+
+  }
+
+
+  // ===================================================
+  // GET MEETING PARTICIPANTS
+  // ===================================================
+
+  getMeetingParticipants(
+    meetingId: string
+  ): Observable<any[]> {
+
+    return this.http.get<any[]>(
+      `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/getParticipants`
+    );
+
+  }
+
+
+  // ===================================================
+  // ADD PARTICIPANTS
+  // ===================================================
+
+  addParticipants(
+    meetingId: string,
+    participantEmails: string[]
+  ): Observable<any[]> {
+
+    return this.http.post<any[]>(
+      `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/addParticipants`,
+      null,
+      {
+        params: {
+          participantEmails
+        }
+      }
+    );
+
+  }
+
+
+  // ===================================================
+  // REMOVE PARTICIPANTS
+  // ===================================================
+removeParticipants(
+  meetingId: string,
+  participantEmails: string[]
+): Observable<string> {
+
+  let params = new HttpParams();
+
+  participantEmails.forEach(email => {
+    params = params.append(
+      'participantEmails',
+      email
+    );
+  });
+
+  return this.http.delete(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/removeParticipants`,
+    {
+      params,
+      responseType: 'text'
+    }
+  );
+}
+// ===================================================
+// UPDATE UPCOMING MEETING
+// ===================================================
+
+updateUpcomingMeeting(
+  meetingId: string,
+  dto: MeetingDto
+): Observable<MeetingDto> {
+
+  return this.http.put<MeetingDto>(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/update`,
+    dto
+  );
+
+}
+
+
+// ===================================================
+// DELETE UPCOMING MEETING
+// ===================================================
+
+deleteUpcomingMeeting(meetingId: string): Observable<string> {
+  return this.http.delete(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/deleteMeeting`,
+    {
+      responseType: 'text'
+    }
+  );
+}
 }

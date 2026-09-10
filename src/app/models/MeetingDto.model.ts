@@ -7,8 +7,10 @@ export interface MeetingDto {
   date?: string | Date;
   startTime?: Date | string;
   endTime?: Date | string;
-  hostId?: number;
+  isHost?: boolean;
+  duration?: number;
   hostName?: string;
+  hostEmail?: string;
   coHostIds?: number[];
   participantIds?: number[];
   locked?: boolean;
