@@ -7,12 +7,14 @@ import {
 
 import { Observable } from 'rxjs';
 
-import {
-  MeetingDto,
-  UpcomingMeetingsDto
-} from '../../models/MeetingDto.model';
+import {MeetingDto,UpcomingMeetingsDto} from '../../models/MeetingDto.model';
 
 import { environment } from '../../../environments/environment';
+
+import { Notification } from 'src/app/models/Notification.model';
+
+import { meetingAttendanceDto } from '../../models/meetingAttendanceDto.model';
+
 
 
 // =====================================================
@@ -35,6 +37,8 @@ export interface ScheduleMeetingRequest {
 }
 
 
+
+
 // =====================================================
 // JOIN MEETING REQUEST
 // =====================================================
@@ -45,15 +49,29 @@ export interface JoinMeetingRequest {
 
   name: string;
 }
+// =====================================================
+// MEETING ATTENDANCE RESPONSE
+// =====================================================
 
+export interface MeetingAttendanceResponse {
+
+  name: string;
+
+  email: string;
+
+  joinedAt: string;
+
+  leftAt: string | null;
+
+  durationMinutes: number;
+
+}
 
 // =====================================================
 // MEETING SERVICE
 // =====================================================
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({providedIn: 'root'})
 export class MeetingService {
 
 
@@ -70,7 +88,7 @@ export class MeetingService {
   // ===================================================
 
   private readonly apiUrl =
-    `${this.meetingBaseUrl}/meetings`;
+    `${this.meetingBaseUrl}/api/v1/meetings`;
 
 
   // ===================================================
@@ -81,6 +99,18 @@ export class MeetingService {
     `${this.meetingBaseUrl}/api/newMeeting`;
 
 
+// ===================================================
+// GET SCHEDULED MEETINGS
+// ===================================================
+
+getScheduledMeetings(): Observable<any[]> {
+
+  return this.http.get<any[]>(
+    `${this.newMeetingApiUrl}/meetings`
+  );
+
+}
+
   // ===================================================
   // JOIN MEETING API
   // ===================================================
@@ -89,18 +119,25 @@ export class MeetingService {
     `${this.meetingBaseUrl}/api/joinMeeting`;
 
 
+// ===================================================
+// MEETING ROOM API
+// ===================================================
+  private readonly meetingRoomApiUrl =
+  `${this.meetingBaseUrl}/api/meetingRoom`;
+
+
   // ===================================================
   // CONSTRUCTOR
   // ===================================================
 
-  constructor(
-    private readonly http: HttpClient
-  ) {}
+  constructor( private readonly http: HttpClient) {}
 
 
   // ===================================================
   // SCHEDULE NEW MEETING
   // ===================================================
+
+
 
   scheduleNewMeeting(
     request: ScheduleMeetingRequest
@@ -211,14 +248,14 @@ getCalendarMeetings():
   // PAST MEETINGS
   // ===================================================
 
-  getPastMeetings():
-    Observable<MeetingDto[]> {
 
-    return this.http.get<MeetingDto[]>(
-      `${this.apiUrl}/history`
-    );
-  }
+getPastMeetings(): Observable<MeetingDto[]> {
 
+  return this.http.get<MeetingDto[]>(
+    `${this.apiUrl}/history`
+  );
+
+}
 
   // ===================================================
   // UPDATE MEETING
