@@ -1048,7 +1048,167 @@
       #0e1014 100%
     );
 }
+/* ========================================================================= */
+/* GALLERY PARTICIPANT MAXIMIZE                                             */
+/* ========================================================================= */
 
+/*
+ * Normal gallery participant tile.
+ * Cursor shows that the tile is clickable.
+ */
+.gallery-participants .participant-placeholder {
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+/*
+ * Small hover effect before selecting a participant.
+ */
+.gallery-participants
+  .participant-placeholder:hover {
+  border-color: rgba(129, 140, 248, 0.65);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+
+/*
+ * Selected participant becomes the main/maximized profile.
+ */
+.gallery-participants
+  .gallery-tile.gallery-participant-selected {
+
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  border-radius: 16px;
+
+  cursor: default;
+
+  z-index: 10;
+
+  transform: none;
+
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+
+/*
+ * Make the selected avatar much larger.
+ */
+.gallery-participant-selected
+  .gallery-placeholder-avatar {
+
+  width: 150px;
+  height: 150px;
+
+  font-size: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/*
+ * Make the selected participant name more visible.
+ */
+.gallery-participant-selected
+  .gallery-name-tag {
+
+  left: 20px;
+  bottom: 20px;
+
+  padding: 8px 14px;
+
+  font-size: 15px;
+
+  border-radius: 9px;
+}
+
+
+/*
+ * Hide all unselected participant tiles.
+ */
+.gallery-participant-hidden {
+  display: none !important;
+}
+
+
+/*
+ * Hide YOUR tile when another participant
+ * is maximized.
+ */
+.your-gallery-tile.gallery-participant-hidden {
+  display: none !important;
+}
+
+
+/*
+ * Restore / close button shown only on the
+ * maximized participant.
+ */
+.gallery-restore-button {
+
+  position: absolute;
+
+  top: 16px;
+  right: 16px;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.65);
+
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  z-index: 20;
+
+  backdrop-filter: blur(8px);
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+.gallery-restore-button:hover {
+
+  background: rgba(0, 0, 0, 0.85);
+
+  transform: scale(1.05);
+
+}
+
+
+.gallery-restore-button mat-icon {
+
+  width: 22px;
+  height: 22px;
+
+  font-size: 22px;
+
+}
 
 /* ========================================================================= */
 /* SCREEN SHARE                                                             */
@@ -1826,7 +1986,50 @@
   align-items: center;
   gap: 10px;
 }
+.kick-user-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 
+  margin-left: 6px;
+
+  padding: 6px 9px;
+
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 7px;
+
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.kick-user-btn mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+}
+
+.kick-user-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+.kick-user-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .person-muted {
   color: #ef4444;
 }

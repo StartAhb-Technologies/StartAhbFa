@@ -1,9 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { Subscription } from 'rxjs';
 import { MeetingService } from 'src/app/core/services/meeting.service';
 import { UpcomingMeetingsDto } from 'src/app/models/MeetingDto.model';
+
+import { JoinMeetingComponent } from '../join-meeting/join-meeting.component';
 
 type CalendarStatus =
   | 'Scheduled'
@@ -45,12 +48,13 @@ interface YearMonth {
   standalone: true,
   imports: [
     CommonModule,
-    MatIconModule
+    MatIconModule,
+    MatDialogModule
   ],
   templateUrl: './calender.component.html',
   styleUrls: ['./calender.component.scss']
 })
-export class CalendarComponent implements OnInit {
+export class CalendarComponent implements OnInit , OnDestroy  {
 
   currentDate = new Date();
 
@@ -73,6 +77,8 @@ export class CalendarComponent implements OnInit {
   yearMeetingCount = 0;
 
   isLoading = false;
+  private statusRefreshSubscription:
+  Subscription | undefined;
 
   errorMessage = '';
 
@@ -122,7 +128,8 @@ export class CalendarComponent implements OnInit {
   ];
 
   constructor(
-  private readonly meetingService: MeetingService
+  private readonly meetingService: MeetingService,
+  private readonly dialog: MatDialog
 ) {
 
   this.currentDate =
@@ -136,6 +143,7 @@ export class CalendarComponent implements OnInit {
 }
 
 ngOnInit(): void {
+
   this.setToday();
 
   // Build all calendar views immediately.
@@ -144,6 +152,29 @@ ngOnInit(): void {
   this.generateYear();
 
   this.loadMeetings();
+
+  /*
+   * Refresh meeting statuses every minute.
+   * This allows:
+   *
+   * Upcoming → Active
+   * Active → Ended
+   *
+   * without reloading the page.
+   */
+  this.statusRefreshSubscription =
+    new Subscription();
+
+  const statusTimer =
+    window.setInterval(() => {
+
+      this.refreshMeetingStatuses();
+
+    }, 60000);
+
+  this.statusRefreshSubscription.add(() => {
+    window.clearInterval(statusTimer);
+  });
 }
 
   // =========================================================
@@ -156,7 +187,7 @@ ngOnInit(): void {
     this.errorMessage = '';
 
     this.meetingService
-      .getUpcomingMeetings()
+        .getCalendarMeetings()
       .subscribe({
 
         next: (
@@ -327,7 +358,30 @@ ngOnInit(): void {
       ? ''
       : String(value).trim();
   }
+private refreshMeetingStatuses(): void {
 
+  if (!this.meetings.length) {
+    return;
+  }
+
+  this.meetings =
+    this.meetings.map(meeting => ({
+      ...meeting,
+      status: this.calculateStatus(
+        meeting.date,
+        meeting.startTime,
+        meeting.endTime
+      )
+    }));
+
+  this.refreshAllViews();
+
+}
+ngOnDestroy(): void {
+
+  this.statusRefreshSubscription?.unsubscribe();
+
+}
   // =========================================================
   // DATE NORMALIZATION
   // =========================================================
@@ -980,6 +1034,71 @@ private normalizeTime(
 
     return `${remainingMinutes}m`;
   }
+  // =========================================================
+// JOIN MEETING
+// =========================================================
+
+canJoinMeeting(meeting: CalendarMeeting): boolean {
+
+  if (
+    meeting.meetingId === undefined ||
+    !meeting.date ||
+    !meeting.startTime ||
+    !meeting.endTime
+  ) {
+    return false;
+  }
+
+  const start = this.createDateTime(
+    meeting.date,
+    meeting.startTime
+  );
+
+  const end = this.createDateTime(
+    meeting.date,
+    meeting.endTime
+  );
+
+  if (!start || !end) {
+    return false;
+  }
+
+  const now = new Date();
+
+  const joinStart = new Date(
+    start.getTime() - 60 * 60 * 1000
+  );
+
+  return now >= joinStart && now < end;
+}
+
+joinCalendarMeeting(
+  meeting: CalendarMeeting
+): void {
+
+  if (
+    meeting.meetingId === undefined ||
+    !this.canJoinMeeting(meeting)
+  ) {
+    return;
+  }
+
+  const dialogRef =
+    this.dialog.open(
+      JoinMeetingComponent,
+      {
+        width: '450px',
+        disableClose: true
+      }
+    );
+
+  dialogRef
+    .componentInstance
+    .joinForm
+    .patchValue({
+      meetingId: meeting.meetingId
+    });
+}
 
   // =========================================================
   // CALENDAR GENERATION

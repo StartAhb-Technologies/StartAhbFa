@@ -1,8 +1,11 @@
 export interface Notification {
   id: number;
-  recipientEmail: string;
+  title?: string;
+  recipientEmail?: string;
   message: string;
+  icon?: string;
+  time?: string;
   meetingId?: string;
   read: boolean;
-  createdAt: string;
+  createdAt?: string;
 }

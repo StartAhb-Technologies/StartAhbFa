@@ -28,7 +28,7 @@ import { Router } from '@angular/router';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 import { MeetingService } from 'src/app/core/services/meeting.service';
 import { MeetingDto } from 'src/app/models/MeetingDto.model';
-
+import { ChatService } from 'src/app/modules/chat/components/chat.service';
 
 /* ======================================================================== */
 /* CHAT MESSAGE                                                             */
@@ -230,16 +230,6 @@ export class JoinMeetingComponent
    * PEOPLE DRAWER
    */
   isPeopleOpen = false;
-
-
-  /*
-   * ADD PARTICIPANTS UI
-   *
-   * UI ONLY for now.
-   *
-   * No backend call.
-   * No participant is actually added.
-   */
   isAddParticipantsOpen = false;
 
   participantToAdd = '';
@@ -271,14 +261,46 @@ export class JoinMeetingComponent
    */
   participantMicStates: boolean[] = [];
 
+  /*
+   * Participants returned by the backend.
+   */
+  participants: any[] = [];
 
+  /*
+   * Add-participant request / notification state.
+   */
+  isAddingParticipant = false;
+  participantNotificationMessage = '';
+  participantNotificationType: 'success' | 'error' = 'success';
+  private participantNotificationTimer: ReturnType<typeof setTimeout> | null = null;
+
+
+isRemovingParticipant = false;
+removingParticipantEmail = '';
   /* ====================================================================== */
-  /* VIEW                                                                   */
-  /* ====================================================================== */
+/* VIEW                                                                   */
+/* ====================================================================== */
 
-  activeView: MeetingView = 'speaker';
+activeView: MeetingView = 'speaker';
 
-  isViewMenuOpen = false;
+isViewMenuOpen = false;
+
+
+/* ====================================================================== */
+/* GALLERY PARTICIPANT MAXIMIZE                                           */
+/* ====================================================================== */
+
+
+  
+
+
+/*
+ * GALLERY PARTICIPANT SELECTION
+ *
+ * null = no participant is maximized.
+ * number = index of the participant currently maximized.
+ */
+selectedParticipantIndex: number | null = null;
 
 
   /* ====================================================================== */
@@ -349,6 +371,8 @@ export class JoinMeetingComponent
     private userDataService: UserDataService,
 
     private meetingService: MeetingService,
+
+    private chatService: ChatService,
 
     private router: Router,
 
@@ -1067,76 +1091,216 @@ console.log(
   /* ====================================================================== */
   /* STAGE 2 -> STAGE 3                                                    */
   /* ====================================================================== */
+onJoinMeetingRoom(): void {
 
-  onJoinMeetingRoom(): void {
+  this.currentStage =
+    'meeting';
 
-    this.currentStage =
-      'meeting';
+  this.isViewMenuOpen =
+    false;
 
-    this.isViewMenuOpen =
-      false;
+  this.isEmojiPickerOpen =
+    false;
 
-    this.isChatOpen =
-      false;
+  this.isChatOpen =
+    false;
 
-    this.isPeopleOpen =
-      false;
+  this.isPeopleOpen =
+    false;
 
-    this.isAddParticipantsOpen =
-      false;
+  this.isAddParticipantsOpen =
+    false;
 
-    this.participantToAdd =
-      '';
+  this.participantToAdd =
+    '';
 
-    this.unreadChatCount =
-      0;
+  /*
+   * Current user is the first participant.
+   */
+  this.participantCount =
+    1;
 
+  /*
+   * Reset old participant UI states.
+   */
+  this.participants =
+    [];
 
-    /*
-     * The current user is the first participant.
-     */
-    this.participantCount =
-      1;
+  this.participantMicStates =
+    [];
 
-
-    /*
-     * Reset remote participant UI mute states.
-     */
-    this.participantMicStates =
-      [];
-
-
-    this.loadParticipants();
-
-
-    if (this.dialogRef) {
-
-      this.dialogRef.updateSize(
-        '100vw',
-        '100vh'
-      );
-
-      this.dialogRef.addPanelClass(
-        'fullscreen-meeting-dialog'
-      );
-
-    }
+  /*
+   * Load actual participants from backend.
+   */
+  this.loadParticipants();
 
 
-    setTimeout(() => {
+  if (this.dialogRef) {
 
-      this.attachMainVideo();
+    this.dialogRef.updateSize(
+      '100vw',
+      '100vh'
+    );
 
-    }, 0);
-
-
-    this.startMeetingTimer();
-
-
-    this.initMeetingChat();
+    this.dialogRef.addPanelClass(
+      'fullscreen-meeting-dialog'
+    );
 
   }
 
+
+  setTimeout(() => {
+
+    this.attachMainVideo();
+
+  }, 0);
+
+
+  this.startMeetingTimer();
+
+  this.initMeetingChat();
+/*
+ * Start real-time chat only after entering Stage 3.
+ */
+this.connectMeetingChat();
+}
+/* ====================================================================== */
+/* REAL-TIME MEETING CHAT                                                  */
+/* ====================================================================== */
+
+connectMeetingChat(): void {
+
+  if (!this.meetingId) {
+
+    console.warn(
+      'Cannot connect meeting chat: meeting ID is missing.'
+    );
+
+    return;
+
+  }
+
+
+  console.log(
+    'Connecting to meeting chat:',
+    this.meetingId
+  );
+
+
+  this.chatService
+    .connectToMeeting(this.meetingId);
+
+
+  this.chatService
+    .subscribeToMeetingMessages()
+    .subscribe({
+
+      next: (message: any) => {
+
+        if (!message) {
+
+          return;
+
+        }
+
+
+        /*
+         * Backend ChatMessageDto:
+         *
+         * senderName
+         * message
+         * sentAt
+         *
+         * Convert it to the existing UI ChatMessage structure.
+         */
+
+        const senderName =
+          message.senderName ||
+          'Unknown User';
+
+
+        const content =
+          message.message ||
+          '';
+
+
+        if (!content.trim()) {
+
+          return;
+
+        }
+
+
+        const sentAt =
+          message.sentAt
+            ? new Date(message.sentAt)
+            : new Date();
+
+
+        const timeStr =
+          sentAt.toLocaleTimeString(
+            [],
+            {
+              hour: '2-digit',
+              minute: '2-digit'
+            }
+          );
+
+
+        const incomingMessage:
+          ChatMessage = {
+
+          id:
+            `ws-${Date.now()}-${Math.random()
+              .toString(36)
+              .slice(2, 8)}`,
+
+          sender:
+            senderName,
+
+          avatar:
+            this.getNameInitials(
+              senderName
+            ),
+
+          content:
+            content,
+
+          time:
+            timeStr,
+
+          isSystem:
+            false
+
+        };
+
+
+        /*
+         * The backend broadcasts the message to everyone,
+         * including the sender.
+         *
+         * Therefore the sender's own message must NOT be
+         * added locally before WebSocket delivery.
+         */
+
+        this.addIncomingChatMessage(
+          incomingMessage
+        );
+
+      },
+
+      error: (error: any) => {
+
+        console.error(
+          'Meeting chat subscription error:',
+          error
+        );
+
+      }
+
+    });
+
+}
 
   /* ====================================================================== */
   /* MAIN VIDEO                                                             */
@@ -1183,212 +1347,567 @@ console.log(
   /* ====================================================================== */
   /* PARTICIPANTS                                                           */
   /* ====================================================================== */
+/* ====================================================================== */
+/* PARTICIPANTS                                                           */
+/* ====================================================================== */
 
-  loadParticipants(): void {
+loadParticipants(): void {
 
-    if (!this.meetingId) {
+  if (!this.meetingId) {
 
-      this.participantCount =
-        1;
+    this.participantCount =
+      1;
 
-      this.participantMicStates =
-        [];
+    this.participants =
+      [];
 
-      return;
+    this.participantMicStates =
+      [];
 
-    }
-
-
-    this.meetingService
-
-      .getParticipants(
-        this.meetingId
-      )
-
-      .subscribe({
-
-        next:
-          (participants: any[]) => {
-
-            const otherParticipants =
-              Array.isArray(participants)
-                ? participants
-                : [];
-
-
-            /*
-             * API participants + current user.
-             */
-            this.participantCount =
-              otherParticipants.length + 1;
-
-
-            const oldStates =
-              this.participantMicStates;
-
-
-            this.participantMicStates =
-              otherParticipants.map(
-                (_participant, index) =>
-                  oldStates[index] !== undefined
-                    ? oldStates[index]
-                    : true
-              );
-
-
-            console.log(
-              'Participants from API:',
-              otherParticipants
-            );
-
-
-            console.log(
-              'Total participant count including current user:',
-              this.participantCount
-            );
-
-          },
-
-        error:
-          (error: any) => {
-
-            console.error(
-              'Failed to load participants:',
-              error
-            );
-
-
-            this.participantCount =
-              1;
-
-            this.participantMicStates =
-              [];
-
-          }
-
-      });
+    return;
 
   }
+
+
+  this.meetingService
+
+    .getMeetingParticipants(
+      this.meetingId
+    )
+
+    .subscribe({
+
+      next:
+        (participants: any[]) => {
+
+          const otherParticipants =
+            Array.isArray(participants)
+              ? participants
+              : [];
+
+
+          /*
+           * Store backend participants.
+           */
+          this.participants =
+            otherParticipants;
+
+
+          /*
+           * Backend participants + current user.
+           */
+          this.participantCount =
+            otherParticipants.length + 1;
+
+
+          /*
+           * Preserve existing UI mute state
+           * when the list is refreshed.
+           */
+          const oldStates =
+            this.participantMicStates;
+
+
+          this.participantMicStates =
+            otherParticipants.map(
+              (_participant, index) =>
+                oldStates[index] !== undefined
+                  ? oldStates[index]
+                  : true
+            );
+
+
+          console.log(
+            'Participants from API:',
+            otherParticipants
+          );
+
+
+          console.log(
+            'Total participant count including current user:',
+            this.participantCount
+          );
+
+        },
+
+
+      error:
+        (error: any) => {
+
+          console.error(
+            'Failed to load participants:',
+            error
+          );
+
+
+          /*
+           * Even if backend loading fails,
+           * current user is still in the meeting.
+           */
+          this.participantCount =
+            1;
+
+          this.participants =
+            [];
+
+          this.participantMicStates =
+            [];
+
+        }
+
+    });
+
+}
+
 
 
   /* ====================================================================== */
   /* PEOPLE - ADD PARTICIPANTS UI                                          */
   /* ====================================================================== */
+toggleAddParticipants(): void {
 
-  toggleAddParticipants(): void {
-
-    this.isAddParticipantsOpen =
-      !this.isAddParticipantsOpen;
-
-
-    if (!this.isAddParticipantsOpen) {
-
-      this.participantToAdd =
-        '';
-
-    }
-
-  }
+  this.isAddParticipantsOpen =
+    !this.isAddParticipantsOpen;
 
 
-  /* ====================================================================== */
-  /* ADD PARTICIPANT - UI ONLY                                             */
-  /* ====================================================================== */
+  if (!this.isAddParticipantsOpen) {
 
-  addParticipant(): void {
-
-    const participant =
-      this.participantToAdd.trim();
-
-
-    /*
-     * Backend is not implemented yet.
-     *
-     * Therefore we intentionally DO NOT:
-     *
-     * - add temporary participant data
-     * - modify participantCount
-     * - modify participantMicStates
-     * - call any API
-     *
-     * This method only represents the UI action for now.
-     */
-
-    if (!participant) {
-
-      return;
-
-    }
-
-
-    console.log(
-      'Add participant UI action:',
-      participant
-    );
-
-
-    /*
-     * Keep the entered value out of the meeting data.
-     *
-     * When BE is ready, this method will be replaced
-     * with the actual add-participant API call.
-     */
     this.participantToAdd =
       '';
 
-    this.isAddParticipantsOpen =
-      false;
+  }
+
+}
+
+/* ====================================================================== */
+/* ADD PARTICIPANT - BACKEND                                              */
+/* ====================================================================== */
+
+addParticipant(): void {
+
+  const participant =
+    this.participantToAdd.trim();
+
+
+  if (
+    !participant ||
+    this.isAddingParticipant
+  ) {
+
+    return;
 
   }
+
+
+  if (!this.meetingId) {
+
+    this.showParticipantNotification(
+      'Unable to add participant because the meeting ID is missing.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  /*
+   * Prevent duplicate participants.
+   *
+   * Compare the entered email with the emails
+   * already returned by the backend.
+   *
+   * toLowerCase() makes the check case-insensitive.
+   */
+  const participantAlreadyExists =
+    this.participants.some(
+      (existingParticipant: any) => {
+
+        const existingEmail =
+          (
+            existingParticipant?.email ||
+            existingParticipant?.username ||
+            existingParticipant?.name ||
+            ''
+          )
+            .trim()
+            .toLowerCase();
+
+        return (
+          existingEmail ===
+          participant.toLowerCase()
+        );
+
+      }
+    );
+
+
+  if (participantAlreadyExists) {
+
+    this.showParticipantNotification(
+      'Participant already exists in the meeting.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  /*
+   * Prevent the currently logged-in user
+   * from being added again.
+   *
+   * userName is already being displayed as
+   * the current user's name in your People panel.
+   */
+  const currentUser =
+    (this.userName || '')
+      .trim()
+      .toLowerCase();
+
+
+  if (
+    currentUser &&
+    currentUser === participant.toLowerCase()
+  ) {
+
+    this.showParticipantNotification(
+      'You are already in the meeting.',
+      'error'
+    );
+
+    return;
+
+  }
+
+
+  this.isAddingParticipant =
+    true;
+
+  this.clearParticipantNotification();
+
+
+  this.meetingService
+
+    .addParticipants(
+      this.meetingId,
+      [participant]
+    )
+
+    .subscribe({
+
+      next:
+        (response: any[]) => {
+
+          console.log(
+            'Participant added successfully:',
+            response
+          );
+
+
+          this.participantToAdd =
+            '';
+
+          this.isAddParticipantsOpen =
+            false;
+
+          this.isAddingParticipant =
+            false;
+
+
+          /*
+           * Reload the actual participant list
+           * from the backend.
+           */
+          this.loadParticipants();
+
+
+          this.showParticipantNotification(
+            'Participant successfully added to the meeting.',
+            'success'
+          );
+
+        },
+
+
+      error:
+        (error: any) => {
+
+          console.error(
+            'Failed to add participant:',
+            error
+          );
+
+
+          this.isAddingParticipant =
+            false;
+
+
+          this.showParticipantNotification(
+            this.extractParticipantError(error),
+            'error'
+          );
+
+        }
+
+    });
+
+}
+/* ====================================================================== */
+/* REMOVE / KICK PARTICIPANT                                             */
+/* ====================================================================== */
+
+removeParticipant(participant: any): void {
+
+  const email =
+    String(participant?.email || '').trim();
+
+  if (
+    !email ||
+    !this.meetingId ||
+    this.isRemovingParticipant
+  ) {
+    return;
+  }
+
+  this.isRemovingParticipant = true;
+  this.removingParticipantEmail = email;
+
+  this.clearParticipantNotification();
+
+  this.meetingService
+    .removeParticipants(
+      this.meetingId,
+      [email]
+    )
+    .subscribe({
+
+      next: () => {
+
+        console.log(
+          'Participant removed successfully:',
+          email
+        );
+
+        /*
+         * Reload participants from DB.
+         * This also updates the participant count.
+         */
+        this.loadParticipants();
+
+        this.isRemovingParticipant = false;
+        this.removingParticipantEmail = '';
+
+        this.showParticipantNotification(
+          'Participant has been removed from the meeting.',
+          'success'
+        );
+
+      },
+
+      error: (error: any) => {
+
+        console.error(
+          'Failed to remove participant:',
+          error
+        );
+
+        this.isRemovingParticipant = false;
+        this.removingParticipantEmail = '';
+
+        this.showParticipantNotification(
+          this.extractParticipantRemoveError(error),
+          'error'
+        );
+
+      }
+
+    });
+
+}
+
+private extractParticipantRemoveError(error: any): string {
+
+  if (typeof error?.error === 'string') {
+    return error.error;
+  }
+
+  if (error?.error?.message) {
+    return error.error.message;
+  }
+
+  if (error?.message) {
+    return error.message;
+  }
+
+  return 'Unable to remove participant. Please try again.';
+}
+  /* ====================================================================== */
+  /* PARTICIPANT NOTIFICATION                                               */
+  /* ====================================================================== */
+
+private showParticipantNotification(
+  message: string,
+  type: 'success' | 'error'
+): void {
+
+  this.participantNotificationMessage =
+    message;
+
+  this.participantNotificationType =
+    type;
+
+
+  if (this.participantNotificationTimer) {
+
+    clearTimeout(
+      this.participantNotificationTimer
+    );
+
+  }
+
+
+  this.participantNotificationTimer =
+    setTimeout(() => {
+
+      this.clearParticipantNotification();
+
+    }, 3500);
+
+}
+
+
+private clearParticipantNotification(): void {
+
+  this.participantNotificationMessage =
+    '';
+
+  this.participantNotificationTimer =
+    null;
+
+}
+
+
+private extractParticipantError(
+  error: any
+): string {
+
+  if (
+    typeof error?.error === 'string'
+  ) {
+
+    return error.error;
+
+  }
+
+
+  if (error?.error?.message) {
+
+    return error.error.message;
+
+  }
+
+
+  if (error?.message) {
+
+    return error.message;
+
+  }
+
+
+  return 'Unable to add participant. Please try again.';
+
+}
 
 
   /* ====================================================================== */
   /* CANCEL ADD PARTICIPANTS                                                */
   /* ====================================================================== */
 
-  cancelAddParticipants(): void {
+cancelAddParticipants(): void {
 
-    this.participantToAdd =
-      '';
+  if (this.isAddingParticipant) {
 
-    this.isAddParticipantsOpen =
-      false;
+    return;
 
   }
+
+
+  this.participantToAdd =
+    '';
+
+  this.isAddParticipantsOpen =
+    false;
+
+}
+
 
 
   /* ====================================================================== */
   /* PEOPLE - OTHER PARTICIPANT MUTE/UNMUTE                                */
   /* ====================================================================== */
 
-  toggleParticipantMic(
-    index: number
-  ): void {
+toggleParticipantMic(
+  index: number
+): void {
 
-    if (
-      index < 0 ||
-      index >= this.participantMicStates.length
-    ) {
+  if (
+    index < 0 ||
+    index >= this.participantMicStates.length
+  ) {
 
-      return;
-
-    }
-
-
-    this.participantMicStates[index] =
-      !this.participantMicStates[index];
-
-
-    console.log(
-      `Participant ${index + 2} microphone state:`,
-      this.participantMicStates[index]
-        ? 'Unmuted'
-        : 'Muted'
-    );
+    return;
 
   }
 
 
+  this.participantMicStates[index] =
+    !this.participantMicStates[index];
+     
+
+  console.log(
+    `Participant ${index + 2} microphone state:`,
+    this.participantMicStates[index]
+      ? 'Unmuted'
+      : 'Muted'
+  );
+
+}
+
+getParticipantInitials(email: string): string {
+
+  if (!email) {
+    return 'P';
+  }
+
+  const name =
+    email
+      .split('@')[0]
+      .trim();
+
+  if (!name) {
+    return 'P';
+  }
+
+  const parts =
+    name
+      .split(/[._\s-]+/)
+      .filter(Boolean);
+
+  if (parts.length >= 2) {
+
+    return (
+      parts[0].charAt(0) +
+      parts[1].charAt(0)
+    ).toUpperCase();
+
+  }
+
+  return name
+    .substring(0, 2)
+    .toUpperCase();
+}
   /* ====================================================================== */
   /* VIEW MENU                                                              */
   /* ====================================================================== */
@@ -1401,18 +1920,85 @@ console.log(
   }
 
 
-  selectView(
-    view: MeetingView
-  ): void {
+selectView(
+  view: MeetingView
+): void {
 
-    this.activeView =
-      view;
+  this.activeView =
+    view;
 
+  this.isViewMenuOpen =
+    false;
 
-    this.isViewMenuOpen =
-      false;
+  /*
+   * Whenever we leave Gallery view,
+   * remove any maximized participant.
+   */
+  if (view !== 'gallery') {
+
+    this.selectedParticipantIndex =
+      null;
 
   }
+
+}
+
+
+/* ====================================================================== */
+/* GALLERY PARTICIPANT MAXIMIZE                                           */
+/* ====================================================================== */
+
+selectGalleryParticipant(index: number): void {
+
+  this.selectedParticipantIndex =
+    index;
+
+}
+
+
+clearSelectedParticipant(): void {
+
+  this.selectedParticipantIndex =
+    null;
+
+}
+/* ====================================================================== */
+/* GALLERY - MAXIMIZE PARTICIPANT                                        */
+/* ====================================================================== */
+
+selectParticipant(index: number): void {
+
+  if (
+    index < 0 ||
+    index >= this.participants.length
+  ) {
+
+    return;
+
+  }
+
+  /*
+   * Clicking the already maximized participant
+   * restores the normal Gallery view.
+   */
+  if (
+    this.selectedParticipantIndex === index
+  ) {
+
+    this.selectedParticipantIndex =
+      null;
+
+    return;
+
+  }
+
+  /*
+   * Maximize the selected participant.
+   */
+  this.selectedParticipantIndex =
+    index;
+
+}
 
 
   /* ====================================================================== */
@@ -1583,88 +2169,65 @@ console.log(
   /* ====================================================================== */
   /* SEND CHAT MESSAGE                                                      */
   /* ====================================================================== */
+sendChatMessage(): void {
 
-  sendChatMessage(): void {
+  if (
+    this.editingMessageId ||
+    this.editingMessageIndex >= 0
+  ) {
 
-    if (
-      this.editingMessageId ||
-      this.editingMessageIndex >= 0
-    ) {
+    this.saveEditedChatMessage();
 
-      this.saveEditedChatMessage();
+    return;
 
-      return;
-
-    }
-
-
-    const message =
-      this.newChatMessage.trim();
+  }
 
 
-    if (!message) {
-
-      return;
-
-    }
+  const message =
+    this.newChatMessage.trim();
 
 
-    const now =
-      new Date();
+  if (!message) {
+
+    return;
+
+  }
 
 
-    const timeStr =
-      now.toLocaleTimeString(
-        [],
-        {
-          hour: '2-digit',
-          minute: '2-digit'
-        }
-      );
+  if (!this.meetingId) {
+
+    console.warn(
+      'Cannot send chat message: meeting ID is missing.'
+    );
+
+    return;
+
+  }
 
 
-    const newMessage:
-      ChatMessage = {
-
-      id:
-        `msg-${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2, 8)}`,
-
-      sender:
-        this.userName,
-
-      avatar:
-        this.getUserInitials(),
-
-      content:
-        message,
-
-      time:
-        timeStr,
-
-      isSystem:
-        false
-
-    };
-
-
-    this.chatMessages.push(
-      newMessage
+  /*
+   * Send through STOMP/WebSocket.
+   *
+   * The backend will:
+   *
+   * 1. authenticate the sender
+   * 2. save the message in chat_messages
+   * 3. broadcast it to /topic/meeting/{meetingId}/chat
+   *
+   * The subscribed callback above will then add it
+   * to the UI.
+   */
+  this.chatService
+    .sendMeetingMessage(
+      this.meetingId,
+      message
     );
 
 
-    this.newChatMessage =
-      '';
+  this.newChatMessage =
+    '';
 
-
-    setTimeout(() => {
-
-      this.scrollChatToBottom();
-
-    }, 50);
-
-  }
+}
 
 
   /* ====================================================================== */
@@ -4034,39 +4597,87 @@ private uploadRecordedVideo(): void {
   /* ====================================================================== */
   /* USER INITIALS                                                          */
   /* ====================================================================== */
+getParticipantDisplayName(
+  participant: any
+): string {
 
-  getUserInitials(): string {
+  if (!participant) {
 
-    if (!this.userName) {
-
-      return '';
-
-    }
-
-
-    const parts =
-      this.userName
-        .trim()
-        .split(/\s+/);
-
-
-    if (parts.length >= 2) {
-
-      return (
-        parts[0][0] +
-        parts[1][0]
-      ).toUpperCase();
-
-    }
-
-
-    return this.userName
-      .slice(0, 2)
-      .toUpperCase();
+    return 'Participant';
 
   }
 
 
+  return (
+    participant.username ||
+    participant.name ||
+    participant.email ||
+    'Participant'
+  );
+
+}
+
+
+
+  /* ====================================================================== */
+/* USER INITIALS                                                          */
+/* ====================================================================== */
+
+getUserInitials(): string {
+
+  if (!this.userName) {
+    return '';
+  }
+
+  const parts =
+    this.userName
+      .trim()
+      .split(/\s+/);
+
+  if (parts.length >= 2) {
+
+    return (
+      parts[0][0] +
+      parts[1][0]
+    ).toUpperCase();
+
+  }
+
+  return this.userName
+    .slice(0, 2)
+    .toUpperCase();
+
+}
+getNameInitials(name: string): string {
+
+  if (!name) {
+
+    return 'U';
+
+  }
+
+
+  const parts =
+    name
+      .trim()
+      .split(/\s+/);
+
+
+  if (parts.length >= 2) {
+
+    return (
+      parts[0][0] +
+      parts[1][0]
+    ).toUpperCase();
+
+  }
+
+
+  return name
+    .slice(0, 2)
+    .toUpperCase();
+
+}
   /* ====================================================================== */
   /* COPY MEETING LINK                                                      */
   /* ====================================================================== */
@@ -4288,9 +4899,25 @@ private uploadRecordedVideo(): void {
     this.participantCount =
       0;
 
+    this.participants =
+      [];
+
+    this.isAddingParticipant =
+      false;
+
+    if (this.participantNotificationTimer) {
+      clearTimeout(this.participantNotificationTimer);
+      this.participantNotificationTimer = null;
+    }
+
+    this.participantNotificationMessage =
+      '';
 
     this.participantMicStates =
       [];
+
+      this.selectedParticipantIndex =
+  null;
 
 
     this.editingMessageId =
@@ -4351,6 +4978,8 @@ private uploadRecordedVideo(): void {
 
   }
 
+  
+
 
   /* ====================================================================== */
   /* DESTROY                                                                */
@@ -4359,6 +4988,7 @@ private uploadRecordedVideo(): void {
   ngOnDestroy(): void {
 
     this.cleanupStreams();
+    this.chatService.disconnectMeeting();
 
   }
 
