@@ -20,7 +20,7 @@ import { Notification } from 'src/app/models/Notification.model';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 import { AttendanceComponent } from '../attendance/attendance.component';
 import { CalendarComponent } from '../calender/calender.component';
-
+import { RecordingsComponent } from '../recordings/recordings.component';
 
 /*
  * LocalStorage meeting structure
@@ -60,6 +60,7 @@ interface LocalScheduledMeeting {
     FormsModule,
     AttendanceComponent,
     CalendarComponent,
+     RecordingsComponent,
   ],
 
   templateUrl: './landing-page.component.html',

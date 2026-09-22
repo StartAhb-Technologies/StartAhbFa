@@ -392,4 +392,70 @@ getMeetingAttendance(meetingId: string):
   ( `${this.meetingRoomApiUrl}/${meetingId}/attendance`);
 }
 
+
+// =============================
+// RECORDING APIs
+// =============================
+
+startRecording(meetingId: string): Observable<any> {
+  return this.http.post<any>(
+    `${this.meetingBaseUrl}/api/recordings/${meetingId}/start`,
+    {}
+  );
+}
+
+
+stopRecording(recordingId: number): Observable<any> {
+  return this.http.post<any>(
+    `${this.meetingBaseUrl}/api/recordings/${recordingId}/stop`,
+    {}
+  );
+}
+
+
+getHostRecordings(): Observable<any[]> {
+  return this.http.get<any[]>(
+    `${this.meetingBaseUrl}/api/recordings/host`
+  );
+}
+
+uploadRecording(
+  recordingId: number,
+  file: Blob
+): Observable<any> {
+
+  const formData = new FormData();
+
+  formData.append(
+    'file',
+    file,
+    `recording-${recordingId}.webm`
+  );
+
+  console.log(
+    'Uploading recording:',
+    {
+      recordingId: recordingId,
+      size: file.size,
+      type: file.type
+    }
+  );
+
+  return this.http.post<any>(
+    `${this.meetingBaseUrl}/api/recordings/${recordingId}/upload`,
+    formData
+  );
+
+}
+
+
+getRecordingFile(recordingId: number): Observable<Blob> {
+
+  return this.http.get(
+    `${this.meetingBaseUrl}/api/recordings/${recordingId}/file`,
+    {
+      responseType: 'blob'
+    }
+  );
+}
 }

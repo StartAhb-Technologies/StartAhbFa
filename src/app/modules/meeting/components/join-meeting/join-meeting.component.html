@@ -1686,4 +1686,77 @@
 
   </div>
 
+
+
+<!-- ===================================================================== -->
+<!-- RECORDING PERMISSION / SUCCESS POPUP                                  -->
+<!-- ===================================================================== -->
+
+<div
+  class="recording-popup-overlay"
+  *ngIf="recordingPopupVisible"
+  (click)="closeRecordingPopup()"
+>
+
+  <div
+    class="recording-popup"
+    [class.recording-warning]="recordingPopupType === 'warning'"
+    [class.recording-success]="recordingPopupType === 'success'"
+    (click)="$event.stopPropagation()"
+  >
+
+    <button
+      type="button"
+      class="recording-popup-close"
+      (click)="closeRecordingPopup()"
+      aria-label="Close"
+    >
+      <mat-icon>
+        close
+      </mat-icon>
+    </button>
+
+
+    <div class="recording-popup-icon">
+
+      <mat-icon>
+        {{
+          recordingPopupType === 'warning'
+            ? 'priority_high'
+            : 'check'
+        }}
+      </mat-icon>
+
+    </div>
+
+
+    <div class="recording-popup-content">
+
+      <h2>
+        {{ recordingPopupTitle }}
+      </h2>
+
+      <p>
+        {{ recordingPopupMessage }}
+      </p>
+
+    </div>
+
+
+    <div class="recording-popup-actions">
+
+      <button
+        type="button"
+        class="recording-popup-ok"
+        (click)="closeRecordingPopup()"
+      >
+        OK
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
 </div>
