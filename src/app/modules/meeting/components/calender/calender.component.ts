@@ -1,10 +1,12 @@
 import { Component, OnInit,OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { MeetingService } from 'src/app/core/services/meeting.service';
 import { UpcomingMeetingsDto } from 'src/app/models/MeetingDto.model';
+
+import { JoinMeetingComponent } from '../join-meeting/join-meeting.component';
 
 type CalendarStatus =
   | 'Scheduled'
@@ -46,7 +48,8 @@ interface YearMonth {
   standalone: true,
   imports: [
     CommonModule,
-    MatIconModule
+    MatIconModule,
+    MatDialogModule
   ],
   templateUrl: './calender.component.html',
   styleUrls: ['./calender.component.scss']
@@ -125,7 +128,8 @@ export class CalendarComponent implements OnInit , OnDestroy  {
   ];
 
   constructor(
-  private readonly meetingService: MeetingService
+  private readonly meetingService: MeetingService,
+  private readonly dialog: MatDialog
 ) {
 
   this.currentDate =
@@ -984,6 +988,71 @@ private normalizeTime(
 
     return `${remainingMinutes}m`;
   }
+  // =========================================================
+// JOIN MEETING
+// =========================================================
+
+canJoinMeeting(meeting: CalendarMeeting): boolean {
+
+  if (
+    meeting.meetingId === undefined ||
+    !meeting.date ||
+    !meeting.startTime ||
+    !meeting.endTime
+  ) {
+    return false;
+  }
+
+  const start = this.createDateTime(
+    meeting.date,
+    meeting.startTime
+  );
+
+  const end = this.createDateTime(
+    meeting.date,
+    meeting.endTime
+  );
+
+  if (!start || !end) {
+    return false;
+  }
+
+  const now = new Date();
+
+  const joinStart = new Date(
+    start.getTime() - 60 * 60 * 1000
+  );
+
+  return now >= joinStart && now < end;
+}
+
+joinCalendarMeeting(
+  meeting: CalendarMeeting
+): void {
+
+  if (
+    meeting.meetingId === undefined ||
+    !this.canJoinMeeting(meeting)
+  ) {
+    return;
+  }
+
+  const dialogRef =
+    this.dialog.open(
+      JoinMeetingComponent,
+      {
+        width: '450px',
+        disableClose: true
+      }
+    );
+
+  dialogRef
+    .componentInstance
+    .joinForm
+    .patchValue({
+      meetingId: meeting.meetingId
+    });
+}
 
   // =========================================================
   // CALENDAR GENERATION
