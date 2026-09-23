@@ -1049,100 +1049,35 @@
     "
   >
 
-    <div class="gallery-tile-video">
-      <div class="gallery-video-slot"></div>
-    </div>
-
-    <div
-      class="gallery-tile-avatar"
-      *ngIf="!isCameraOn"
-    >
-      {{ getUserInitials() }}
-    </div>
-
-    <div class="gallery-name-tag">
-
-      <span>
-        {{ userName }} (You)
-      </span>
-
-      <mat-icon
-        [class.mic-muted]="!isMicOn"
-      >
-        {{ isMicOn ? 'mic' : 'mic_off' }}
-      </mat-icon>
-
-    </div>
-
-  </div>
   
-  <!-- =========================================================== -->
-  <!-- REAL PARTICIPANTS                                           -->
-  <!-- =========================================================== -->
+<div
+  class="gallery-participants"
+  *ngIf="activeView === 'gallery'"
+>
 
   <div
-    class="gallery-tile participant-placeholder"
-
-    *ngFor="
-      let participant of participants;
-      let i = index
-    "
-
-    [class.gallery-participant-selected]="
-      selectedParticipantIndex === i
-    "
-
-    [class.gallery-participant-hidden]="
-      selectedParticipantIndex !== null &&
-      selectedParticipantIndex !== i
-    "
-
-    (click)="selectGalleryParticipant(i)"
+    class="gallery-tile"
+    *ngFor="let participant of remoteParticipants"
   >
 
-    <!-- AVATAR -->
-
-    <div class="gallery-placeholder-avatar">
-
-      {{ getParticipantInitials(participant.email) }}
-
-    </div>
-
-
-    <!-- NAME -->
+    <video
+      #remoteVideo
+      class="remote-video"
+      autoplay
+      playsinline
+    ></video>
 
     <div class="gallery-name-tag">
-
       <span>
         {{ participant.email }}
       </span>
 
-      <mat-icon
-        [class.mic-muted]="
-          participantMicStates[i] === false
-        "
-      >
-        {{
-          participantMicStates[i] === false
-            ? 'mic_off'
-            : 'mic'
-        }}
-      </mat-icon>
-
+      <mat-icon>mic</mat-icon>
     </div>
-    <!-- ========================================================= -->
-    <!-- CLOSE / RESTORE BUTTON                                    -->
-    <!-- ========================================================= -->
 
-    <!-- CLOSE MAXIMIZED VIEW -->
+  </div>
 
-    <button
-      type="button"
-      class="gallery-restore-button"
-
-      *ngIf="
-        selectedParticipantIndex === i
-      "
+</div>
 
       (click)="
         clearSelectedParticipant();
@@ -1543,284 +1478,78 @@
 
 
 
-      <!-- PEOPLE COUNT -->
-
-      <div class="people-count">
-
-        {{ participantCount }}
-
-        {{ participantCount === 1 ? 'person' : 'people' }}
-
-      </div>
-
-
-
-      <!-- =============================================================== -->
-      <!-- ADD PARTICIPANTS BUTTON                                         -->
-      <!-- =============================================================== -->
-
-  <div class="add-participants-section">
-
-    <button
-      type="button"
-      class="add-participants-btn"
-      [class.active]="isAddParticipantsOpen"
-      (click)="toggleAddParticipants()"
-    >
-
-      <mat-icon>
-        person_add
-      </mat-icon>
-
-      <span>
-        Add participants
-      </span>
-
-    </button>
-
-  </div>
-
-
-
-      <!-- =============================================================== -->
-      <!-- ADD PARTICIPANTS PANEL                                          -->
-      <!-- =============================================================== -->
 
       
-  <div
-    class="add-participants-panel"
-    *ngIf="isAddParticipantsOpen"
-  >
 
-    <div class="add-participants-panel-header">
+        <!-- =============================================================== -->
+        <!-- ACTIVE PARTICIPANTS                                             -->
+        <!-- =============================================================== -->
 
-      <div>
+      <div class="participant-section active-participant-section" *ngIf="activeParticipants.length > 0">
+        <div class="participant-section-title">
+          <span class="participant-status-dot active-dot"></span>
+          <span>In Meeting ({{ activeParticipants.length }})</span>
+        </div>
 
-        <h4 class="add-participants-title">
-          Add participants
-        </h4>
+        <div class="participant-item" *ngFor="let participant of activeParticipants; let i = index">
+          <div class="participant-avatar" [style.background]="participant.avatarColor">
+            {{ participant.initials }}
+          </div>
+          
+          <div class="participant-details">
 
-        <p class="add-participants-subtitle">
-          Add people to this meeting
-        </p>
-
+            <div class="participant-name">
+              {{ participant.name }}
+              <span *ngIf="participant.isYou" class="you-label"> (You) </span>
+            </div>
+          </div>
+          
+          <button
+          type="button"
+          class="participant-mic-btn"
+          [class.participant-mic-muted] = "participant.isYou? !isMicOn: participantMicStates[i - 1] === false"
+          [attr.aria-label]=" participant.isYou? (isMicOn ? 'Mute microphone' : 'Unmute microphone') : 
+          (participantMicStates[i - 1] === false? 'Unmute participant' : 'Mute participant')"
+          [title]="participant.isYou? (isMicOn ? 'Mute microphone' : 'Unmute microphone')
+          : (participantMicStates[i - 1] === false? 'Unmute participant' : 'Mute participant')"
+          (click)="participant.isYou? toggleMeetingMic() : toggleParticipantMic(i - 1)">
+          
+          <mat-icon> 
+            {{participant.isYou? (isMicOn ? 'mic' : 'mic_off'):
+            (participantMicStates[i - 1] === false? 'mic_off': 'mic')}}
+          </mat-icon>
+        </button>
       </div>
-
     </div>
-
-
-    <div class="add-participant-input-wrapper">
-
-      <mat-icon class="add-participant-input-icon">
-        person_outline
-      </mat-icon>
-
-      <input
-        type="text"
-        class="add-participant-input"
-        [(ngModel)]="participantToAdd"
-        [ngModelOptions]="{ standalone: true }"
-        placeholder="Enter name or email"
-      />
-
-    </div>
-
-
-    <div class="add-participants-actions">
-
-      <button
-        type="button"
-        class="btn-add-cancel"
-        [disabled]="isAddingParticipant"
-        (click)="cancelAddParticipants()"
-      >
-        Cancel
-      </button>
-
-
-      <button
-        type="button"
-        class="btn-add-participant"
-        [disabled]="
-          !participantToAdd.trim() ||
-          isAddingParticipant
-        "
-        (click)="addParticipant()"
-      >
-
-        {{
-          isAddingParticipant
-            ? 'Adding...'
-            : 'Add'
-        }}
-
-      </button>
-
-    </div>
-
-  </div>
-
-
-
-
-      <!-- =============================================================== -->
-      <!-- PEOPLE LIST                                                     -->
-      <!-- =============================================================== -->
-
-      <div class="people-list">
-
-
-        <!-- ============================================================= -->
-        <!-- YOU                                                           -->
-        <!-- ============================================================= -->
-
+    
+    
+    <div class="participant-section inactive-participant-section" *ngIf="inactiveParticipants.length > 0">
+      <div class="participant-section-title">
+        <span class="participant-status-dot inactive-dot"></span>
+        <span>
+          Total Invited 
+          ({{ inactiveParticipants.length }})
+        </span>
+      </div>
+      
+      <div class="participant-item" *ngFor="let participant of inactiveParticipants">
+              <!-- Inactive avatar -->
+        <div class="participant-avatar inactive-avatar">
+          <mat-icon>person_outline</mat-icon>
+        </div>
         
-    <div class="person-row">
-
-      <div class="person-avatar">
-        {{ getUserInitials() }}
+        <div class="participant-details">
+          <div class="participant-email"> {{ participant.email }} </div>
+        </div>
       </div>
-
-
-      <div class="person-details">
-
-        <span class="person-name">
-          {{ userName }} (You)
-        </span>
-
-        <span class="person-role">
-          In meeting
-        </span>
-
-      </div>
-
-
-      <!-- YOUR MIC -->
-
-      <button
-        type="button"
-        class="person-mic-btn"
-        [class.person-mic-muted]="!isMicOn"
-        [attr.aria-label]="
-          isMicOn
-            ? 'Mute microphone'
-            : 'Unmute microphone'
-        "
-        [title]="
-          isMicOn
-            ? 'Mute microphone'
-            : 'Unmute microphone'
-        "
-        (click)="toggleMeetingMic()"
-      >
-
-        <mat-icon>
-          {{ isMicOn ? 'mic' : 'mic_off' }}
-        </mat-icon>
-
-      </button>
-
+    </div>
+    
+    <div 
+    class="empty-participants" 
+    *ngIf = "activeParticipants.length === 0 && inactiveParticipants.length === 0">
+    No participants
     </div>
 
-
-
-<!-- ============================================================= -->
-<!-- OTHER PARTICIPANTS                                            -->
-<!-- ============================================================= -->
-
-<div
-  class="person-row"
-  *ngFor="let participant of participants; let i = index"
->
-
-  <div class="person-avatar">
-    {{ getParticipantInitials(participant.email) }}
-  </div>
-
-
-  <div class="person-details">
-
-    <span class="person-name">
-      {{ participant.email }}
-    </span>
-
-    <span class="person-role">
-      Participant
-    </span>
-
-  </div>
-
-
-
-<!-- ===================================================================== -->
-<!-- RECORDING PERMISSION / SUCCESS POPUP                                  -->
-<!-- ===================================================================== -->
-
-<div
-  class="recording-popup-overlay"
-  *ngIf="recordingPopupVisible"
-  (click)="closeRecordingPopup()"
->
-
-  <div
-    class="recording-popup"
-    [class.recording-warning]="recordingPopupType === 'warning'"
-    [class.recording-success]="recordingPopupType === 'success'"
-    (click)="$event.stopPropagation()"
-  >
-
-    <button
-      type="button"
-      class="recording-popup-close"
-      (click)="closeRecordingPopup()"
-      aria-label="Close"
-    >
-      <mat-icon>
-        close
-      </mat-icon>
-    </button>
-
-
-    <div class="recording-popup-icon">
-
-      <mat-icon>
-        {{
-          recordingPopupType === 'warning'
-            ? 'priority_high'
-            : 'check'
-        }}
-      </mat-icon>
-
-    </div>
-
-
-    <div class="recording-popup-content">
-
-      <h2>
-        {{ recordingPopupTitle }}
-      </h2>
-
-      <p>
-        {{ recordingPopupMessage }}
-      </p>
-
-    </div>
-
-
-    <div class="recording-popup-actions">
-
-      <button
-        type="button"
-        class="recording-popup-ok"
-        (click)="closeRecordingPopup()"
-      >
-        OK
-      </button>
-
-    </div>
-
-  </div>
-
+  </aside>
 </div>
-
 </div>

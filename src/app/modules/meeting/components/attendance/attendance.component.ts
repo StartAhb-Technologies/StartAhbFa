@@ -68,8 +68,8 @@ export class AttendanceComponent implements OnInit {
         }));
       },
       
-      error: (error: any) => {
-        console.error('Failed to load meetings:', error);
+      error: (error) => {
+        console.error('Failed to load meetings:',error);
       }
     });
   }
@@ -136,9 +136,9 @@ loadMeetingAttendance(meetingId: string): void {
 
       },
 
-      error: (error: any) => {
+      error: (error) => {
 
-        console.error('Failed to fetch meeting attendance:', error);
+        console.error('Failed to fetch meeting attendance:',error);
       }
 
     });

@@ -1,88 +1,253 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { Client, IMessage } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class WebSocketService {
-  private socket: WebSocket | null = null;
+
+  private stompClient: Client | null = null;
+
   private connected = false;
+  private currentMeetingId = '';
+
   private messageSubject = new Subject<any>();
   private chatSubject = new Subject<any>();
   private participantSubject = new Subject<any>();
   private signalSubject = new Subject<any>();
-  private currentMeetingId: string = '';
+
+  private connectedSubject = new BehaviorSubject<boolean>(false);
+
+  connected$ = this.connectedSubject.asObservable();
 
   connect(meetingId: string): void {
-    if (this.connected && this.currentMeetingId === meetingId) return;
+
+    if (this.connected && this.currentMeetingId === meetingId) {
+      return;
+    }
 
     this.disconnect();
+
     this.currentMeetingId = meetingId;
 
-    const wsUrl = environment.baseUrl.replace('http', 'ws') + '/ws';
-    this.socket = new WebSocket(wsUrl);
+    const wsUrl = `${environment.baseUrl}/ws`;
 
-    this.socket.onopen = () => {
-      this.connected = true;
-      console.log('🟢 WebSocket connected to meeting:', meetingId);
-    };
+    // CHANGE THIS KEY IF YOUR APPLICATION USES ANOTHER KEY
+    const token = localStorage.getItem('token');
 
-    this.socket.onmessage = (event) => {
-      try {
-        const message = JSON.parse(event.data);
-        this.handleMessage(message);
-      } catch (error) {
-        console.error('Error parsing WebSocket message:', error);
-      }
-    };
+    console.log('WebSocket URL:', wsUrl);
+    console.log('JWT token exists:', !!token);
 
-    this.socket.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-
-    this.socket.onclose = () => {
-      this.connected = false;
-      console.log('🔴 WebSocket disconnected');
-    };
-  }
-
-  private handleMessage(message: any): void {
-    if (message.destination) {
-      if (message.destination.includes('/chat')) {
-        this.chatSubject.next(message.body);
-      } else if (message.destination.includes('/participants')) {
-        this.participantSubject.next(message.body);
-      } else if (message.destination.includes('/signal')) {
-        this.signalSubject.next(message.body);
-      }
+    if (!token) {
+      console.error('❌ JWT token not found in localStorage');
+      return;
     }
-    this.messageSubject.next(message);
+
+    this.stompClient = new Client({
+
+      webSocketFactory: () => new SockJS(wsUrl),
+
+      connectHeaders: {
+        Authorization: `Bearer ${token}`
+      },
+
+      reconnectDelay: 5000,
+
+      debug: (message: string) => {
+        console.log('STOMP:', message);
+      },
+
+      onConnect: () => {
+
+        this.connected = true;
+        this.connectedSubject.next(true);
+
+        console.log('🟢 STOMP connected:', meetingId);
+
+        // -----------------------------
+        // WEBRTC SIGNAL
+        // -----------------------------
+        this.stompClient?.subscribe(
+          `/topic/meeting/${meetingId}/signal`,
+          (message: IMessage) => {
+
+            let body: any = message.body;
+
+            try {
+              body = JSON.parse(message.body);
+            } catch {}
+
+            console.log('📡 WebRTC signal received:', body);
+
+            this.signalSubject.next(body);
+            this.messageSubject.next(body);
+          }
+        );
+
+        // -----------------------------
+        // CHAT
+        // -----------------------------
+        this.stompClient?.subscribe(
+          `/topic/meeting/${meetingId}/chat`,
+          (message: IMessage) => {
+
+            let body: any = message.body;
+
+            try {
+              body = JSON.parse(message.body);
+            } catch {}
+
+            console.log('💬 Chat received:', body);
+
+            this.chatSubject.next(body);
+            this.messageSubject.next(body);
+          }
+        );
+
+        // -----------------------------
+        // PARTICIPANTS
+        // -----------------------------
+        this.stompClient?.subscribe(
+          `/topic/meeting/${meetingId}/participants`,
+          (message: IMessage) => {
+
+            let body: any = message.body;
+
+            try {
+              body = JSON.parse(message.body);
+            } catch {}
+
+            console.log('👥 Participant update:', body);
+
+            this.participantSubject.next(body);
+            this.messageSubject.next(body);
+          }
+        );
+
+        // -----------------------------
+        // PEOPLE
+        // -----------------------------
+        this.stompClient?.subscribe(
+          `/topic/meeting/${meetingId}/people`,
+          (message: IMessage) => {
+
+            let body: any = message.body;
+
+            try {
+              body = JSON.parse(message.body);
+            } catch {}
+
+            this.participantSubject.next(body);
+            this.messageSubject.next(body);
+          }
+        );
+      },
+
+      onStompError: (frame) => {
+
+        console.error(
+          '❌ STOMP broker error:',
+          frame.headers['message']
+        );
+
+        console.error(
+          'Details:',
+          frame.body
+        );
+
+        this.connected = false;
+        this.connectedSubject.next(false);
+      },
+
+      onWebSocketError: (error) => {
+
+        console.error('❌ WebSocket error:', error);
+
+        this.connected = false;
+        this.connectedSubject.next(false);
+      },
+
+      onWebSocketClose: () => {
+
+        this.connected = false;
+        this.connectedSubject.next(false);
+
+        console.log('🔴 WebSocket disconnected');
+      }
+    });
+
+    this.stompClient.activate();
   }
 
-  sendChatMessage(meetingId: string, message: any): void {
-    this.sendMessage(`/app/meeting/${meetingId}/chat`, message);
+  // -----------------------------
+  // CHAT
+  // -----------------------------
+  sendChatMessage(
+    meetingId: string,
+    message: any
+  ): void {
+
+    this.sendMessage(
+      `/app/meeting/${meetingId}/chat`,
+      message
+    );
   }
 
-  sendParticipantAction(meetingId: string, action: any): void {
-    this.sendMessage(`/app/meeting/${meetingId}/participant-action`, action);
+  // -----------------------------
+  // PARTICIPANT ACTION
+  // -----------------------------
+  sendParticipantAction(
+    meetingId: string,
+    action: any
+  ): void {
+
+    this.sendMessage(
+      `/app/meeting/${meetingId}/participant-action`,
+      action
+    );
   }
 
-  sendWebRTCSignal(meetingId: string, signal: any): void {
-    this.sendMessage(`/app/meeting/${meetingId}/webrtc-signal`, signal);
+  // -----------------------------
+  // WEBRTC
+  // -----------------------------
+  sendWebRTCSignal(
+    meetingId: string,
+    signal: any
+  ): void {
+
+    this.sendMessage(
+      `/app/meeting/${meetingId}/signal`,
+      signal
+    );
   }
 
-  private sendMessage(destination: string, body: any): void {
-    if (this.socket && this.connected) {
-      const message = {
-        command: 'SEND',
-        destination: destination,
-        body: JSON.stringify(body)
-      };
-      this.socket.send(JSON.stringify(message));
-    } else {
-      console.error('WebSocket not connected');
+  private sendMessage(
+    destination: string,
+    body: any
+  ): void {
+
+    if (!this.stompClient || !this.connected) {
+
+      console.error(
+        '❌ Cannot send. WebSocket not connected.'
+      );
+
+      return;
     }
+
+    this.stompClient.publish({
+      destination: destination,
+      body: JSON.stringify(body)
+    });
+
+    console.log(
+      '📤 STOMP sent:',
+      destination,
+      body
+    );
   }
 
   onChatMessage(): Observable<any> {
@@ -101,13 +266,58 @@ export class WebSocketService {
     return this.messageSubject.asObservable();
   }
 
+ waitUntilConnected(timeoutMs: number = 10000): Promise<void> {
+
+  if (this.connected) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve, reject) => {
+
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    const subscription =
+      this.connected$.subscribe(connected => {
+
+        if (connected) {
+
+          clearTimeout(timeoutId);
+          subscription.unsubscribe();
+
+          resolve();
+        }
+
+      });
+
+    timeoutId = setTimeout(() => {
+
+      subscription.unsubscribe();
+
+      reject(
+        new Error(
+          'WebSocket connection timed out after 10 seconds.'
+        )
+      );
+
+    }, timeoutMs);
+
+  });
+}
+
   disconnect(): void {
-    if (this.socket) {
-      this.socket.close();
-      this.socket = null;
-      this.connected = false;
-      this.currentMeetingId = '';
+
+    if (this.stompClient) {
+
+      this.stompClient.deactivate();
+
+      this.stompClient = null;
     }
+
+    this.connected = false;
+    this.connectedSubject.next(false);
+    this.currentMeetingId = '';
+
+    console.log('🔴 STOMP disconnected');
   }
 
   isConnected(): boolean {

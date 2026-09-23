@@ -49,7 +49,6 @@ interface LocalScheduledMeeting {
 //   read: boolean;
 // }
 
-
 @Component({
   selector: 'app-landing-page',
   standalone: true,
@@ -149,70 +148,80 @@ showSettings = false;
   activeTab: 'unread' | 'read' = 'unread';
 
 
-  // =========================================================
-  // PAGE
-  // =========================================================
+notifications: Notification[] = [];
 
-  showPage(page: string): void {
+// notifications: Notification[] = [
+//   {
+//     id: 1,
+//     title: 'New meeting scheduled',
+//     message: 'Team Standup scheduled at 10:00 AM',
+//     icon: 'groups',
+//     time: '2 min ago',
+//     read: false
+//   },
+//   {
+//     id: 2,
+//     title: 'Meeting reminder',
+//     message: 'Design Review meeting in 30 minutes',
+//     icon: 'event',
+//     time: '15 min ago',
+//     read: false
+//   },
+//   {
+//     id: 3,
+//     title: 'New meeting invitation',
+//     message: 'You were invited to Project Discussion',
+//     icon: 'person_add',
+//     time: '1 hour ago',
+//     read: false
+//   },
+//   {
+//     id: 4,
+//     title: 'Project updated',
+//     message: 'Project status updated successfully',
+//     icon: 'assignment_turned_in',
+//     time: 'Yesterday',
+//     read: true
+//   },
+//   {
+//     id: 5,
+//     title: 'Meeting ended',
+//     message: 'Spring Planning meeting has ended',
+//     icon: 'done_all',
+//     time: '2 days ago',
+//     read: true
+//   }
+// ];
 
-    this.activePage = page;
+private loadNotifications(): void {
 
-  }
+  this.meetingService.getNotifications().subscribe({
 
+    next: (notifications: Notification[]) => {
 
-  // =========================================================
-  // NOTIFICATIONS
-  // =========================================================
+      this.notifications = notifications;
 
-  notifications: Notification[] = [
+      console.log(
+        'Notifications loaded:',
+        this.notifications
+      );
 
-    {
-      id: 1,
-      title: 'New meeting scheduled',
-      message: 'Team Standup scheduled at 10:00 AM',
-      icon: 'groups',
-      time: '2 min ago',
-      read: false
     },
 
-    {
-      id: 2,
-      title: 'Meeting reminder',
-      message: 'Design Review meeting in 30 minutes',
-      icon: 'event',
-      time: '15 min ago',
-      read: false
-    },
+    error: (err) => {
 
-    {
-      id: 3,
-      title: 'New meeting invitation',
-      message: 'You were invited to Project Discussion',
-      icon: 'person_add',
-      time: '1 hour ago',
-      read: false
-    },
+      console.error(
+        'Error loading notifications:',
+        err
+      );
 
-    {
-      id: 4,
-      title: 'Project updated',
-      message: 'Project status updated successfully',
-      icon: 'assignment_turned_in',
-      time: 'Yesterday',
-      read: true
-    },
+      this.notifications = [];
 
-    {
-      id: 5,
-      title: 'Meeting ended',
-      message: 'Spring Planning meeting has ended',
-      icon: 'done_all',
-      time: '2 days ago',
-      read: true
     }
 
-  ];
+  });
 
+}
 
   private timeSubscription!: Subscription;
 
@@ -259,12 +268,13 @@ showSettings = false;
      */
     //this.loadLocalScheduledMeetings();
 
-
     /*
      * Load backend meetings.
      */
     this.loadUpcomingMeetings();
 
+     // LOAD NOTIFICATIONS
+    this.loadNotifications();
 
     /*
      * Refresh backend + local meetings every minute.
@@ -275,7 +285,10 @@ showSettings = false;
 
           this.loadUpcomingMeetings();
 
-        });
+         // Refresh notifications too
+        this.loadNotifications();
+
+      });
 
 
     const user =
@@ -308,102 +321,103 @@ showSettings = false;
 
   private loadUpcomingMeetings(): void {
 
-    this.meetingService
-      .getUpcomingMeetings()
-      .subscribe({
+  this.meetingService.getUpcomingMeetings().subscribe({
 
-        next: (res) => {
+    next: (res: any) => {
 
-          /*
-           * Get the currently authenticated username/email
-           * directly from the JWT.
-           */
-          const currentUserEmail =
-            String(
-              this.tokenService.getUsername() ||
-              ''
-            )
-              .trim()
-              .toLowerCase();
+      console.log('========== RAW BACKEND RESPONSE ==========');
+      console.log(res);
 
+      // Make sure response is always an array
+      const meetings = Array.isArray(res)
+        ? res
+        : (res?.data ? res.data : []);
 
-          const backendMeetings:
-            MeetingDto[] =
+      console.log('MEETINGS ARRAY:', meetings);
 
-            res.map(
-              (meeting: any) => {
+      this.upcomingMeetings = meetings
+        .map((meeting: any) => {
 
-                const startTime =
-                  this.combineDateAndTime(
-                    meeting.date,
-                    meeting.startTime
-                  );
+          console.log('-----------------------------------');
+          console.log('RAW MEETING:', meeting);
+          console.log('RAW DATE:', meeting.date);
+          console.log('RAW START TIME:', meeting.startTime);
+
+          const rawDate = meeting.date;
+          const rawStartTime = meeting.startTime;
+          const rawEndTime = meeting.endTime;
+
+          const startDateTime = this.combineDateAndTime(rawDate, rawStartTime);
+          const endDateTime = this.combineDateAndTime(rawDate, rawEndTime);
 
 
-                const endTime =
-                  this.combineDateAndTime(
-                    meeting.date,
-                    meeting.endTime
-                  );
+          console.log(
+            'CONVERTED START DATE TIME:',
+            startDateTime
+          );
 
+          return {
+            ...meeting,
 
-                const hostEmail =
-                  String(
-                    meeting.hostEmail ||
-                    ''
-                  )
-                    .trim()
-                    .toLowerCase();
+           displayDate:
+           rawDate,
+           displayStartTime:
+           rawStartTime,
+           displayEndTime:
+           rawEndTime,
+           startDateTime:
+           startDateTime,
+           endTime:
+           endDateTime
+          } as MeetingDto;
+        })
 
+        // Remove invalid meetings
+        .filter(
+          (meeting: MeetingDto) =>
+            meeting.startDateTime !== undefined
+        );
 
-                const isHost =
-                  !!currentUserEmail &&
-                  !!hostEmail &&
-                  currentUserEmail === hostEmail;
+      // Sort meetings
+      this.upcomingMeetings.sort(
+        (a, b) => {
 
+          const timeA = 
+          a.startDateTime
+          ? a.startDateTime.getTime(): 0;
+          
+          const timeB = b.startDateTime
+          ? b.startDateTime.getTime(): 0;
 
-                console.log(
-                  '========== HOST CHECK =========='
-                );
+          return timeA - timeB;
 
-                console.log(
-                  'JWT USERNAME:',
-                  currentUserEmail
-                );
+        }
+      );
 
-                console.log(
-                  'MEETING HOST EMAIL:',
-                  hostEmail
-                );
+      console.log(
+        '========== FINAL MEETINGS DISPLAYED =========='
+      );
 
-                console.log(
-                  'IS HOST:',
-                  isHost
-                );
+      console.log(
+        this.upcomingMeetings
+      );
 
-                console.log(
-                  'MEETING:',
-                  meeting
-                );
+    },
 
-                console.log(
-                  '================================'
-                );
+    error: (err) => {
 
+      console.error(
+        'Error loading backend meetings:',
+        err
+      );
 
-                /*
-                 * Keep hostEmail from backend
-                 * and store the calculated host flag.
-                 */
-                return {
+      this.upcomingMeetings = [];
 
-                  ...meeting,
+    }
 
-                  hostEmail:
-                    meeting.hostEmail,
+  });
 
-                  startTime:
-                    startTime,
+}
 
                   endTime:
                     endTime,
@@ -426,15 +440,21 @@ showSettings = false;
            */
           this.loadLocalScheduledMeetings();
 
-        },
+    const user = this.userDataService.getCurrentUserData();
 
+    const hostEmail = (meeting as any).hostEmail;
 
-        error: (err) => {
+    console.log('CURRENT USER:', user);
+    console.log('HOST EMAIL:', hostEmail);
 
-          console.error(
-            'Error loading backend meetings:',
-            err
-          );
+    if (!user || !hostEmail) {
+      return false;
+    }
+
+    return (
+      hostEmail.trim().toLowerCase() ===
+      user.email.trim().toLowerCase());
+  }
 
 
           this.loadLocalScheduledMeetings();
@@ -515,18 +535,257 @@ getHostName(
         .filter(Boolean)
         .join(' ');
 
-    }
+combineDateAndTime(
+  date: string,
+  time: string
+): Date {
+
+  // =====================================
+  // VALIDATION
+  // =====================================
+
+  if (
+    !date ||
+    !time
+  ) {
+
+    return new Date(
+      0
+    );
 
   }
 
 
-  /*
-   * Fallback when host name is not
-   * available from the current user.
-   */
-  return meeting.hostEmail || 'N/A';
+  // =====================================
+  // BACKEND DATE FORMAT
+  //
+  // dd-MM-yyyy
+  //
+  // Example:
+  // 05-09-2026
+  // =====================================
+
+  const dateParts =
+    date.split(
+      '-'
+    );
+
+
+  if (
+    dateParts.length !== 3
+  ) {
+
+    return new Date(
+      0
+    );
+
+  }
+
+
+  const day =
+    Number(
+      dateParts[0]
+    );
+
+
+  const month =
+    Number(
+      dateParts[1]
+    ) - 1;
+
+
+  const year =
+    Number(
+      dateParts[2]
+    );
+
+
+  // =====================================
+  // TIME FORMAT
+  //
+  // Example:
+  // 08:00 PM
+  // =====================================
+
+  const timeParts =
+    time
+      .trim()
+      .split(
+        ' '
+      );
+
+
+  const clock =
+    timeParts[0];
+
+
+  const period =
+    timeParts[1];
+
+
+  const clockParts =
+    clock.split(
+      ':'
+    );
+
+
+  let hours =
+    Number(
+      clockParts[0]
+    );
+
+
+  const minutes =
+    Number(
+      clockParts[1]
+    );
+
+
+  // =====================================
+  // AM / PM CONVERSION
+  // =====================================
+
+  if (
+    period === 'PM' &&
+    hours !== 12
+  ) {
+
+    hours += 12;
+
+  }
+
+
+  if (
+    period === 'AM' &&
+    hours === 12
+  ) {
+
+    hours = 0;
+
+  }
+
+
+  // =====================================
+  // CREATE LOCAL DATE
+  //
+  // IMPORTANT:
+  // Do NOT use:
+  //
+  // new Date("2026-09-05")
+  //
+  // Do NOT use:
+  //
+  // toISOString()
+  //
+  // =====================================
+
+  return new Date(
+    year,
+    month,
+    day,
+    hours,
+    minutes,
+    0,
+    0
+  );
 
 }
+
+formatMeetingDate(
+  meeting: MeetingDto
+): string {
+
+  // Use original display date first
+  const date =
+    meeting.displayDate ||
+    (typeof meeting.date === 'string'
+      ? meeting.date
+      : '');
+
+  if (!date) {
+    return '';
+  }
+
+  const parts =
+    date.split('-');
+
+  if (parts.length !== 3) {
+    return date;
+  }
+
+  const day =
+    Number(parts[0]);
+
+  const month =
+    Number(parts[1]);
+
+  const year =
+    Number(parts[2]);
+
+  const monthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
+
+  return `${monthNames[month - 1]} ${day}`;
+}
+
+
+formatMeetingStartTime(
+  meeting: MeetingDto
+): string {
+
+  if (meeting.displayStartTime) {
+    return meeting.displayStartTime;
+  }
+
+  if (typeof meeting.startTime === 'string') {
+    return meeting.startTime;
+  }
+
+  return '';
+}
+
+formatMeetingEndTime(
+  meeting: MeetingDto
+): string {
+
+  if (meeting.displayEndTime) {
+    return meeting.displayEndTime;
+  }
+
+  if (typeof meeting.endTime === 'string') {
+    return meeting.endTime;
+  }
+
+  return '';
+}
+// formatMeetingTime(
+//   time: string | undefined
+// ): string {
+
+//   if (!time) {
+
+//     return '';
+
+//   }
+
+
+//   return time;
+
+// }
+
+
   // =========================================================
   // VIEW PARTICIPANTS
   // =========================================================
@@ -584,69 +843,114 @@ viewParticipants(
   // LOAD UPCOMING MEETING PARTICIPANTS
   // =========================================================
 
-  private loadUpcomingParticipants(
-    meetingId: string
-  ): void {
+  private toDate(
+  value: string | Date | undefined
+): Date | undefined {
 
-    this.isLoadingUpcomingParticipants = true;
-
-    this.meetingService
-      .getMeetingParticipants(meetingId)
-      .subscribe({
-        next: (participants) => {
-          this.upcomingParticipants = Array.isArray(participants)
-            ? participants
-            : [];
-
-          this.isLoadingUpcomingParticipants = false;
-
-          console.log(this.upcomingMeetings);
-        },
-        error: (err) => {
-          console.error('Error loading meeting participants:', err);
-
-          this.upcomingParticipants = [];
-          this.isLoadingUpcomingParticipants = false;
-
-          this.showUpcomingParticipantMessage(
-            'Failed to load participants.',
-            'error'
-          );
-        }
-      });
-
+  if (!value) {
+    return undefined;
   }
 
-  private loadAvailableParticipants(): void {
-    this.isLoadingAvailableParticipants = true;
+  // Already a Date object
+  if (value instanceof Date) {
 
-    this.userService.getAllUsers().subscribe({
-      next: (users: any[]) => {
-        console.log('ALL USERS FROM USER SERVICE:', users);
+    return isNaN(value.getTime())
+      ? undefined
+      : value;
+  }
 
-        this.availableParticipants = users || [];
-        this.isLoadingAvailableParticipants = false;
-      },
-      error: (err) => {
-        console.error('Failed to load available users:', err);
-        this.availableParticipants = [];
-        this.isLoadingAvailableParticipants = false;
-      }
-    });
+  const raw =
+    value.trim();
+
+
+  // ============================================
+  // FORMAT: YYYY-MM-DD
+  // Example: 2026-09-05
+  // ============================================
+
+  const isoDate =
+    raw.match(
+      /^(\d{4})-(\d{1,2})-(\d{1,2})$/
+    );
+
+  if (isoDate) {
+
+    const year =
+      Number(isoDate[1]);
+
+    const month =
+      Number(isoDate[2]) - 1;
+
+    const day =
+      Number(isoDate[3]);
+
+    // Create LOCAL date
+    return new Date(
+      year,
+      month,
+      day,
+      12,
+      0,
+      0,
+      0
+    );
+  }
+
+
+  // ============================================
+  // FORMAT: DD-MM-YYYY
+  // Example: 05-09-2026
+  // ============================================
+
+  const ddMmYyyy =
+    raw.match(
+      /^(\d{1,2})-(\d{1,2})-(\d{4})$/
+    );
+
+  if (ddMmYyyy) {
+
+    const day =
+      Number(ddMmYyyy[1]);
+
+    const month =
+      Number(ddMmYyyy[2]) - 1;
+
+    const year =
+      Number(ddMmYyyy[3]);
+
+    // Create LOCAL date
+    return new Date(
+      year,
+      month,
+      day,
+      12,
+      0,
+      0,
+      0
+    );
   }
 
   getParticipantEmail(
     participant: any
   ): string {
 
-    return String(
-      participant?.email ||
-      participant?.userEmail ||
-      participant?.username ||
-      ''
-    )
-      .trim()
-      .toLowerCase();
+  // ============================================
+  // FULL DATETIME FALLBACK
+  // ============================================
+
+  const parsed =
+    new Date(raw);
+
+  return isNaN(parsed.getTime())
+    ? undefined
+    : parsed;
+
+}
+
+
+  // =========================================================
+  // CURRENT TIME
+  // =========================================================
 
   }
 
@@ -2529,46 +2833,220 @@ formatMeetingEndTime(
 
   }
 
+get unreadNotifications(): Notification[] {
+  return this.notifications.filter(
+    notification => !notification.read
+  );
+}
 
-  toggleNotifications(): void {
+get readNotifications(): Notification[] {
+  return this.notifications.filter(
+    notification => notification.read
+  );
+}
 
-    if (this.showNotifications) {
-      this.notifications = this.notifications.map(notification => ({
-        ...notification,
+/* Latest notification first */
+/* Latest notification first */
+get sortedNotifications(): Notification[] {
+
+  return [...this.notifications].sort(
+    (a, b) => {
+
+      const dateA =
+        new Date(a.createdAt).getTime();
+
+      const dateB =
+        new Date(b.createdAt).getTime();
+
+      return dateB - dateA;
+
+    }
+  );
+
+}
+
+getNotificationTime(
+  notification: Notification
+): string {
+
+  if (!notification.createdAt) {
+    return '';
+  }
+
+  const created =
+    new Date(notification.createdAt);
+
+  const now =
+    new Date();
+
+  const difference =
+    now.getTime() - created.getTime();
+
+  const minutes =
+    Math.floor(
+      difference / (1000 * 60)
+    );
+
+  if (minutes < 1) {
+    return 'Just now';
+  }
+
+  if (minutes < 60) {
+    return `${minutes} min ago`;
+  }
+
+  const hours =
+    Math.floor(minutes / 60);
+
+  if (hours < 24) {
+    return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+  }
+
+  const days =
+    Math.floor(hours / 24);
+
+  if (days < 7) {
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+  }
+
+  return created.toLocaleDateString();
+
+}
+
+
+  if (this.showNotifications) {
+
+    this.showNotifications = false;
+
+    return;
+  }
+
+  this.showNotifications = true;
+
+   // Load latest notifications
+  this.loadNotifications();
+
+}
+
+markAllAsRead(): void {
+  this.notifications = this.notifications.map(notification => ({...notification, read: true}));
+  this.meetingService.markAllNotificationsAsRead().subscribe({
+    next: () => {
+      console.log('All notifications marked as read');
+    },
+    error: (err) => {
+      console.error('Failed to mark notifications as read:',err);
+    }
+  });
+}
+
+openNotification(notification: Notification): void {
+
+  if (notification.read) {
+    return;
+  }
+
+  this.notifications = this.notifications.map(item => {
+    if (item.id === notification.id) {
+      return {
+        ...item,
         read: true
-      }));
-
-      this.showNotifications = false;
-      return;
+      };
     }
 
-    this.showNotifications = true;
+    return item;
+  });
 
+  this.meetingService.markNotificationAsRead(notification.id).subscribe({
+    next: () => {
+      console.log('Notification marked as read successfully');
+    },
+    error: (err) => {
+      console.error('Failed to mark notification as read:', err);
+    }
+  });
+}
+
+getNotificationTitle(notification: Notification): string {
+
+  const message = notification.message?.toLowerCase() || '';
+
+
+  if (message.includes('invite')) {
+    return 'Meeting Invitation';
   }
 
 
-  markAllAsRead(): void {
-
-    this.notifications = this.notifications.map(notification => ({
-      ...notification,
-      read: true
-    }));
-
+  if (message.includes('scheduled')) {
+    return 'Meeting Scheduled';
   }
 
 
-  openNotification(notification: Notification): void {
+  if (message.includes('started')) {
+    return 'Meeting Started';
+  }
 
-    this.notifications = this.notifications.map(item => {
-      if (item.id === notification.id) {
-        return {
-          ...item,
-          read: true
-        };
-      }
 
-      return item;
-    });
+  if (message.includes('ended')) {
+    return 'Meeting Ended';
+  }
+
+
+  if (message.includes('cancel')) {
+    return 'Meeting Cancelled';
+  }
+
+
+  if (message.includes('join')) {
+    return 'Meeting Update';
+  }
+
+
+  return 'Notification';
+
+}
+
+getNotificationIcon(
+  notification: Notification
+): string {
+
+  const message =
+    notification.message?.toLowerCase() || '';
+
+
+  if (message.includes('invite')) {
+    return 'person_add';
+  }
+
+
+  if (message.includes('scheduled')) {
+    return 'event';
+  }
+
+
+  if (message.includes('started')) {
+    return 'play_circle';
+  }
+
+
+  if (message.includes('ended')) {
+    return 'done_all';
+  }
+
+
+  if (message.includes('cancel')) {
+    return 'event_busy';
+  }
+
+
+  if (message.includes('join')) {
+    return 'groups';
+  }
+
+
+  return 'notifications';
+
+}
 
   }
 

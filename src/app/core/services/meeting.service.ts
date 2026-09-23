@@ -1,9 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import {
-  HttpClient,
-   HttpParams
-} from '@angular/common/http';
+import {HttpClient} from '@angular/common/http';
 
 import { Observable } from 'rxjs';
 
@@ -24,29 +21,17 @@ import { meetingAttendanceDto } from '../../models/meetingAttendanceDto.model';
 export interface ScheduleMeetingRequest {
 
   title: string;
-
   date: string;
-
   startTime: string;
-
   endTime: string;
-
   duration: string;
-
   participants: string[];
 }
 
 
 
-
-// =====================================================
-// JOIN MEETING REQUEST
-// =====================================================
-
 export interface JoinMeetingRequest {
-
   meeting_id: string;
-
   name: string;
 }
 // =====================================================
@@ -67,58 +52,41 @@ export interface MeetingAttendanceResponse {
 
 }
 
-// =====================================================
-// MEETING SERVICE
-// =====================================================
-
-@Injectable({providedIn: 'root'})
-export class MeetingService {
-
-
-  // ===================================================
-  // BASE URL
-  // ===================================================
-
-  private readonly meetingBaseUrl =
-    environment.meetingBaseUrl;
-
-
-  // ===================================================
-  // EXISTING MEETING API
-  // ===================================================
-
-  private readonly apiUrl =
-    `${this.meetingBaseUrl}/api/v1/meetings`;
-
-
-  // ===================================================
-  // NEW MEETING API
-  // ===================================================
-
-  private readonly newMeetingApiUrl =
-    `${this.meetingBaseUrl}/api/newMeeting`;
-
-
-// ===================================================
-// GET SCHEDULED MEETINGS
-// ===================================================
-
-getScheduledMeetings(): Observable<any[]> {
-
-  return this.http.get<any[]>(
-    `${this.newMeetingApiUrl}/meetings`
-  );
+export interface MeetingAttendanceResponse {
+  name: string;
+  email: string;
+  joinedAt: string;
+  leftAt: string | null;
+  durationMinutes: number;
 
 }
 
-  // ===================================================
-  // JOIN MEETING API
-  // ===================================================
+export interface MeetingRoomPerson {
+  name: string;
+  role: string;
+  email: string;
+}
 
-  private readonly joinMeetingApiUrl =
-    `${this.meetingBaseUrl}/api/joinMeeting`;
+export interface MeetingParticipantsResponse {
+  joined: MeetingRoomPerson[];
+  notJoined: MeetingRoomPerson[];
+}
 
 
+@Injectable({providedIn: 'root'}) export class MeetingService {
+  private readonly meetingBaseUrl = environment.meetingBaseUrl;
+  private readonly apiUrl = `${this.meetingBaseUrl}/api/v1/meetings`;
+  private readonly newMeetingApiUrl = `${this.meetingBaseUrl}/api/newMeeting`;
+
+
+
+getScheduledMeetings(): Observable<any[]> {
+
+  return this.http.get<any[]>(`${this.newMeetingApiUrl}/meetings`);
+}
+
+private readonly joinMeetingApiUrl = `${this.meetingBaseUrl}/api/joinMeeting`;
+private readonly meetingRoomApiUrl = `${this.meetingBaseUrl}/api/meetingRoom`;
 // ===================================================
 // MEETING ROOM API
 // ===================================================
@@ -133,9 +101,7 @@ getScheduledMeetings(): Observable<any[]> {
   constructor( private readonly http: HttpClient) {}
 
 
-  // ===================================================
-  // SCHEDULE NEW MEETING
-  // ===================================================
+constructor( private readonly http: HttpClient) {}
 
 
 
@@ -174,6 +140,57 @@ getScheduledMeetings(): Observable<any[]> {
     );
   }
 
+  // ===================================================
+// GET ALL USERS
+// ===================================================
+
+
+
+
+// =====================================================
+// NOTIFICATIONS
+// =====================================================
+
+getNotifications(): Observable<Notification[]> {
+
+  return this.http.get<Notification[]>(
+    `${this.meetingBaseUrl}/api/meeting-notifications/getNotifications`
+  );
+
+}
+
+// =====================================================
+// MARK ONE NOTIFICATION AS READ
+// =====================================================
+
+markNotificationAsRead(
+  notificationId: number
+): Observable<any> {
+
+  return this.http.put(
+    `${this.meetingBaseUrl}/api/meeting-notifications/${notificationId}/read`,
+    {}
+  );
+
+}
+
+// =====================================================
+// MARK ALL NOTIFICATIONS AS READ
+// =====================================================
+
+markAllNotificationsAsRead(): Observable<any> {
+
+  return this.http.put(
+    `${this.meetingBaseUrl}/api/meeting-notifications/read-all`,
+    {}
+  );
+
+}
+
+
+  // =====================================================
+  // JOIN MEETING
+  // ===================================================
 // ===================================================
 // JOIN MEETING
 // ===================================================
@@ -352,97 +369,33 @@ getPastMeetings(): Observable<MeetingDto[]> {
   // PARTICIPANTS
   // ===================================================
 
-  getParticipants(
-    meetingId: string
-  ): Observable<any[]> {
-
-    return this.http.get<any[]>(
-      `${this.apiUrl}/${meetingId}/participants`
-    );
-  }
-  // ===================================================
-  // GET ALL USERS
-  // ===================================================
-
-  getAllUsers(): Observable<any[]> {
-
-    return this.http.get<any[]>(
-      `${this.meetingBaseUrl}/api/meeting/users`
-    );
-
-  }
-
-
-  // ===================================================
-  // GET MEETING PARTICIPANTS
-  // ===================================================
-
-  getMeetingParticipants(
-    meetingId: string
-  ): Observable<any[]> {
-
-    return this.http.get<any[]>(
-      `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/getParticipants`
-    );
-
-  }
-
-
-  // ===================================================
-  // ADD PARTICIPANTS
-  // ===================================================
-
-  addParticipants(
-    meetingId: string,
-    participantEmails: string[]
-  ): Observable<any[]> {
-
-    return this.http.post<any[]>(
-      `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/addParticipants`,
-      null,
-      {
-        params: {
-          participantEmails
-        }
-      }
-    );
-
-  }
-
-
-  // ===================================================
-  // REMOVE PARTICIPANTS
-  // ===================================================
-removeParticipants(
-  meetingId: string,
-  participantEmails: string[]
-): Observable<string> {
-
-  let params = new HttpParams();
-
-  participantEmails.forEach(email => {
-    params = params.append(
-      'participantEmails',
-      email
-    );
-  });
-
-  return this.http.delete(
-    `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/removeParticipants`,
-    {
-      params,
-      responseType: 'text'
-    }
+ getParticipants(
+  meetingId: string
+): Observable<MeetingParticipantsResponse> {
+  return this.http.get<MeetingParticipantsResponse>(
+    `${this.meetingRoomApiUrl}/${meetingId}/participantsStatus`
   );
 }
+
+
+getActiveParticipants(meetingId: string): Observable<any[]> {
+  return this.http.get<any[]>(
+    `${this.meetingRoomApiUrl}/${meetingId}/people`
+  );
+}
+
 // ===================================================
-// UPDATE UPCOMING MEETING
+// GET MEETING ATTENDANCE
 // ===================================================
 
-updateUpcomingMeeting(
-  meetingId: string,
-  dto: MeetingDto
-): Observable<MeetingDto> {
+
+
+getMeetingAttendance(meetingId: string):
+ Observable<meetingAttendanceDto[]> {
+  return this.http.get<meetingAttendanceDto[]>
+  ( `${this.meetingRoomApiUrl}/${meetingId}/attendance`);
+}
+
 
   return this.http.put<MeetingDto>(
     `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/update`,
