@@ -19,10 +19,13 @@
         class="btn-icon-close"
         (click)="onCancelDialog()"
       >
-        <mat-icon>close</mat-icon>
+        <mat-icon>
+          close
+        </mat-icon>
       </button>
 
     </div>
+
 
     <form
       class="modal-form"
@@ -45,7 +48,7 @@
             joinForm.get('meetingId')?.invalid &&
             joinForm.get('meetingId')?.touched
           "
-        />
+        >
 
         <span
           class="error-msg"
@@ -75,7 +78,7 @@
             joinForm.get('userName')?.invalid &&
             joinForm.get('userName')?.touched
           "
-        />
+        >
 
         <span
           class="error-msg"
@@ -121,7 +124,6 @@
           class="btn-join-primary"
           [disabled]="joinForm.invalid || isJoining"
         >
-
           <span *ngIf="!isJoining">
             Join Meeting
           </span>
@@ -129,7 +131,6 @@
           <span *ngIf="isJoining">
             Joining...
           </span>
-
         </button>
 
       </div>
@@ -162,6 +163,7 @@
 
       </div>
 
+
       <div>
 
         <h1 class="lobby-title">
@@ -183,9 +185,11 @@
       (click)="onCancelDialog()"
       aria-label="Close"
     >
+
       <mat-icon>
         close
       </mat-icon>
+
     </button>
 
   </header>
@@ -193,7 +197,6 @@
 
   <div class="lobby-content">
 
-    <!-- CAMERA PREVIEW -->
     <div class="video-preview-card">
 
       <div class="preview-viewport">
@@ -289,7 +292,6 @@
     </div>
 
 
-    <!-- AUDIO SETTINGS -->
     <div class="audio-options-stack">
 
       <h3 class="options-heading">
@@ -298,6 +300,7 @@
 
 
       <!-- COMPUTER AUDIO -->
+
       <div
         class="audio-card"
         [class.selected]="selectedAudioOption === 'computer'"
@@ -341,7 +344,6 @@
           *ngIf="selectedAudioOption === 'computer'"
         >
 
-          <!-- MICROPHONE -->
           <div class="device-row">
 
             <div class="device-select-wrapper">
@@ -353,7 +355,7 @@
               <select
                 class="device-select"
                 [(ngModel)]="selectedMicrophone"
-                [ngModelOptions]="{ standalone: true }"
+                [ngModelOptions]="{standalone: true}"
                 (change)="changeMicrophone()"
                 (click)="$event.stopPropagation()"
               >
@@ -386,7 +388,6 @@
           </div>
 
 
-          <!-- SPEAKER -->
           <div class="device-row">
 
             <div class="device-select-wrapper">
@@ -398,7 +399,7 @@
               <select
                 class="device-select"
                 [(ngModel)]="selectedSpeaker"
-                [ngModelOptions]="{ standalone: true }"
+                [ngModelOptions]="{standalone: true}"
                 (click)="$event.stopPropagation()"
               >
 
@@ -421,6 +422,7 @@
 
 
       <!-- PHONE AUDIO -->
+
       <div
         class="audio-card"
         [class.selected]="selectedAudioOption === 'phone'"
@@ -462,6 +464,7 @@
 
 
       <!-- NO AUDIO -->
+
       <div
         class="audio-card"
         [class.selected]="selectedAudioOption === 'none'"
@@ -529,6 +532,7 @@
         Cancel
       </button>
 
+
       <button
         type="button"
         class="btn-lobby-join"
@@ -561,8 +565,6 @@
 
   <div class="room-top-nav">
 
-
-    <!-- LEFT -->
     <div class="nav-left-group">
 
       <div class="meeting-info-pill">
@@ -584,30 +586,129 @@
     </div>
 
 
-    <!-- RIGHT -->
     <div class="nav-action-bar">
 
 
-      <!-- RECORD -->
-      <button
-        type="button"
-        class="nav-btn"
-        [class.active-record]="isRecording"
-        (click)="toggleRecording()"
-      >
+      <!-- VIEW MENU -->
 
-        <mat-icon>
-          {{ isRecording ? 'stop_circle' : 'radio_button_checked' }}
-        </mat-icon>
+      <div class="view-menu-wrapper">
 
-        <span>
-          {{ isRecording ? 'Stop' : 'Record' }}
-        </span>
+        <button
+          type="button"
+          class="nav-btn"
+          [class.active-tab]="isViewMenuOpen"
+          (click)="toggleViewMenu()"
+        >
 
-      </button>
+          <mat-icon>
+            view_module
+          </mat-icon>
+
+          <span>
+            View
+          </span>
+
+          <mat-icon class="view-caret">
+            {{ isViewMenuOpen ? 'expand_less' : 'expand_more' }}
+          </mat-icon>
+
+        </button>
+
+
+        <div
+          class="view-menu-dropdown"
+          *ngIf="isViewMenuOpen"
+        >
+
+          <div class="view-menu-title">
+            Meeting view
+          </div>
+
+
+          <button
+            type="button"
+            class="view-option"
+            [class.selected]="activeView === 'speaker'"
+            (click)="selectView('speaker')"
+          >
+
+            <div class="view-option-icon">
+
+              <mat-icon>
+                person
+              </mat-icon>
+
+            </div>
+
+
+            <div class="view-option-content">
+
+              <span class="view-option-title">
+                Speaker
+              </span>
+
+              <span class="view-option-description">
+                Focus on the active speaker
+              </span>
+
+            </div>
+
+
+            <mat-icon
+              class="view-check"
+              *ngIf="activeView === 'speaker'"
+            >
+              check
+            </mat-icon>
+
+          </button>
+
+
+          <button
+            type="button"
+            class="view-option"
+            [class.selected]="activeView === 'gallery'"
+            (click)="selectView('gallery')"
+          >
+
+            <div class="view-option-icon">
+
+              <mat-icon>
+                grid_view
+              </mat-icon>
+
+            </div>
+
+
+            <div class="view-option-content">
+
+              <span class="view-option-title">
+                Gallery
+              </span>
+
+              <span class="view-option-description">
+                See all participants
+              </span>
+
+            </div>
+
+
+            <mat-icon
+              class="view-check"
+              *ngIf="activeView === 'gallery'"
+            >
+              check
+            </mat-icon>
+
+          </button>
+
+        </div>
+
+      </div>
 
 
       <!-- CHAT -->
+
       <button
         type="button"
         class="nav-btn"
@@ -623,7 +724,6 @@
           Chat
         </span>
 
-
         <span
           class="nav-badge"
           *ngIf="unreadChatCount > 0"
@@ -635,6 +735,7 @@
 
 
       <!-- PEOPLE -->
+
       <button
         type="button"
         class="nav-btn"
@@ -643,7 +744,7 @@
       >
 
         <mat-icon>
-          groups
+          people
         </mat-icon>
 
         <span>
@@ -657,7 +758,28 @@
       </button>
 
 
-      <!-- RAISE HAND -->
+      <!-- RECORD -->
+
+      <button
+        type="button"
+        class="nav-btn"
+        [class.active-record]="isRecording"
+        (click)="toggleRecording()"
+      >
+
+        <mat-icon>
+          {{ isRecording ? 'stop_circle' : 'fiber_manual_record' }}
+        </mat-icon>
+
+        <span>
+          {{ isRecording ? 'Stop' : 'Record' }}
+        </span>
+
+      </button>
+
+
+      <!-- HAND -->
+
       <button
         type="button"
         class="nav-btn"
@@ -666,23 +788,23 @@
       >
 
         <mat-icon>
-          back_hand
+          front_hand
         </mat-icon>
 
         <span>
-          Raise
+          Hand
         </span>
 
       </button>
 
 
       <!-- REACTION -->
+
       <div class="reaction-wrapper">
 
         <button
           type="button"
           class="nav-btn"
-          [class.active-tab]="isEmojiPickerOpen"
           (click)="toggleEmojiPicker()"
         >
 
@@ -713,9 +835,9 @@
           <button
             type="button"
             class="emoji-btn"
-            (click)="triggerReaction('👏')"
+            (click)="triggerReaction('❤️')"
           >
-            👏
+            ❤️
           </button>
 
           <button
@@ -729,144 +851,17 @@
           <button
             type="button"
             class="emoji-btn"
-            (click)="triggerReaction('❤️')"
+            (click)="triggerReaction('👏')"
           >
-            ❤️
+            👏
           </button>
 
           <button
             type="button"
             class="emoji-btn"
-            (click)="triggerReaction('🔥')"
+            (click)="triggerReaction('🎉')"
           >
-            🔥
-          </button>
-
-          <button
-            type="button"
-            class="emoji-btn"
-            (click)="triggerReaction('😮')"
-          >
-            😮
-          </button>
-
-        </div>
-
-      </div>
-
-
-      <!-- VIEW MENU -->
-      <div class="view-menu-wrapper">
-
-        <button
-          type="button"
-          class="nav-btn view-button"
-          [class.active-tab]="isViewMenuOpen"
-          (click)="toggleViewMenu()"
-        >
-
-          <mat-icon>
-            grid_view
-          </mat-icon>
-
-          <span>
-            View
-          </span>
-
-          <mat-icon class="view-caret">
-            {{ isViewMenuOpen ? 'expand_less' : 'expand_more' }}
-          </mat-icon>
-
-        </button>
-
-
-        <div
-          class="view-menu-dropdown"
-          *ngIf="isViewMenuOpen"
-        >
-
-          <div class="view-menu-title">
-            Choose view
-          </div>
-
-
-          <!-- SPEAKER -->
-          <button
-            type="button"
-            class="view-option"
-            [class.selected]="activeView === 'speaker'"
-            (click)="selectView('speaker')"
-          >
-
-            <div class="view-option-icon">
-
-              <mat-icon>
-                person
-              </mat-icon>
-
-            </div>
-
-
-            <div class="view-option-content">
-
-              <span class="view-option-title">
-                Speaker
-              </span>
-
-              <span class="view-option-description">
-                Active speaker in focus
-              </span>
-
-            </div>
-
-
-            <mat-icon
-              class="view-check"
-              *ngIf="activeView === 'speaker'"
-            >
-              check
-            </mat-icon>
-
-          </button>
-
-
-          <!-- GALLERY -->
-          <button
-            type="button"
-            class="view-option"
-            [class.selected]="activeView === 'gallery'"
-            (click)="selectView('gallery')"
-          >
-
-            <div class="view-option-icon">
-
-              <mat-icon>
-                grid_view
-              </mat-icon>
-
-            </div>
-
-
-            <div class="view-option-content">
-
-              <span class="view-option-title">
-                Gallery
-              </span>
-
-              <span class="view-option-description">
-                Show participants in a grid
-              </span>
-
-            </div>
-
-
-            <mat-icon
-              class="view-check"
-              *ngIf="activeView === 'gallery'"
-            >
-              check
-            </mat-icon>
-
+            🎉
           </button>
 
         </div>
@@ -875,6 +870,7 @@
 
 
       <!-- MICROPHONE -->
+
       <button
         type="button"
         class="nav-btn meeting-control-btn"
@@ -894,6 +890,7 @@
 
 
       <!-- CAMERA -->
+
       <button
         type="button"
         class="nav-btn meeting-control-btn"
@@ -912,7 +909,8 @@
       </button>
 
 
-      <!-- SHARE -->
+      <!-- SCREEN SHARE -->
+
       <button
         type="button"
         class="nav-btn"
@@ -932,6 +930,7 @@
 
 
       <!-- LEAVE -->
+
       <button
         type="button"
         class="btn-leave-danger"
@@ -960,12 +959,12 @@
 
   <div class="room-main-body">
 
-
-    <!-- ================================================================= -->
-    <!-- VIDEO AREA                                                         -->
-    <!-- ================================================================= -->
-
     <main class="stage-center-viewport">
+
+
+      <!-- =============================================================== -->
+      <!-- MAIN VIDEO                                                      -->
+      <!-- =============================================================== -->
 
       <div
         class="meeting-video-stage"
@@ -975,7 +974,7 @@
       >
 
 
-        <!-- YOUR MAIN VIDEO -->
+        <!-- YOUR VIDEO -->
 
         <div class="main-video-shell">
 
@@ -988,8 +987,6 @@
             playsinline
           ></video>
 
-
-          <!-- CAMERA OFF -->
 
           <div
             class="avatar-speaker-container"
@@ -1017,8 +1014,6 @@
           </div>
 
 
-          <!-- NAME -->
-
           <div class="active-speaker-tag">
 
             <span>
@@ -1034,10 +1029,25 @@
           </div>
 
         </div>
+<!-- ============================================================= -->
+<!-- GALLERY PARTICIPANTS                                          -->
+<!-- ============================================================= -->
 
+<div
+  class="gallery-participants"
+  *ngIf="activeView === 'gallery'"
+>
 
+  <!-- =========================================================== -->
+  <!-- YOUR TILE                                                   -->
+  <!-- =========================================================== -->
 
-        <!-- GALLERY PARTICIPANTS -->
+  <div
+    class="gallery-tile your-gallery-tile"
+    [class.gallery-participant-hidden]="
+      selectedParticipantIndex !== null
+    "
+  >
 
   
 <div
@@ -1069,9 +1079,26 @@
 
 </div>
 
+      (click)="
+        clearSelectedParticipant();
+        $event.stopPropagation()
+      "
 
+      title="Back to gallery"
+    >
 
-        <!-- SCREEN SHARE -->
+      <mat-icon>
+        close
+      </mat-icon>
+
+    </button>
+
+  </div>
+
+</div>
+        <!-- ============================================================= -->
+        <!-- SCREEN SHARE                                                  -->
+        <!-- ============================================================= -->
 
         <div
           class="screen-share-overlay"
@@ -1103,16 +1130,18 @@
 
 
 
-      <!-- FLOATING REACTIONS -->
+      <!-- =============================================================== -->
+      <!-- FLOATING REACTIONS                                              -->
+      <!-- =============================================================== -->
 
       <div class="floating-reactions-layer">
 
-        <div
+        <span
           class="floating-emoji"
           *ngFor="let reaction of activeReactions"
         >
           {{ reaction.emoji }}
-        </div>
+        </span>
 
       </div>
 
@@ -1138,7 +1167,7 @@
           </mat-icon>
 
           <h3>
-            Chat
+            Meeting chat
           </h3>
 
         </div>
@@ -1161,8 +1190,8 @@
 
 
       <div
-        #chatScrollContainer
         class="chat-feed-scroll"
+        #chatScrollContainer
       >
 
         <div class="chat-date-divider">
@@ -1174,29 +1203,40 @@
         </div>
 
 
-        <ng-container
-          *ngFor="let message of chatMessages; let messageIndex = index"
+        <div
+          class="system-bubble"
+          *ngFor="
+            let message of chatMessages;
+            let i = index
+          "
+          [class.system-message]="message.isSystem"
         >
 
-          <div
-            class="system-message"
-            *ngIf="message.isSystem"
-          >
+          <ng-container *ngIf="message.isSystem">
 
-            <mat-icon>
-              adjust
+            <mat-icon class="system-info-icon">
+              info
             </mat-icon>
 
             <span>
               {{ message.content }}
             </span>
 
-            <span class="msg-time">
+            <span class="msg-timestamp">
               {{ message.time }}
             </span>
 
-          </div>
+          </ng-container>
 
+        </div>
+
+
+        <ng-container
+          *ngFor="
+            let message of chatMessages;
+            let i = index
+          "
+        >
 
           <div
             class="user-msg-group"
@@ -1225,7 +1265,7 @@
 
               <div
                 class="user-msg-row"
-                *ngIf="editingMessageIndex !== messageIndex"
+                *ngIf="editingMessageId !== message.id"
               >
 
                 <div class="user-msg-bubble">
@@ -1241,8 +1281,8 @@
                   <button
                     type="button"
                     class="message-action-btn"
-                    title="Edit message"
-                    (click)="startEditChatMessage(messageIndex)"
+                    (click)="startEditMessage(message)"
+                    aria-label="Edit message"
                   >
 
                     <mat-icon>
@@ -1255,8 +1295,8 @@
                   <button
                     type="button"
                     class="message-action-btn delete-action"
-                    title="Delete message"
-                    (click)="deleteChatMessage(messageIndex)"
+                    (click)="deleteMessage(message)"
+                    aria-label="Delete message"
                   >
 
                     <mat-icon>
@@ -1272,25 +1312,24 @@
 
               <div
                 class="edit-message-row"
-                *ngIf="editingMessageIndex === messageIndex"
+                *ngIf="editingMessageId === message.id"
               >
 
                 <input
                   type="text"
                   class="edit-message-input"
                   [(ngModel)]="editingMessageText"
-                  [ngModelOptions]="{ standalone: true }"
-                  (keyup.enter)="saveEditedChatMessage()"
-                  (keyup.escape)="cancelEditChatMessage()"
-                />
+                  [ngModelOptions]="{standalone: true}"
+                  (keyup.enter)="saveEditedMessage()"
+                  (keyup.escape)="cancelEditMessage()"
+                >
 
 
                 <button
                   type="button"
                   class="edit-save-btn"
-                  title="Save"
                   [disabled]="!editingMessageText.trim()"
-                  (click)="saveEditedChatMessage()"
+                  (click)="saveEditedMessage()"
                 >
 
                   <mat-icon>
@@ -1303,8 +1342,7 @@
                 <button
                   type="button"
                   class="edit-cancel-btn"
-                  title="Cancel"
-                  (click)="cancelEditChatMessage()"
+                  (click)="cancelEditMessage()"
                 >
 
                   <mat-icon>
@@ -1332,16 +1370,19 @@
             type="text"
             class="chat-input"
             [(ngModel)]="newChatMessage"
-            [ngModelOptions]="{ standalone: true }"
-            placeholder="Send a message..."
+            [ngModelOptions]="{standalone: true}"
+            placeholder="Type a message..."
             (keyup.enter)="sendChatMessage()"
-          />
+          >
 
 
           <button
             type="button"
             class="btn-send-msg"
-            [disabled]="!newChatMessage.trim()"
+            [disabled]="
+              !newChatMessage.trim() &&
+              !editingMessageId
+            "
             (click)="sendChatMessage()"
           >
 
@@ -1361,24 +1402,10 @@
             <button
               type="button"
               class="tool-btn"
-              title="Attach file"
             >
 
               <mat-icon>
                 attach_file
-              </mat-icon>
-
-            </button>
-
-
-            <button
-              type="button"
-              class="tool-btn"
-              title="Emoji"
-            >
-
-              <mat-icon>
-                mood
               </mat-icon>
 
             </button>
@@ -1403,41 +1430,52 @@
     <!-- ================================================================= -->
 
     <aside
-      class="people-drawer"
-      *ngIf="isPeopleOpen"
+  class="people-drawer"
+  *ngIf="isPeopleOpen"
+>
+
+  <!-- PEOPLE HEADER -->
+
+  <div class="people-drawer-header">
+
+    <div class="chat-header-title">
+
+      <mat-icon class="chat-header-icon">
+        groups
+      </mat-icon>
+
+      <h3>
+        People
+      </h3>
+
+    </div>
+
+    <button
+      type="button"
+      class="btn-close-drawer"
+      (click)="togglePeopleDrawer()"
+      aria-label="Close people"
     >
 
-      <!-- PEOPLE HEADER -->
+      <mat-icon>
+        close
+      </mat-icon>
 
-      <div class="people-drawer-header">
+    </button>
 
-        <div class="chat-header-title">
-
-          <mat-icon class="chat-header-icon">
-            groups
-          </mat-icon>
-
-          <h3>
-            People
-          </h3>
-
-        </div>
+  </div>
 
 
-        <button
-          type="button"
-          class="btn-close-drawer"
-          (click)="togglePeopleDrawer()"
-          aria-label="Close people"
-        >
+  <!-- PEOPLE COUNT -->
 
-          <mat-icon>
-            close
-          </mat-icon>
+  <div class="people-count">
 
-        </button>
+    {{ participantCount }}
 
-      </div>
+    {{ participantCount === 1 ? 'person' : 'people' }}
+
+  </div>
+
 
 
 

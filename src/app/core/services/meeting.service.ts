@@ -34,7 +34,23 @@ export interface JoinMeetingRequest {
   meeting_id: string;
   name: string;
 }
+// =====================================================
+// MEETING ATTENDANCE RESPONSE
+// =====================================================
 
+export interface MeetingAttendanceResponse {
+
+  name: string;
+
+  email: string;
+
+  joinedAt: string;
+
+  leftAt: string | null;
+
+  durationMinutes: number;
+
+}
 
 export interface MeetingAttendanceResponse {
   name: string;
@@ -71,9 +87,23 @@ getScheduledMeetings(): Observable<any[]> {
 
 private readonly joinMeetingApiUrl = `${this.meetingBaseUrl}/api/joinMeeting`;
 private readonly meetingRoomApiUrl = `${this.meetingBaseUrl}/api/meetingRoom`;
+// ===================================================
+// MEETING ROOM API
+// ===================================================
+  private readonly meetingRoomApiUrl =
+  `${this.meetingBaseUrl}/api/meetingRoom`;
+
+
+  // ===================================================
+  // CONSTRUCTOR
+  // ===================================================
+
+  constructor( private readonly http: HttpClient) {}
 
 
 constructor( private readonly http: HttpClient) {}
+
+
 
   scheduleNewMeeting(
     request: ScheduleMeetingRequest
@@ -219,7 +249,18 @@ joinMeeting(
     );
   }
 
+// ===================================================
+// CALENDAR MEETINGS
+// ===================================================
 
+getCalendarMeetings():
+  Observable<UpcomingMeetingsDto[]> {
+
+  return this.http.get<UpcomingMeetingsDto[]>(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/calendar`
+  );
+
+}
   // ===================================================
   // PAST MEETINGS
   // ===================================================
@@ -259,6 +300,24 @@ getPastMeetings(): Observable<MeetingDto[]> {
 
     return this.http.delete<void>(
       `${this.apiUrl}/${id}`
+    );
+  }
+
+  deleteUpcomingMeeting(
+    meetingId: string
+  ): Observable<void> {
+
+    return this.http.delete<void>(
+      `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/delete`
+    );
+  }
+
+  getMeetingAttendance(
+    meetingId: string
+  ): Observable<meetingAttendanceDto[]> {
+
+    return this.http.get<meetingAttendanceDto[]>(
+      `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/attendance`
     );
   }
 
@@ -338,4 +397,77 @@ getMeetingAttendance(meetingId: string):
 }
 
 
+  return this.http.put<MeetingDto>(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/update`,
+    dto
+  );
+
+}
+
+
+// =============================
+// RECORDING APIs
+// =============================
+
+startRecording(meetingId: string): Observable<any> {
+  return this.http.post<any>(
+    `${this.meetingBaseUrl}/api/recordings/${meetingId}/start`,
+    {}
+  );
+}
+
+
+stopRecording(recordingId: number): Observable<any> {
+  return this.http.post<any>(
+    `${this.meetingBaseUrl}/api/recordings/${recordingId}/stop`,
+    {}
+  );
+}
+
+
+getHostRecordings(): Observable<any[]> {
+  return this.http.get<any[]>(
+    `${this.meetingBaseUrl}/api/recordings/host`
+  );
+}
+
+uploadRecording(
+  recordingId: number,
+  file: Blob
+): Observable<any> {
+
+  const formData = new FormData();
+
+  formData.append(
+    'file',
+    file,
+    `recording-${recordingId}.webm`
+  );
+
+  console.log(
+    'Uploading recording:',
+    {
+      recordingId: recordingId,
+      size: file.size,
+      type: file.type
+    }
+  );
+
+  return this.http.post<any>(
+    `${this.meetingBaseUrl}/api/recordings/${recordingId}/upload`,
+    formData
+  );
+
+}
+
+
+getRecordingFile(recordingId: number): Observable<Blob> {
+
+  return this.http.get(
+    `${this.meetingBaseUrl}/api/recordings/${recordingId}/file`,
+    {
+      responseType: 'blob'
+    }
+  );
+}
 }

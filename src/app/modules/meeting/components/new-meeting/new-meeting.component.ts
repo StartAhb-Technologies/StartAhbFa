@@ -90,7 +90,25 @@ export class NewMeetingComponent {
 
   participants: string[] = [];
 
+// =====================================================
+// MEETING CREATED POPUP
+// =====================================================
 
+showMeetingCreatedPopup: boolean = false;
+
+createdMeetingId: string = '';
+
+createdMeetingTitle: string = '';
+
+createdMeetingDate: string = '';
+
+createdMeetingStartTime: string = '';
+
+createdMeetingEndTime: string = '';
+
+createdMeetingHost: string = 'You';
+
+copiedMeetingId: boolean = false;
   // =====================================================
   // CALCULATE END TIME
   // =====================================================
@@ -649,38 +667,98 @@ export class NewMeetingComponent {
         // ===============================================
         // SUCCESS
         // ===============================================
+next: (response: any) => {
 
-        next: (
-          response: any
-        ) => {
+  console.log(
+    'MEETING CREATED SUCCESSFULLY'
+  );
 
-          console.log(
-            '================================='
-          );
-
-          console.log(
-            'MEETING SUCCESS'
-          );
-
-          console.log(
-            '================================='
-          );
-
-          console.log(
-            'Response:',
-            response
-          );
+  console.log(
+    'Response:',
+    response
+  );
 
 
-          alert(
-            'Meeting scheduled successfully!'
-          );
+  // =====================================================
+  // GET CREATED MEETING DETAILS
+  // =====================================================
+
+  this.createdMeetingId =
+    response?.meetingId ||
+    response?.id ||
+    '';
+
+    // =====================================================
+// SAVE THIS MEETING AS CREATED BY CURRENT USER
+// =====================================================
+
+if (this.createdMeetingId) {
+
+  const savedMeetings = JSON.parse(
+    localStorage.getItem('hostCreatedMeetings') || '[]'
+  );
+
+  if (!savedMeetings.includes(this.createdMeetingId)) {
+
+    savedMeetings.push(
+      this.createdMeetingId
+    );
+
+  }
+
+  localStorage.setItem(
+    'hostCreatedMeetings',
+    JSON.stringify(savedMeetings)
+  );
+
+  console.log(
+    'Host meeting saved:',
+    this.createdMeetingId
+  );
+}
 
 
-          this.router.navigate([
-            '/layout/meeting-landing'
-          ]);
-        },
+  this.createdMeetingTitle =
+    response?.title ||
+    this.title.trim();
+
+
+  this.createdMeetingDate =
+    this.date;
+
+
+  this.createdMeetingStartTime =
+    this.startTime;
+
+
+  this.createdMeetingEndTime =
+    this.endTime;
+
+
+  this.createdMeetingHost =
+    response?.hostName ||
+    response?.createdByName ||
+    response?.hostEmail ||
+    'You';
+
+
+  // =====================================================
+  // RESET COPY STATE
+  // =====================================================
+
+  this.copiedMeetingId = false;
+
+
+  // =====================================================
+  // OPEN POPUP
+  // =====================================================
+
+  this.showMeetingCreatedPopup = true;
+
+
+  // IMPORTANT:
+  // DO NOT NAVIGATE HERE
+},
 
 
         // ===============================================
@@ -804,17 +882,88 @@ export class NewMeetingComponent {
 
       });
   }
-
-
   // =====================================================
   // CANCEL
   // =====================================================
 
   cancel(): void {
-
-    this.router.navigate([
-      '/layout/meeting-landing'
-    ]);
+    this.router.navigate(['/layout/meeting-landing']);
   }
 
+
+formatCreatedMeetingDate(date: string): string {
+  if (!date) {
+    return '';
+  }
+
+  const parts = date.split('-');
+
+  if (parts.length !== 3) {
+    return date;
+  }
+
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+
+  const meetingDate = new Date(
+    year,
+    month - 1,
+    day
+  );
+
+  return meetingDate.toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+}
+
+
+formatCreatedMeetingTime(time: string): string {
+  if (!time) {
+    return '';
+  }
+
+  return this.formatTimeForBackend(time);
+}
+
+
+copyMeetingId(): void {
+
+  if (!this.createdMeetingId) {
+    return;
+  }
+
+  navigator.clipboard
+    .writeText(this.createdMeetingId)
+    .then(() => {
+
+      this.copiedMeetingId = true;
+
+      setTimeout(() => {
+        this.copiedMeetingId = false;
+      }, 2000);
+
+    })
+    .catch(error => {
+
+      console.error(
+        'Failed to copy meeting ID:',
+        error
+      );
+
+    });
+}
+
+
+closeMeetingCreatedPopup(): void {
+
+  this.showMeetingCreatedPopup = false;
+
+  this.router.navigate([
+    '/layout/meeting-landing'
+  ]);
+}
 }

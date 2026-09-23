@@ -14,6 +14,7 @@ export interface MeetingDto {
   endDateTime?: Date;
   hostId?: number;
   hostName?: string;
+  hostEmail?: string;
   coHostIds?: number[];
   participantIds?: number[];
   locked?: boolean;
@@ -27,6 +28,7 @@ export interface MeetingDto {
   type?: MeetingType;
   status?: MeetingStatus;
   participants?: ParticipantDto[];
+  displayEndTime?: string;
 }
 
 export interface ParticipantDto {

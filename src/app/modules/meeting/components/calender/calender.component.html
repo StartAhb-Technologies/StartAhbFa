@@ -263,7 +263,17 @@
               - {{ meeting.endTime }}
             </ng-container>
           </span>
+<button
+  type="button"
+  class="calendar-join-button"
+  *ngIf="canJoinMeeting(meeting)"
+  (click)="joinCalendarMeeting(meeting); $event.stopPropagation()">
 
+  <mat-icon>play_arrow</mat-icon>
+
+  <span>Join Now</span>
+
+</button>
         </button>
 
       </div>
@@ -331,12 +341,23 @@
           {{ meeting.title }}
         </strong>
 
-        <span class="week-meeting-status">
-          {{ meeting.status }}
-        </span>
+      <span class="week-meeting-status">
+  {{ meeting.status }}
+</span>
 
-      </button>
+<button
+  type="button"
+  class="calendar-join-button"
+  *ngIf="canJoinMeeting(meeting)"
+  (click)="joinCalendarMeeting(meeting); $event.stopPropagation()">
 
+  <mat-icon>play_arrow</mat-icon>
+
+  <span>Join Now</span>
+
+</button>
+
+</button>
 
       <div
         class="week-no-meetings"
@@ -418,11 +439,23 @@
 
           </div>
 
-          <span class="today-status">
-            {{ meeting.status }}
-          </span>
+         <span class="today-status">
+  {{ meeting.status }}
+</span>
 
-        </button>
+<button
+  type="button"
+  class="calendar-join-button"
+  *ngIf="canJoinMeeting(meeting)"
+  (click)="joinCalendarMeeting(meeting); $event.stopPropagation()">
+
+  <mat-icon>play_arrow</mat-icon>
+
+  <span>Join Now</span>
+
+</button>
+
+</button>
 
       </div>
 

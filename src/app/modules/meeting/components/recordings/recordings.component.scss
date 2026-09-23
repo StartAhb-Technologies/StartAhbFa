@@ -1,0 +1,2232 @@
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.recordings-page {
+
+  width: 100%;
+
+  min-height: 100%;
+
+  padding: 32px;
+
+  box-sizing: border-box;
+
+  background: #f8f9fc;
+
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.recordings-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 28px;
+
+}
+
+
+.recordings-header h1 {
+
+  margin: 0;
+
+  font-size: 30px;
+
+  font-weight: 700;
+
+  color: #172033;
+
+}
+
+
+.recordings-header p {
+
+  margin: 7px 0 0;
+
+  color: #718096;
+
+  font-size: 14px;
+
+}
+
+
+.refresh-btn {
+
+  height: 44px;
+
+  padding: 0 18px;
+
+  border: 1px solid #e1e5ec;
+
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #344054;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  font-size: 14px;
+
+  cursor: pointer;
+
+}
+
+
+.refresh-btn:hover {
+
+  background: #f5f6fa;
+
+}
+
+
+.refresh-btn mat-icon {
+
+  font-size: 21px;
+
+}
+
+
+/* =========================================================
+   GRID
+   ========================================================= */
+
+.recordings-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 24px;
+
+}
+
+
+/* =========================================================
+   CARD
+   ========================================================= */
+.recording-card {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recording-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+
+/* =========================================================
+   VIDEO PREVIEW
+   ========================================================= */
+.recording-preview {
+  position: relative;
+  height: 175px;
+  overflow: hidden;
+  background: #111827;
+  border-radius: 14px 14px 0 0;
+  cursor: pointer;
+}
+
+.recording-preview video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.record-badge {
+
+  position: absolute;
+
+  top: 13px;
+
+  left: 13px;
+
+  padding: 7px 9px;
+
+  border-radius: 5px;
+
+  background: #ff414b;
+
+  color: #ffffff;
+
+  font-size: 11px;
+
+  font-weight: 700;
+
+}
+
+
+.preview-camera {
+
+  width: 66px;
+
+  height: 66px;
+
+  border-radius: 50%;
+
+  background: #303746;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+
+.preview-camera mat-icon {
+
+  color: #ffffff;
+
+  font-size: 35px;
+
+  width: 35px;
+
+  height: 35px;
+
+}
+
+
+.duration-badge {
+
+  position: absolute;
+
+  right: 12px;
+
+  bottom: 12px;
+
+  padding: 5px 8px;
+
+  border-radius: 5px;
+
+  background: rgba(0, 0, 0, 0.75);
+
+  color: #ffffff;
+
+  font-size: 12px;
+
+}
+
+
+/* =========================================================
+   CONTENT
+   ========================================================= */
+
+.recording-content {
+
+  padding: 16px;
+
+}
+
+
+/* =========================================================
+   TITLE
+   ========================================================= */
+
+.recording-title {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+
+  min-width: 0;
+
+}
+
+
+.recording-title mat-icon {
+
+  flex-shrink: 0;
+
+  color: #5146e5;
+
+  font-size: 21px;
+    margin-bottom: 14px;
+
+}
+.info-row {
+  margin-bottom: 10px;
+}
+
+.recording-title span {
+
+  min-width: 0;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  color: #172033;
+
+}
+
+
+/* =========================================================
+   INFO ROW
+   ========================================================= */
+
+.info-row {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 12px;
+
+  margin-bottom: 17px;
+
+}
+
+
+.info-row > mat-icon {
+
+  flex-shrink: 0;
+
+  color: #7b8494;
+
+  font-size: 20px;
+
+  width: 20px;
+
+  height: 20px;
+
+}
+
+
+.info-text {
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+
+}
+
+
+.info-label {
+
+  color: #9aa1ad;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.7px;
+
+}
+
+
+.info-value {
+
+  color: #4b5563;
+
+  font-size: 13px;
+
+  line-height: 1.4;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+}
+
+
+/* =========================================================
+   WATCH BUTTON
+   ========================================================= */
+
+.watch-btn {
+
+  width: 100%;
+
+  height: 44px;
+
+  margin-top: 3px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #5146e5;
+
+  color: #ffffff;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 6px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+
+}
+
+
+.watch-btn:hover {
+
+  background: #4338ca;
+
+}
+
+
+.watch-btn mat-icon {
+
+  font-size: 21px;
+
+}
+
+
+/* =========================================================
+   LOADING / ERROR / EMPTY
+   ========================================================= */
+
+.loading-state,
+.error-state,
+.empty-state {
+
+  min-height: 300px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+}
+
+
+.loading-state mat-icon {
+
+  animation: spin 1s linear infinite;
+
+  color: #5146e5;
+
+}
+
+
+.loading-state span {
+
+  margin-top: 12px;
+
+  color: #667085;
+
+}
+
+
+.error-state {
+
+  color: #d92d20;
+
+}
+
+
+.error-state mat-icon {
+
+  font-size: 40px;
+
+  width: 40px;
+
+  height: 40px;
+
+  margin-bottom: 10px;
+
+}
+
+
+.empty-state mat-icon {
+
+  font-size: 52px;
+
+  width: 52px;
+
+  height: 52px;
+
+  color: #c4c9d2;
+
+}
+
+
+.empty-state h3 {
+
+  margin: 15px 0 5px;
+
+  color: #344054;
+
+}
+
+
+.empty-state p {
+
+  margin: 0;
+
+  color: #98a2b3;
+
+}
+
+
+/* =========================================================
+   VIDEO MODAL
+   ========================================================= */
+
+.video-modal-backdrop {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 99999;
+
+  background:
+    rgba(0, 0, 0, 0.78);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 25px;
+
+  box-sizing: border-box;
+
+}
+
+
+.video-modal {
+
+  width: min(
+    900px,
+    95vw
+  );
+
+  background: #ffffff;
+
+  border-radius: 16px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 25px 70px
+    rgba(0, 0, 0, 0.4);
+
+}
+
+
+.video-modal-header {
+
+  min-height: 70px;
+
+  padding: 15px 20px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  box-sizing: border-box;
+
+}
+
+
+.video-modal-header h2 {
+
+  margin: 0;
+
+  font-size: 18px;
+
+  font-weight: 700;
+
+  color: #172033;
+
+}
+
+
+.video-modal-header p {
+
+  margin: 5px 0 0;
+
+  color: #667085;
+
+  font-size: 13px;
+
+}
+
+
+.close-video-btn {
+
+  width: 38px;
+
+  height: 38px;
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: #f2f4f7;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+}
+
+
+.close-video-btn:hover {
+
+  background: #e4e7ec;
+
+}
+
+
+/* =========================================================
+   VIDEO PLAYER
+   ========================================================= */
+
+.video-player-container {
+
+  width: 100%;
+
+  min-height: 450px;
+
+  background: #000000;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+
+.recording-video {
+
+  display: block;
+
+  width: 100%;
+
+  max-height: 70vh;
+
+  background: #000000;
+
+}
+
+
+.video-loading {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 12px;
+
+  color: #ffffff;
+
+}
+
+
+.video-loading mat-icon {
+
+  animation: spin 1s linear infinite;
+
+}
+
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+
+@keyframes spin {
+
+  from {
+
+    transform: rotate(0deg);
+
+  }
+
+  to {
+
+    transform: rotate(360deg);
+
+  }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+  .recordings-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .recordings-page {
+
+    padding: 20px;
+
+  }
+
+
+  .recordings-header {
+
+    align-items: flex-start;
+
+    gap: 15px;
+
+  }
+
+
+  .recordings-header h1 {
+
+    font-size: 24px;
+
+  }
+
+
+  .refresh-btn {
+
+    padding: 0 12px;
+
+  }
+
+
+  .recordings-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+}
+
+
+@media (max-width: 500px) {
+
+  .recordings-header {
+
+    flex-direction: column;
+
+  }
+
+
+  .refresh-btn {
+
+    width: 100%;
+
+    justify-content: center;
+
+  }
+
+
+  .recording-preview {
+
+    height: 190px;
+
+  }
+
+}
+.video-player-container {
+
+  width: 100%;
+
+  min-height: 450px;
+
+  background: #000;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+
+.recording-video {
+
+  display: block;
+
+  width: 100%;
+
+  max-height: 70vh;
+
+  background: #000;
+
+  object-fit: contain;
+
+}
+
+
+.video-loading {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 12px;
+
+  color: #fff;
+
+}
+
+
+.video-loading mat-icon {
+
+  animation:
+    recording-spin
+    1s linear infinite;
+
+}
+
+
+.video-error {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  color: #fff;
+
+  padding: 30px;
+
+}
+
+
+.video-error mat-icon {
+
+  width: 45px;
+
+  height: 45px;
+
+  font-size: 45px;
+
+  margin-bottom: 12px;
+
+}
+
+
+.video-error p {
+
+  margin: 0 0 15px;
+
+  color: #ddd;
+
+}
+
+
+.video-error button {
+
+  border: none;
+
+  border-radius: 7px;
+
+  padding: 9px 18px;
+
+  background: #5146e5;
+
+  color: #fff;
+
+  cursor: pointer;
+
+}
+
+
+@keyframes recording-spin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+/* =========================================================
+   TEMPLATE STYLE OVERRIDES
+   ========================================================= */
+
+/* Recording preview becomes clickable */
+.recording-preview {
+  position: relative;
+  height: 175px;
+  overflow: hidden;
+  background: #111827;
+  border-radius: 14px 14px 0 0;
+  cursor: pointer;
+}
+
+.recording-thumbnail {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #111827;
+}
+
+.thumbnail-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+.preview-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+
+  transform: translate(-50%, -50%);
+
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.preview-play-btn:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.preview-play-btn mat-icon {
+  width: 27px;
+  height: 27px;
+  font-size: 27px;
+}
+
+/* Three-button action row */
+.recording-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.action-btn {
+  height: 40px;
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.action-btn mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+/* Watch */
+.recording-actions .watch-btn {
+  width: 100%;
+  height: 40px;
+  margin-top: 0;
+  border: none;
+  background: #5146e5;
+  color: #ffffff;
+}
+
+.recording-actions .watch-btn:hover {
+  background: #4338ca;
+}
+
+/* Save */
+.save-btn {
+  border: 1px solid #cfcaff;
+  background: #ffffff;
+  color: #5146e5;
+}
+
+.save-btn:hover,
+.save-btn.saved {
+  background: #f5f3ff;
+  border-color: #5146e5;
+}
+
+/* Delete */
+.delete-btn {
+  border: 1px solid #e1e5ec;
+  background: #ffffff;
+  color: #202020;
+}
+
+.delete-btn:hover {
+  background: #fff1f1;
+  border-color: #ffb5b5;
+  color: #d92d20;
+}
+
+/* Keep long meeting IDs inside the card */
+.info-value {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Responsive action buttons */
+@media (max-width: 500px) {
+  .recording-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .action-btn {
+    width: 100%;
+  }
+}
+
+
+/* =========================================================
+   RECORDING TABS
+   ========================================================= */
+
+.recording-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 18px;
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid #e1e5ec;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.05);
+}
+
+.recording-tab {
+  height: 42px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #667085;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.recording-tab mat-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.recording-tab:hover {
+  color: #5146e5;
+  background: #f7f6ff;
+}
+
+.recording-tab.active {
+  background: #5146e5;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(81, 70, 229, 0.25);
+}
+
+.recording-tab.active:hover {
+  background: #4338ca;
+  color: #ffffff;
+}
+
+/* =========================================================
+   RECORDING ACTION BUTTONS
+   ========================================================= */
+
+.recording-preview {
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.preview-play-btn {
+  width: 58px;
+  height: 58px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(20, 24, 32, 0.55);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.preview-play-btn:hover {
+  transform: scale(1.08);
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.preview-play-btn mat-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+}
+
+.recording-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.action-btn {
+  width: 100%;
+  height: 40px;
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.action-btn mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.recording-actions .watch-btn {
+  margin-top: 0;
+  border: none;
+  background: #5146e5;
+  color: #ffffff;
+}
+
+.recording-actions .watch-btn:hover {
+  background: #4338ca;
+}
+
+.save-btn {
+  border: 1px solid #cfcaff;
+  background: #ffffff;
+  color: #5146e5;
+}
+
+.save-btn:hover,
+.save-btn.saved {
+  background: #f5f3ff;
+  border-color: #5146e5;
+}
+
+.delete-btn {
+  border: 1px solid #e1e5ec;
+  background: #ffffff;
+  color: #202020;
+}
+
+.delete-btn:hover {
+  background: #fff1f1;
+  border-color: #ffb5b5;
+  color: #d92d20;
+}
+
+.info-value {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 500px) {
+  .recording-tabs {
+    width: 100%;
+  }
+
+  .recording-tab {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .recording-actions {
+    grid-template-columns: 1fr;
+  }
+}
+/* =====================================================
+   MEETING CREATED POPUP
+===================================================== */
+
+.meeting-success-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 9999;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(20, 20, 25, 0.68);
+
+  backdrop-filter: blur(4px);
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+.meeting-success-modal {
+  position: relative;
+
+  width: 100%;
+
+  max-width: 620px;
+
+  background: #ffffff;
+
+  border-radius: 16px;
+
+  padding: 30px;
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.25);
+
+  animation: meetingModalIn 0.25s ease-out;
+}
+
+
+@keyframes meetingModalIn {
+
+  from {
+    opacity: 0;
+
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+
+}
+
+
+/* =====================================================
+   CLOSE BUTTON
+===================================================== */
+
+.meeting-success-close {
+  position: absolute;
+
+  top: 18px;
+
+  right: 18px;
+
+  width: 34px;
+
+  height: 34px;
+
+  border: 1px solid #dddddd;
+
+  border-radius: 50%;
+
+  background: #ffffff;
+
+  color: #555;
+
+  font-size: 22px;
+
+  line-height: 1;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  transition: 0.2s;
+}
+
+
+.meeting-success-close:hover {
+  background: #f5f5f5;
+
+  color: #222;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.meeting-success-header {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  padding-right: 40px;
+
+  margin-bottom: 25px;
+}
+
+
+.success-icon {
+  width: 44px;
+
+  height: 44px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  background: #6f42c1;
+
+  color: #ffffff;
+
+  font-size: 21px;
+
+  font-weight: 700;
+}
+
+
+.meeting-success-header h2 {
+  margin: 0;
+
+  font-size: 22px;
+
+  font-weight: 650;
+
+  color: #202124;
+}
+
+
+.meeting-success-header p {
+  margin: 5px 0 0;
+
+  font-size: 13px;
+
+  color: #777;
+}
+
+
+/* =====================================================
+   MEETING PREVIEW CARD
+===================================================== */
+
+.meeting-preview-card {
+  border: 1px solid #e2e2e2;
+
+  border-radius: 12px;
+
+  padding: 22px;
+
+  background: #fafafa;
+}
+
+
+/* =====================================================
+   TITLE
+===================================================== */
+
+.meeting-preview-title {
+  font-size: 20px;
+
+  font-weight: 650;
+
+  color: #202124;
+
+  margin-bottom: 18px;
+}
+
+
+/* =====================================================
+   HOST
+===================================================== */
+
+.meeting-preview-host {
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  margin-bottom: 22px;
+}
+
+
+.host-avatar {
+  width: 36px;
+
+  height: 36px;
+
+  border-radius: 50%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  background: #6f42c1;
+
+  color: #ffffff;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+.meeting-preview-host > div:last-child {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+
+.host-name {
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: #333;
+}
+
+
+.host-text {
+  font-size: 12px;
+
+  color: #888;
+}
+
+
+/* =====================================================
+   DATE / TIME
+===================================================== */
+
+.meeting-preview-details {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 14px;
+
+  padding: 17px 0;
+
+  border-top: 1px solid #e6e6e6;
+
+  border-bottom: 1px solid #e6e6e6;
+}
+
+
+.preview-detail {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
+
+.detail-icon {
+  width: 34px;
+
+  height: 34px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 8px;
+
+  background: #f0ebfa;
+
+  font-size: 16px;
+}
+
+
+.preview-detail > div {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+
+.detail-label {
+  font-size: 11px;
+
+  font-weight: 600;
+
+  color: #888;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.4px;
+}
+
+
+.detail-value {
+  font-size: 13px;
+
+  font-weight: 500;
+
+  color: #333;
+}
+
+
+.timezone {
+  color: #777;
+
+  font-size: 12px;
+}
+
+
+/* =====================================================
+   MEETING ID
+===================================================== */
+
+.meeting-id-section {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-top: 18px;
+
+  padding: 14px 15px;
+
+  border: 1px solid #ded7ed;
+
+  border-radius: 9px;
+
+  background: #f7f4fc;
+}
+
+
+.meeting-id-content {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+
+.meeting-id-label {
+  font-size: 11px;
+
+  font-weight: 600;
+
+  color: #777;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.4px;
+}
+
+
+.meeting-id-value {
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: #3f2a70;
+
+  word-break: break-all;
+}
+
+
+.copy-meeting-btn {
+  flex-shrink: 0;
+
+  padding: 9px 17px;
+
+  border: none;
+
+  border-radius: 7px;
+
+  background: #6f42c1;
+
+  color: #ffffff;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+
+.copy-meeting-btn:hover {
+  background: #5933a8;
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.meeting-success-footer {
+  display: flex;
+
+  justify-content: flex-end;
+
+  margin-top: 22px;
+}
+
+
+.meeting-done-btn {
+  min-width: 100px;
+
+  padding: 11px 22px;
+
+  border: none;
+
+  border-radius: 7px;
+
+  background: #6f42c1;
+
+  color: #ffffff;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+
+.meeting-done-btn:hover {
+  background: #5933a8;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+  .meeting-success-overlay {
+    padding: 15px;
+  }
+
+
+  .meeting-success-modal {
+    padding: 22px 18px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+  }
+
+
+  .meeting-success-header h2 {
+    font-size: 19px;
+  }
+
+
+  .meeting-preview-card {
+    padding: 17px;
+  }
+
+
+  .meeting-preview-title {
+    font-size: 18px;
+  }
+
+
+  .meeting-id-section {
+    align-items: stretch;
+
+    flex-direction: column;
+  }
+
+
+  .copy-meeting-btn {
+    width: 100%;
+  }
+
+
+  .meeting-success-footer {
+    justify-content: stretch;
+  }
+
+
+  .meeting-done-btn {
+    width: 100%;
+  }
+
+}
+/* =========================================================
+   DELETE RECORDING CONFIRMATION POPUP
+   ========================================================= */
+
+.delete-modal-backdrop {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 100000;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(15, 23, 42, 0.62);
+
+  backdrop-filter: blur(5px);
+
+  -webkit-backdrop-filter: blur(5px);
+
+}
+
+
+/* =========================================================
+   DELETE MODAL
+   ========================================================= */
+
+.delete-modal {
+
+  position: relative;
+
+  width: 100%;
+
+  max-width: 430px;
+
+  padding: 30px;
+
+  box-sizing: border-box;
+
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 25px 70px
+    rgba(15, 23, 42, 0.28);
+
+  text-align: center;
+
+  animation:
+    deleteModalIn
+    0.22s
+    ease-out;
+
+}
+
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+
+@keyframes deleteModalIn {
+
+  from {
+
+    opacity: 0;
+
+    transform:
+      translateY(15px)
+      scale(0.96);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+
+  }
+
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+   ========================================================= */
+
+.delete-modal-close {
+
+  position: absolute;
+
+  top: 14px;
+
+  right: 14px;
+
+  width: 34px;
+
+  height: 34px;
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: #f2f4f7;
+
+  color: #667085;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+}
+
+
+.delete-modal-close:hover {
+
+  background: #e4e7ec;
+
+  color: #1d2939;
+
+}
+
+
+.delete-modal-close mat-icon {
+
+  width: 19px;
+
+  height: 19px;
+
+  font-size: 19px;
+
+}
+
+
+/* =========================================================
+   DELETE ICON
+   ========================================================= */
+
+.delete-modal-icon {
+
+  width: 64px;
+
+  height: 64px;
+
+  margin: 0 auto 18px;
+
+  border-radius: 50%;
+
+  background: #fff1f1;
+
+  color: #d92d20;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+
+.delete-modal-icon mat-icon {
+
+  width: 32px;
+
+  height: 32px;
+
+  font-size: 32px;
+
+}
+
+
+/* =========================================================
+   TITLE
+   ========================================================= */
+
+.delete-modal h2 {
+
+  margin: 0;
+
+  color: #172033;
+
+  font-size: 21px;
+
+  font-weight: 700;
+
+}
+
+
+/* =========================================================
+   MESSAGE
+   ========================================================= */
+
+.delete-modal-message {
+
+  margin: 12px 0 0;
+
+  color: #667085;
+
+  font-size: 14px;
+
+  line-height: 1.6;
+
+}
+
+
+.delete-modal-message strong {
+
+  color: #344054;
+
+  font-weight: 700;
+
+  word-break: break-word;
+
+}
+
+
+/* =========================================================
+   WARNING
+   ========================================================= */
+
+.delete-modal-warning {
+
+  margin: 10px 0 0;
+
+  color: #98a2b3;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.delete-modal-actions {
+
+  display: grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  gap: 10px;
+
+  margin-top: 26px;
+
+}
+
+
+/* =========================================================
+   CANCEL
+   ========================================================= */
+
+.delete-cancel-btn {
+
+  height: 42px;
+
+  border: 1px solid #d0d5dd;
+
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #344054;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+}
+
+
+.delete-cancel-btn:hover {
+
+  background: #f9fafb;
+
+  border-color: #98a2b3;
+
+}
+
+
+/* =========================================================
+   CONFIRM DELETE
+   ========================================================= */
+
+.delete-confirm-btn {
+
+  height: 42px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #d92d20;
+
+  color: #ffffff;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+}
+
+
+.delete-confirm-btn:hover {
+
+  background: #b42318;
+
+  transform: translateY(-1px);
+
+}
+
+
+.delete-confirm-btn mat-icon {
+
+  width: 18px;
+
+  height: 18px;
+
+  font-size: 18px;
+
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 500px) {
+
+  .delete-modal-backdrop {
+
+    padding: 15px;
+
+  }
+
+
+  .delete-modal {
+
+    max-width: 100%;
+
+    padding: 27px 20px 22px;
+
+    border-radius: 16px;
+
+  }
+
+
+  .delete-modal-icon {
+
+    width: 56px;
+
+    height: 56px;
+
+  }
+
+
+  .delete-modal-icon mat-icon {
+
+    width: 28px;
+
+    height: 28px;
+
+    font-size: 28px;
+
+  }
+
+
+  .delete-modal h2 {
+
+    font-size: 19px;
+
+  }
+
+
+  .delete-modal-actions {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .delete-confirm-btn,
+  .delete-cancel-btn {
+
+    width: 100%;
+
+  }
+
+}
+.recording-thumbnail {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #111827;
+}
+
+.thumbnail-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* =========================================================
+   RECORDING THUMBNAIL FRAME FIX
+   ========================================================= */
+
+.recording-thumbnail {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #111827;
+  pointer-events: none;
+}

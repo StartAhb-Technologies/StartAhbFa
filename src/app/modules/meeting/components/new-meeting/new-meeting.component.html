@@ -270,6 +270,143 @@
       </div>
 
     </form>
+    <!-- =========================================================
+     MEETING CREATED POPUP
+========================================================= -->
+
+<div
+  class="meeting-created-overlay"
+  *ngIf="showMeetingCreatedPopup"
+  (click)="closeMeetingCreatedPopup()"
+>
+  <div
+    class="meeting-created-modal"
+    (click)="$event.stopPropagation()"
+  >
+
+    <!-- CLOSE -->
+    <button
+      type="button"
+      class="meeting-popup-close"
+      (click)="closeMeetingCreatedPopup()"
+      aria-label="Close"
+    >
+      ×
+    </button>
+
+
+    <!-- HEADER -->
+    <div class="meeting-popup-header">
+
+      <h2>Meeting created</h2>
+
+      <p>
+        Your meeting has been scheduled successfully
+      </p>
+
+    </div>
+
+
+    <!-- INVITATION PREVIEW -->
+    <div class="invitation-label">
+      Invitation preview:
+    </div>
+
+    <div class="invitation-preview">
+
+      <!-- HOST MESSAGE -->
+      <div class="invitation-host">
+
+        <strong>
+          {{ createdMeetingHost }}
+        </strong>
+
+        <span>
+          scheduled a meeting:
+        </span>
+
+      </div>
+
+
+      <!-- MEETING TITLE -->
+      <div class="invitation-title">
+        {{ createdMeetingTitle }}
+      </div>
+
+
+      <!-- DATE -->
+      <div class="invitation-date">
+
+        {{ formatCreatedMeetingDate(createdMeetingDate) }}
+
+      </div>
+
+
+      <!-- TIME -->
+      <div class="invitation-time">
+
+        {{ formatCreatedMeetingTime(createdMeetingStartTime) }}
+        –
+        {{ formatCreatedMeetingTime(createdMeetingEndTime) }}
+
+        <span class="timezone">
+          (IST)
+        </span>
+
+      </div>
+
+
+      <!-- MEETING ID -->
+      <div class="invitation-meeting-id">
+
+        <span class="meeting-id-label">
+          Meeting ID
+        </span>
+
+        <div class="meeting-id-row">
+
+          <span class="meeting-id-value">
+            {{ createdMeetingId }}
+          </span>
+
+          <button
+            type="button"
+            class="copy-id-button"
+            (click)="copyMeetingId()"
+          >
+
+            <span *ngIf="!copiedMeetingId">
+              Copy
+            </span>
+
+            <span *ngIf="copiedMeetingId">
+              Copied ✓
+            </span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <div class="meeting-popup-footer">
+
+      <button
+        type="button"
+        class="popup-done-button"
+        (click)="closeMeetingCreatedPopup()"
+      >
+        Done
+      </button>
+
+    </div>
+
+  </div>
+</div>
 
   </div>
 
