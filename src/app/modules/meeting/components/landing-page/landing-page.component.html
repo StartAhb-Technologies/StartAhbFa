@@ -121,53 +121,33 @@
           <!-- LIST -->
           <div class="notification-list">
 
-            <div
-              class="notification-item"
-              [class.unread-item]="!notification.read"
-              *ngFor="let notification of sortedNotifications"
-              (click)="openNotification(notification)">
-
-              <!-- UNREAD DOT -->
-              <span
-                class="item-unread-dot"
-                *ngIf="!notification.read">
-              </span>
-
-
-              <!-- ICON -->
-              <div class="notification-icon meeting">
-                <mat-icon>videocam</mat-icon>
-              </div>
-
-
-              <!-- CONTENT -->
-              <div class="notification-content">
-
-                <strong>
-                  {{ notification.title }}
-                </strong>
-
-                <p>
-                  {{ notification.message }}
-                </p>
-
-              </div>
-
-
-              <!-- TIME -->
-              <span class="notification-time">
-                {{ notification.time }}
-              </span>
-
+          <!-- No Notifications -->
+            <div class="no-notifications" *ngIf="sortedNotifications.length === 0">
+              <mat-icon>
+                notifications_none
+              </mat-icon>
+              <p>No notifications</p>
             </div>
-
+            <div
+            class="notification-item"
+            [class.unread-item]="!notification.read" *ngFor="let notification of sortedNotifications"
+             (click)="openNotification(notification)">
+             <span class="item-unread-dot"*ngIf="!notification.read"></span>
+             <div class="notification-icon meeting">
+              <mat-icon>{{ getNotificationIcon(notification) }}</mat-icon>
+            </div>
+            <div class="notification-content">
+              <strong>
+                {{ getNotificationTitle(notification) }}
+              </strong>
+              <p>{{ notification.message }}</p>
+            </div>
+            <span class="notification-time">{{ getNotificationTime(notification) }}</span>
           </div>
-
         </div>
-
       </div>
-
     </div>
+  </div>
 
 
     <!-- ============================================================ -->
@@ -178,128 +158,65 @@
       class="landing-container"
       *ngIf="activePage === 'dashboard'">
 
-
-      <!-- ================= LEFT PANEL ================= -->
       <div class="left-panel">
 
-
-        <!-- NEW MEETING -->
         <div
           class="action-card orange"
           (click)="openNewMeeting()">
-<span class="material-icons">videocam</span>
-
+          <span class="material-icons">videocam</span>
           <span>New Meeting</span>
-
         </div>
 
-
-        <!-- JOIN MEETING -->
         <div
           class="action-card blue"
           (click)="onJoinMeeting()">
-<span class="material-icons">meeting_room</span>
-
+          <span class="material-icons">meeting_room</span>
           <span>Join Meeting</span>
-
         </div>
-
-
-        <!-- CALENDAR -->
-<div
-  class="action-card purple"
-  (click)="showPage('calendar')">
-
- <span class="material-icons">event</span>
-
-  <span>Schedule Meeting</span>
-
-</div>
-
+        
+        <div class="action-card purple"(click)="showPage('calendar')">
+          <span class="material-icons">event</span>
+          <span>Schedule Meeting</span>
+        </div>
       </div>
-      <!-- ================= RIGHT PANEL ================= -->
+
       <div class="right-panel">
 
-
-        <!-- HEADER -->
         <div class="panel-header">
 
           <h2>Upcoming Meetings</h2>
 
-          <p class="current-time">
-            {{ currentTime }}
-          </p>
-
+          <p class="current-time"> {{ currentTime }} </p>
         </div>
 
-
-        <!-- MEETINGS LIST -->
         <div class="meetings-list">
 
-          <!-- MEETINGS EXIST -->
-          <ng-container
-            *ngIf="upcomingMeetings.length > 0; else noMeetings">
+          <ng-container *ngIf="upcomingMeetings.length > 0; else noMeetings">
 
-
-            <!-- MEETING CARD -->
-            <div
-              *ngFor="let meeting of upcomingMeetings"
-              class="meeting-card"
-              [ngClass]="{
-                'highlighted': shouldHighlight(meeting)
-              }">
-
-
-              <!-- MEETING INFO -->
+            <div *ngFor="let meeting of upcomingMeetings" class="meeting-card" [ngClass]="{
+              'highlighted': shouldHighlight(meeting)}">
               <div class="meeting-info">
-
-
-                <!-- TITLE -->
-                <div class="meeting-title">
-                  {{ meeting.title }}
-                </div>
-
-
-                <!-- TIME -->
+                <div class="meeting-title">{{ meeting.title }}</div>
                 <div class="meeting-time">
-
-                  {{ meeting.startTime | date:'MMM d, h:mm a' }}
-
-                  <span *ngIf="meeting.endTime">
-                    - {{ meeting.endTime | date:'h:mm a' }}
+                  {{ formatMeetingDate(meeting) }},
+                  {{ formatMeetingStartTime(meeting) }}
+                  <span *ngIf="formatMeetingEndTime(meeting)">-
+                    {{ formatMeetingEndTime(meeting) }}
                   </span>
-
                 </div>
 
-
-                <!-- STATUS -->
-                <div
-                  class="meeting-status"
-                  [ngClass]="getMeetingStatus(meeting).toLowerCase()">
-
+                <div class="meeting-status"  [ngClass]="getMeetingStatus(meeting).toLowerCase()">
                   {{ getMeetingStatus(meeting) }}
-
                 </div>
 
-
-                <!-- MEETING ID -->
                 <div class="meeting-id-row">
-
-                  <span class="meeting-id-label">
-                    Meeting ID:
-                  </span>
-
-                  <span class="meeting-id">
-                    {{ meeting.meetingId }}
-                  </span>
-
-
-                  <!-- COPY -->
+                  <span class="meeting-id-label"> Meeting ID:</span>
+                  <span class="meeting-id">{{ meeting.meetingId }}</span>
                   <button
-                    type="button"
-                    class="copy-btn"
-                    (click)="copyMeetingId(meeting.meetingId); $event.stopPropagation()"
-                    title="Copy Meeting ID">
+                  type="button"
+                  class="copy-btn"
+                  (click)="copyMeetingId(meeting.meetingId); $event.stopPropagation()"
+                  title="Copy Meeting ID">
 
                     <mat-icon>
                       {{

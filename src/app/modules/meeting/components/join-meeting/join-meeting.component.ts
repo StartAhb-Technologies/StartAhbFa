@@ -3,8 +3,11 @@ import {
   OnInit,
   OnDestroy,
   ViewChild,
+  ViewChildren,
   ElementRef,
-  Optional
+  Optional,
+  QueryList,
+  AfterViewInit
 } from '@angular/core';
 
 import {
@@ -28,7 +31,10 @@ import { Router } from '@angular/router';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 import { MeetingService } from 'src/app/core/services/meeting.service';
 import { MeetingDto } from 'src/app/models/MeetingDto.model';
-
+import {forkJoin, of} from 'rxjs';
+import {catchError,map} from 'rxjs/operators';
+import { WebSocketService } from 'src/app/core/services/websocket.service';
+import { WebRTCService } from 'src/app/core/services/webrtc.service';
 
 /* ======================================================================== */
 /* CHAT MESSAGE                                                             */
@@ -41,6 +47,13 @@ export interface ChatMessage {
   content: string;
   time: string;
   isSystem?: boolean;
+}
+export interface ParticipantUi {
+  name: string;
+  email: string;
+  initials: string;
+  avatarColor: string;
+  isYou?: boolean;
 }
 
 
@@ -112,6 +125,7 @@ export class JoinMeetingComponent
   meetingId = '';
 
   userName = '';
+  userEmail = '';
 
   meetingTitle = '';
 
@@ -123,6 +137,11 @@ export class JoinMeetingComponent
   mediaStream: MediaStream | null = null;
 
   screenStream: MediaStream | null = null;
+
+  remoteParticipants: {
+  email: string;
+  stream: MediaStream;
+}[] = [];
 
 
   /* ====================================================================== */
@@ -207,9 +226,6 @@ export class JoinMeetingComponent
    * No backend call.
    * No participant is actually added.
    */
-  isAddParticipantsOpen = false;
-
-  participantToAdd = '';
 
 
   isEmojiPickerOpen = false;
@@ -225,6 +241,9 @@ export class JoinMeetingComponent
    */
   participantCount = 0;
 
+  activeParticipants: ParticipantUi[] = [];
+  inactiveParticipants: ParticipantUi[] = [];
+
 
   /*
    * Keeps the mute/unmute UI state for other participants.
@@ -237,6 +256,7 @@ export class JoinMeetingComponent
    * participant audio/WebRTC mute API in this component yet.
    */
   participantMicStates: boolean[] = [];
+  
 
 
   /* ====================================================================== */
@@ -304,26 +324,24 @@ export class JoinMeetingComponent
   @ViewChild('chatScrollContainer')
   chatScrollRef?: ElementRef<HTMLDivElement>;
 
+  @ViewChildren('remoteVideo')
+  remoteVideoRefs!: QueryList<ElementRef<HTMLVideoElement>>;
+
 
   /* ====================================================================== */
   /* CONSTRUCTOR                                                            */
   /* ====================================================================== */
 
   constructor(
-
-    private fb: FormBuilder,
-
-    private userDataService: UserDataService,
-
-    private meetingService: MeetingService,
-
-    private router: Router,
-
-    @Optional()
-
-    public dialogRef?: MatDialogRef<JoinMeetingComponent>
-
-  ) {
+  private fb: FormBuilder,
+  private userDataService: UserDataService,
+  private meetingService: MeetingService,
+  private webSocketService: WebSocketService,
+  private WebRTCService: WebRTCService,
+  private router: Router,
+  @Optional()
+  public dialogRef?: MatDialogRef<JoinMeetingComponent>
+) {
 
     this.joinForm =
       this.fb.group({
@@ -349,6 +367,8 @@ export class JoinMeetingComponent
   }
 
 
+
+
   /* ====================================================================== */
   /* INIT                                                                   */
   /* ====================================================================== */
@@ -362,15 +382,16 @@ export class JoinMeetingComponent
 
     if (user) {
 
-      const fullName =
-        `${user.firstName || ''} ${user.lastName || ''}`
-          .trim();
+  this.userEmail = user.email || '';
+
+  const fullName =
+    `${user.firstName || ''} ${user.lastName || ''}`
+      .trim();
 
 
-      if (fullName) {
+      if (user) {
 
-        this.userName =
-          fullName;
+        this.userName = fullName;
 
 
         this.joinForm.patchValue({
@@ -1001,74 +1022,332 @@ export class JoinMeetingComponent
   /* STAGE 2 -> STAGE 3                                                    */
   /* ====================================================================== */
 
-  onJoinMeetingRoom(): void {
+onJoinMeetingRoom(): void {
+  this.currentStage = 'meeting';
+  this.isViewMenuOpen = false;
+  this.isChatOpen = false;
+  this.isPeopleOpen = false;
+  this.unreadChatCount = 0;
+  this.participantMicStates = [];
 
-    this.currentStage =
-      'meeting';
-
-    this.isViewMenuOpen =
-      false;
-
-    this.isChatOpen =
-      false;
-
-    this.isPeopleOpen =
-      false;
-
-    this.isAddParticipantsOpen =
-      false;
-
-    this.participantToAdd =
-      '';
-
-    this.unreadChatCount =
-      0;
-
-
-    /*
-     * The current user is the first participant.
-     */
-    this.participantCount =
-      1;
-
-
-    /*
-     * Reset remote participant UI mute states.
-     */
-    this.participantMicStates =
-      [];
-
-
-    this.loadParticipants();
-
-
-    if (this.dialogRef) {
-
-      this.dialogRef.updateSize(
-        '100vw',
-        '100vh'
-      );
-
-      this.dialogRef.addPanelClass(
-        'fullscreen-meeting-dialog'
-      );
-
-    }
-
-
-    setTimeout(() => {
-
-      this.attachMainVideo();
-
-    }, 0);
-
-
-    this.startMeetingTimer();
-
-
-    this.initMeetingChat();
-
+  if (this.dialogRef) {
+    this.dialogRef.updateSize('100vw', '100vh');
+    this.dialogRef.addPanelClass('fullscreen-meeting-dialog');
   }
+
+  setTimeout(() => {
+    this.attachMainVideo();
+
+    // IMPORTANT: WebRTC must initialize first
+    this.initializeWebRTC();
+
+    // Then load participants
+    this.loadParticipants();
+  }, 0);
+
+  this.startMeetingTimer();
+  this.initMeetingChat();
+}
+
+private async initializeWebRTC(): Promise<void> {
+
+  if (!this.meetingId || !this.userEmail) {
+    return;
+  }
+
+  // Connect WebSocket
+  this.webSocketService.connect(this.meetingId);
+
+  // WAIT UNTIL CONNECTED
+  await this.webSocketService.waitUntilConnected();
+   console.log('🟢 WebSocket ready for WebRTC');
+
+  // Set current user
+  this.WebRTCService.setLocalUser(this.userEmail);
+  this.WebRTCService.setMeetingId(this.meetingId);
+
+  // Give existing lobby stream to WebRTC
+  if (this.mediaStream) {
+    this.WebRTCService.setLocalStream(this.mediaStream);
+  }
+
+  // ==============================
+  // REMOTE PARTICIPANT STREAM
+  // ==============================
+
+  this.WebRTCService.remoteParticipant$
+    .subscribe(participant => {
+
+      const existingIndex =
+        this.remoteParticipants.findIndex(
+          item =>
+            item.email.toLowerCase() ===
+            participant.email.toLowerCase()
+        );
+
+      if (existingIndex >= 0) {
+
+        this.remoteParticipants[existingIndex].stream =
+          participant.stream;
+
+      } else {
+
+        this.remoteParticipants.push({
+          email: participant.email,
+          stream: participant.stream
+        });
+
+      }
+
+      // Allow Angular to create the video element
+      setTimeout(() => {
+        this.attachRemoteVideos();
+      }, 0);
+
+    });
+
+  // ==============================
+  // PARTICIPANT LEFT
+  // ==============================
+
+  this.WebRTCService.participantLeft$
+    .subscribe(email => {
+
+      this.remoteParticipants =
+        this.remoteParticipants.filter(
+          participant =>
+            participant.email.toLowerCase() !==
+            email.toLowerCase()
+        );
+
+      setTimeout(() => {
+        this.attachRemoteVideos();
+      }, 0);
+
+    });
+
+  // ==============================
+  // SEND WEBRTC SIGNAL
+  // ==============================
+
+  this.WebRTCService.signal$
+    .subscribe(signal => {
+
+      if (!signal) {
+        return;
+      }
+
+      console.log(
+        '📤 Sending WebRTC signal:',
+        signal
+      );
+
+      this.webSocketService.sendWebRTCSignal(
+        this.meetingId,
+        signal
+      );
+
+    });
+
+  // ==============================
+  // RECEIVE WEBRTC SIGNAL
+  // ==============================
+
+  this.webSocketService
+  .onChatMessage()
+  .subscribe((message: any) => {
+
+    console.log(
+      '💬 Incoming chat:',
+      message
+    );
+
+
+    const incomingMessage: ChatMessage = {
+
+      id:
+        `ws-${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`,
+
+      sender:
+        message.sender ||
+        'Participant',
+
+      avatar:
+        this.getInitialsFromName(
+          message.sender ||
+          'Participant'
+        ),
+
+      content:
+        message.message ||
+        '',
+
+      time:
+        message.sentAt
+          ? new Date(
+              message.sentAt
+            ).toLocaleTimeString(
+              [],
+              {
+                hour: '2-digit',
+                minute: '2-digit'
+              }
+            )
+          : new Date()
+              .toLocaleTimeString(
+                [],
+                {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }
+              ),
+
+      isSystem: false
+
+    };
+
+
+    this.addIncomingChatMessage(
+      incomingMessage
+    );
+
+  });
+
+  this.webSocketService
+    .onSignal()
+    .subscribe(async signal => {
+
+      if (!signal) {
+        return;
+      }
+      if (
+        signal.senderEmail &&
+        signal.senderEmail.toLowerCase() ===
+        this.userEmail.toLowerCase()
+      ) {
+        return;
+      }
+
+      if (signal.targetEmail &&
+        signal.targetEmail.toLowerCase() !== this.userEmail.toLowerCase()) {
+          return;
+        }
+
+
+      let parsedSignal = signal;
+
+
+      
+      // Backend may return JSON string
+      if (typeof parsedSignal === 'string') {
+
+        try {
+
+          parsedSignal =
+            JSON.parse(parsedSignal);
+
+        } catch (error) {
+
+          console.error(
+            'Invalid WebRTC signal:',
+            parsedSignal
+          );
+
+          return;
+        }
+
+      }
+
+      if (typeof parsedSignal.data === 'string') {
+        try {
+          parsedSignal.data =
+          JSON.parse(parsedSignal.data);
+        } catch (error) {
+          console.error('Invalid WebRTC signal data:',parsedSignal.data);
+          return;
+        }
+      }
+
+      console.log(
+        '📡 Received WebRTC signal:',
+        parsedSignal
+      );
+
+      try {
+
+        // ==============================
+        // OFFER
+        // ==============================
+
+        if (
+          parsedSignal.type === 'offer'
+        ) {
+
+          const answer =
+            await this.WebRTCService
+              .handleIncomingCallForParticipant(
+                parsedSignal.senderEmail,
+                parsedSignal.data
+              );
+
+          this.webSocketService.sendWebRTCSignal(
+            this.meetingId,
+            {
+              type: 'answer',
+              meetingId: this.meetingId,
+              senderEmail: this.userEmail,
+              targetEmail: parsedSignal.senderEmail,
+              data: JSON.stringify(answer)
+            }
+          );
+
+        }
+
+        // ==============================
+        // ANSWER
+        // ==============================
+
+        else if (
+          parsedSignal.type === 'answer'
+        ) {
+
+          await this.WebRTCService
+            .handleIncomingAnswer(
+              parsedSignal.senderEmail,
+              parsedSignal.data
+            );
+
+        }
+
+        // ==============================
+        // ICE CANDIDATE
+        // ==============================
+
+        else if (
+          parsedSignal.type === 'ice-candidate'
+        ) {
+
+          await this.WebRTCService
+            .handleIncomingIceCandidate(
+              parsedSignal.senderEmail,
+              parsedSignal.data
+            );
+
+        }
+
+      } catch (error) {
+
+        console.error(
+          'Failed to process WebRTC signal:',
+          error
+        );
+
+      }
+
+    });
+}
 
 
   /* ====================================================================== */
@@ -1112,188 +1391,385 @@ export class JoinMeetingComponent
 
   }
 
+  private attachRemoteVideos(): void {
+
+  if (!this.remoteVideoRefs) {
+    return;
+  }
+
+  const videos =
+    this.remoteVideoRefs.toArray();
+
+  this.remoteParticipants.forEach(
+    (participant, index) => {
+
+      const video =
+        videos[index]?.nativeElement;
+
+      if (!video) {
+        return;
+      }
+
+      video.srcObject =
+        participant.stream;
+
+      video.muted = false;
+      video.playsInline = true;
+
+      video.play()
+        .catch(error => {
+
+          console.warn(
+            'Remote video playback failed:',
+            participant.email,
+            error
+          );
+
+        });
+
+    }
+  );
+
+}
+
 
   /* ====================================================================== */
   /* PARTICIPANTS                                                           */
   /* ====================================================================== */
 
-  loadParticipants(): void {
 
-    if (!this.meetingId) {
+loadParticipants(): void {
 
-      this.participantCount =
-        1;
+  if (!this.meetingId) {
+    this.activeParticipants = [];
+    this.inactiveParticipants = [];
+    this.participantCount = 0;
+    return;
+  }
 
-      this.participantMicStates =
-        [];
+  this.meetingService.getActiveParticipants(this.meetingId).subscribe({
 
-      return;
+    next: (participants: any[]) => {
 
-    }
+      const currentUserEmail =
+        this.userEmail?.trim().toLowerCase();
+
+      // ============================
+      // ACTIVE PARTICIPANTS
+      // ============================
+
+      const joinedParticipants =
+        Array.isArray(participants)
+          ? participants
+          : [];
+
+      this.activeParticipants = [
+        {
+          name: this.userName,
+          email: this.userEmail,
+          initials:
+            this.getInitialsFromName(this.userName),
+          avatarColor: '#4f46e5',
+          isYou: true
+        },
+
+        
+
+        ...joinedParticipants
+          .filter((participant: any) => {
+
+            const email =
+              participant?.email?.trim().toLowerCase();
+
+            return email !== currentUserEmail;
+
+          })
+          .map((participant: any, index: number) => {
+
+            const name =
+              participant?.name ||
+              participant?.participantName ||
+              participant?.userName ||
+              participant?.username ||
+              participant?.fullName ||
+              participant?.displayName ||
+              participant?.email ||
+              'Participant';
+
+            const email =
+              participant?.email ||
+              participant?.participantEmail ||
+              participant?.userEmail ||
+              '';
+
+            return {
+              name,
+              email,
+              initials:
+                this.getInitialsFromName(name),
+              avatarColor:
+                this.getParticipantColor(index),
+              isYou: false
+            };
+
+          })
 
 
-    this.meetingService
+      ];
+      // ============================
+// CREATE WEBRTC OFFERS
+// ============================
 
-      .getParticipants(
-        this.meetingId
+this.activeParticipants
+  .filter(participant =>
+    !participant.isYou &&
+    participant.email
+  )
+  .forEach(participant => {
+
+    this.WebRTCService
+      .createOfferForParticipant(
+        participant.email
       )
+      .then(() => {
 
-      .subscribe({
+        console.log(
+          '📤 WebRTC offer created for:',
+          participant.email
+        );
 
-        next:
-          (participants: any[]) => {
+      })
+      .catch(error => {
 
-            const otherParticipants =
-              Array.isArray(participants)
-                ? participants
-                : [];
-
-
-            /*
-             * API participants + current user.
-             */
-            this.participantCount =
-              otherParticipants.length + 1;
-
-
-            const oldStates =
-              this.participantMicStates;
-
-
-            this.participantMicStates =
-              otherParticipants.map(
-                (_participant, index) =>
-                  oldStates[index] !== undefined
-                    ? oldStates[index]
-                    : true
-              );
-
-
-            console.log(
-              'Participants from API:',
-              otherParticipants
-            );
-
-
-            console.log(
-              'Total participant count including current user:',
-              this.participantCount
-            );
-
-          },
-
-        error:
-          (error: any) => {
-
-            console.error(
-              'Failed to load participants:',
-              error
-            );
-
-
-            this.participantCount =
-              1;
-
-            this.participantMicStates =
-              [];
-
-          }
+        console.error(
+          'WebRTC offer failed for:',
+          participant.email,
+          error
+        );
 
       });
 
-  }
+  });
+
+      // ============================
+      // GET INACTIVE PARTICIPANTS
+      // ============================
+
+      this.meetingService
+        .getParticipants(this.meetingId)
+        .subscribe({
+
+          next: (response: any) => {
+
+            const notJoined =
+              Array.isArray(response?.notJoined)
+                ? response.notJoined
+                : [];
+
+            this.inactiveParticipants =
+              notJoined
+                .filter((participant: any) => {
+
+                  const email =
+                    participant?.email
+                      ?.trim()
+                      .toLowerCase();
+
+                  return (
+                    email &&
+                    email !== currentUserEmail
+                  );
+
+                })
+                .map((participant: any, index: number) => ({
+
+                  name: '',
+                  email:
+                    participant.email.trim(),
+
+                  initials: '',
+
+                  avatarColor:
+                    this.getParticipantColor(index)
+
+                }));
+
+            this.updateParticipantCount();
+
+            console.log(
+              'ACTIVE:',
+              this.activeParticipants
+            );
+
+            console.log(
+              'INACTIVE:',
+              this.inactiveParticipants
+            );
 
 
-  /* ====================================================================== */
-  /* PEOPLE - ADD PARTICIPANTS UI                                          */
-  /* ====================================================================== */
+          },
 
-  toggleAddParticipants(): void {
+          error: (error: any) => {
 
-    this.isAddParticipantsOpen =
-      !this.isAddParticipantsOpen;
+            console.error(
+              'Failed to load inactive participants:',
+              error
+            );
+
+            this.inactiveParticipants = [];
+
+            this.updateParticipantCount();
+
+          }
+
+        });
+
+    },
+
+    error: (error: any) => {
+
+      console.error(
+        'Failed to load active participants:',
+        error
+      );
+
+      this.activeParticipants = [
+        {
+          name: this.userName,
+          email: this.userEmail,
+          initials:
+            this.getInitialsFromName(this.userName),
+          avatarColor: '#4f46e5',
+          isYou: true
+        }
+      ];
 
 
-    if (!this.isAddParticipantsOpen) {
+      this.inactiveParticipants = [];
 
-      this.participantToAdd =
-        '';
+      this.updateParticipantCount();
 
     }
 
+  });
+}
+
+private getParticipantName(participant: any, index: number): string {
+  if (!participant) {
+    return `Participant ${index + 2}`;
   }
 
+  return (
+    participant?.name ||
+    participant?.participantName ||
+    participant?.userName ||
+    participant?.username ||
+    participant?.fullName ||
+    participant?.displayName ||
+    `Participant ${index + 2}`
+  );
+}
 
-  /* ====================================================================== */
-  /* ADD PARTICIPANT - UI ONLY                                             */
-  /* ====================================================================== */
+private updateParticipantCount(): void {
+  this.participantCount = this.activeParticipants.length;
+}
 
-  addParticipant(): void {
-
-    const participant =
-      this.participantToAdd.trim();
-
-
-    /*
-     * Backend is not implemented yet.
-     *
-     * Therefore we intentionally DO NOT:
-     *
-     * - add temporary participant data
-     * - modify participantCount
-     * - modify participantMicStates
-     * - call any API
-     *
-     * This method only represents the UI action for now.
-     */
-
-    if (!participant) {
-
-      return;
-
+  getInitialsFromName(name: string): string {
+    if (!name) {
+      return 'P';
     }
-
-
-    console.log(
-      'Add participant UI action:',
-      participant
-    );
-
-
-    /*
-     * Keep the entered value out of the meeting data.
-     *
-     * When BE is ready, this method will be replaced
-     * with the actual add-participant API call.
-     */
-    this.participantToAdd =
-      '';
-
-    this.isAddParticipantsOpen =
-      false;
-
+    
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) {
+      return parts[0].substring(0, 2).toUpperCase();
+    }
+    return ( parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
   }
 
-
-  /* ====================================================================== */
-  /* CANCEL ADD PARTICIPANTS                                                */
-  /* ====================================================================== */
-
-  cancelAddParticipants(): void {
-
-    this.participantToAdd =
-      '';
-
-    this.isAddParticipantsOpen =
-      false;
-
+  private getParticipantColor(index: number): string {
+    const colors = [
+      '#64748b',
+      '#7c3aed',
+      '#2563eb',
+      '#0891b2',
+      '#db2777',
+      '#059669'
+    ];
+    return colors[index % colors.length];
   }
 
+// private loadInactiveParticipants(
+//   activeParticipants: any[]
+// ): void {
 
-  /* ====================================================================== */
-  /* PEOPLE - OTHER PARTICIPANT MUTE/UNMUTE                                */
-  /* ====================================================================== */
+//   if (!this.meetingId) {
+//     this.inactiveParticipants = [];
+//     return;
+//   }
 
+//   this.meetingService.getUpcomingMeetings().subscribe({
+//     next: (meetings: any[]) => {
+
+//       const meeting = meetings.find(
+//         (item: any) =>
+//           item.meetingId === this.meetingId
+//       );
+
+//       if (!meeting) {
+//         this.inactiveParticipants = [];
+//         this.updateParticipantCount();
+//         return;
+//       }
+
+//       const activeEmails = new Set(
+//         activeParticipants
+//           .map((participant: any) =>
+//             participant.email?.trim().toLowerCase()
+//           )
+//           .filter(Boolean)
+//       );
+
+//       const currentUserEmail =
+//         this.userEmail?.trim().toLowerCase();
+
+//       const scheduledEmails =
+//         Array.isArray(meeting.participants)
+//           ? meeting.participants
+//           : [];
+
+//       this.inactiveParticipants =
+//         scheduledEmails
+//           .map((email: string) =>
+//             email?.trim().toLowerCase()
+//           )
+//           .filter((email: string) =>
+//             email &&
+//             email !== currentUserEmail &&
+//             !activeEmails.has(email)
+//           )
+//           .map((email: string, index: number) => ({
+//             name: '',
+//             email,
+//             initials: '',
+//             avatarColor:
+//               this.getParticipantColor(index)
+//           }));
+
+//       this.updateParticipantCount();
+//     },
+
+//     error: (error: any) => {
+//       console.error(
+//         'Failed to load scheduled participants:',
+//         error
+//       );
+
+//       this.inactiveParticipants = [];
+//       this.updateParticipantCount();
+//     }
+//   });
+// }
+  
   toggleParticipantMic(
     index: number
   ): void {
@@ -1517,87 +1993,30 @@ export class JoinMeetingComponent
   /* SEND CHAT MESSAGE                                                      */
   /* ====================================================================== */
 
-  sendChatMessage(): void {
+sendChatMessage(): void {
 
-    if (
-      this.editingMessageId ||
-      this.editingMessageIndex >= 0
-    ) {
+  const message = this.newChatMessage?.trim();
 
-      this.saveEditedChatMessage();
-
-      return;
-
-    }
-
-
-    const message =
-      this.newChatMessage.trim();
-
-
-    if (!message) {
-
-      return;
-
-    }
-
-
-    const now =
-      new Date();
-
-
-    const timeStr =
-      now.toLocaleTimeString(
-        [],
-        {
-          hour: '2-digit',
-          minute: '2-digit'
-        }
-      );
-
-
-    const newMessage:
-      ChatMessage = {
-
-      id:
-        `msg-${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2, 8)}`,
-
-      sender:
-        this.userName,
-
-      avatar:
-        this.getUserInitials(),
-
-      content:
-        message,
-
-      time:
-        timeStr,
-
-      isSystem:
-        false
-
-    };
-
-
-    this.chatMessages.push(
-      newMessage
-    );
-
-
-    this.newChatMessage =
-      '';
-
-
-    setTimeout(() => {
-
-      this.scrollChatToBottom();
-
-    }, 50);
-
+  if (!message) {
+    return;
   }
+
+  if (!this.webSocketService.isConnected()) {
+    console.error('❌ Cannot send chat. WebSocket not connected.');
+    return;
+  }
+
+  console.log('📤 Sending chat:', message);
+
+  this.webSocketService.sendChatMessage(
+    this.meetingId,
+    {
+      message: message
+    }
+  );
+
+  this.newChatMessage = '';
+}
 
 
   /* ====================================================================== */
@@ -1967,27 +2386,13 @@ export class JoinMeetingComponent
   /* PEOPLE                                                                 */
   /* ====================================================================== */
 
-  togglePeopleDrawer(): void {
+ togglePeopleDrawer(): void {
+  this.isPeopleOpen = !this.isPeopleOpen;
 
-    this.isPeopleOpen =
-      !this.isPeopleOpen;
-
-
-    /*
-     * Whenever People drawer is closed,
-     * also close the Add Participants UI.
-     */
-    if (!this.isPeopleOpen) {
-
-      this.isAddParticipantsOpen =
-        false;
-
-      this.participantToAdd =
-        '';
-
-    }
-
+  if (this.isPeopleOpen) {
+    this.loadParticipants();
   }
+}
 
 
   /* ====================================================================== */
@@ -2006,21 +2411,18 @@ export class JoinMeetingComponent
         .getAudioTracks()
         .forEach(track => {
 
-          track.enabled =
-            this.isMicOn;
-
+          track.enabled = this.isMicOn;
         });
+      }
 
-    }
+      this.webSocketService.sendParticipantAction(this.meetingId,{
+        type: 'MIC_STATUS',
+        email: this.userEmail,
+        name: this.userName,
+        enabled: this.isMicOn
+      });
 
-
-    console.log(
-      'My microphone:',
-      this.isMicOn
-        ? 'UNMUTED'
-        : 'MUTED'
-    );
-
+    console.log('My microphone:',this.isMicOn? 'UNMUTED': 'MUTED');
   }
 
 
@@ -2144,6 +2546,12 @@ export class JoinMeetingComponent
       });
 
     }
+
+    this.webSocketService.sendParticipantAction(this.meetingId,{
+    type: 'CAMERA_STATUS',
+    email: this.userEmail,
+    name: this.userName,
+    enabled: this.isCameraOn});
 
   }
 
@@ -2621,11 +3029,7 @@ export class JoinMeetingComponent
     /*
      * Reset Add Participants UI.
      */
-    this.isAddParticipantsOpen =
-      false;
-
-    this.participantToAdd =
-      '';
+    
 
 
     this.unreadChatCount =
@@ -2695,6 +3099,15 @@ export class JoinMeetingComponent
         null;
 
     }
+
+    // Close WebRTC connections
+this.WebRTCService.closeConnection();
+
+// Disconnect meeting WebSocket
+this.webSocketService.disconnect();
+
+// Clear remote participants
+this.remoteParticipants = [];
 
   }
 

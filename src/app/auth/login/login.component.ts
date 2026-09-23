@@ -24,6 +24,7 @@ import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 import { ForgotPasswordPopupComponent } from '../forgot-password-popup/forgot-password-popup.component';
 import { Location } from '@angular/common';
 import { NavigationService } from 'src/app/core/services/navigationservice/navigation.service';
+import { UserDataService } from 'src/app/core/services/user-data.service';
 import { jwtDecode } from 'jwt-decode';
 
 declare global {
@@ -62,6 +63,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
     public dialog: MatDialog,
     private authService: AuthService,
     private tokenService: TokenService,
+    private userDataService: UserDataService,
     private snackBar: MatSnackBar,
     private location: Location,
     private navigationService: NavigationService,
@@ -120,6 +122,13 @@ export class LoginComponent implements OnInit, AfterViewInit {
           // Store tokens
           const data = response?.data || response;
           this.tokenService.storeTokens(data.accessToken, data.refreshToken);
+
+           // Set logged-in user data
+          this.userDataService.setUserData({email: email,username: email});
+
+          console.log('User data saved:',
+          this.userDataService.getCurrentUserData()
+          );
 
           this.snackBar.open('Login Successful!', 'Close', {
             duration: 3000,

@@ -241,15 +241,9 @@ ngOnInit(): void {
       source as Record<string, unknown>;
 
     const date =
-      this.extractDateFromDateTime(
-        meeting['startTime']
-      ) ||
-      this.normalizeDate(
-        meeting['date']
-      ) ||
-      this.extractDateFromDateTime(
-        meeting['endTime']
-      );
+      this.normalizeDate(meeting['date']) ||
+      this.extractDateFromDateTime(meeting['startTime']) ||
+      this.extractDateFromDateTime(meeting['endTime']);
 
     const startTime =
       this.normalizeTime(
@@ -339,97 +333,149 @@ ngOnInit(): void {
   // =========================================================
 
   private normalizeDate(
-    value: unknown
-  ): string {
+  value: unknown
+): string {
 
-    if (
-      value === null ||
-      value === undefined ||
-      value === ''
-    ) {
-      return '';
-    }
-
-    if (value instanceof Date) {
-
-      return isNaN(value.getTime())
-        ? ''
-        : this.formatDate(value);
-    }
-
-    /*
-     * Java LocalDate / JSON array:
-     * [2026, 8, 29]
-     */
-
-    if (
-      Array.isArray(value) &&
-      value.length >= 3
-    ) {
-
-      const year =
-        Number(value[0]);
-
-      const month =
-        Number(value[1]);
-
-      const day =
-        Number(value[2]);
-
-      if (
-        year >= 1 &&
-        month >= 1 &&
-        month <= 12 &&
-        day >= 1 &&
-        day <= 31
-      ) {
-
-        return `${year}-${String(month)
-          .padStart(2, '0')}-${String(day)
-          .padStart(2, '0')}`;
-      }
-
-      return '';
-    }
-
-    const raw =
-      String(value).trim();
-
-    const iso =
-      raw.match(
-        /^(\d{4})-(\d{1,2})-(\d{1,2})/
-      );
-
-    if (iso) {
-
-      return `${iso[1]}-${String(
-        Number(iso[2])
-      ).padStart(2, '0')}-${String(
-        Number(iso[3])
-      ).padStart(2, '0')}`;
-    }
-
-    const dmy =
-      raw.match(
-        /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/
-      );
-
-    if (dmy) {
-
-      return `${dmy[3]}-${String(
-        Number(dmy[2])
-      ).padStart(2, '0')}-${String(
-        Number(dmy[1])
-      ).padStart(2, '0')}`;
-    }
-
-    const parsed =
-      new Date(raw);
-
-    return isNaN(parsed.getTime())
-      ? ''
-      : this.formatDate(parsed);
+  if (
+    value === null ||
+    value === undefined ||
+    value === ''
+  ) {
+    return '';
   }
+
+
+  // ============================================
+  // DATE OBJECT
+  // ============================================
+
+  if (value instanceof Date) {
+
+    return isNaN(value.getTime())
+      ? ''
+      : this.formatDate(value);
+  }
+
+
+  // ============================================
+  // JAVA LOCALDATE / JSON ARRAY
+  //
+  // Example:
+  // [2026, 9, 5]
+  // ============================================
+
+  if (
+    Array.isArray(value) &&
+    value.length >= 3
+  ) {
+
+    const year =
+      Number(value[0]);
+
+    const month =
+      Number(value[1]);
+
+    const day =
+      Number(value[2]);
+
+    if (
+      year >= 1 &&
+      month >= 1 &&
+      month <= 12 &&
+      day >= 1 &&
+      day <= 31
+    ) {
+
+      return `${year}-${String(month)
+        .padStart(2, '0')}-${String(day)
+        .padStart(2, '0')}`;
+    }
+
+    return '';
+  }
+
+
+  const raw =
+    String(value).trim();
+
+
+  // ============================================
+  // FORMAT: YYYY-MM-DD
+  //
+  // Example:
+  // 2026-09-05
+  // 2026-09-05T00:00:00
+  // ============================================
+
+  const iso =
+    raw.match(
+      /^(\d{4})-(\d{1,2})-(\d{1,2})/
+    );
+
+  if (iso) {
+
+    const year =
+      iso[1];
+
+    const month =
+      String(
+        Number(iso[2])
+      ).padStart(2, '0');
+
+    const day =
+      String(
+        Number(iso[3])
+      ).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+
+  // ============================================
+  // FORMAT: DD-MM-YYYY
+  //
+  // Example:
+  // 05-09-2026
+  // ============================================
+
+  const dmy =
+    raw.match(
+      /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/
+    );
+
+  if (dmy) {
+
+    const day =
+      String(
+        Number(dmy[1])
+      ).padStart(2, '0');
+
+    const month =
+      String(
+        Number(dmy[2])
+      ).padStart(2, '0');
+
+    const year =
+      dmy[3];
+
+    return `${year}-${month}-${day}`;
+  }
+
+
+  // ============================================
+  // IMPORTANT
+  //
+  // Do NOT use:
+  //
+  // new Date(raw)
+  //
+  // for unknown calendar dates.
+  // It can cause timezone shifting.
+  // ============================================
+
+  return '';
+
+}
 
   private extractDateFromDateTime(
   value: unknown
