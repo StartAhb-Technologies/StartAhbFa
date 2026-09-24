@@ -9,6 +9,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CalendarEvent, CalendarViewMode, UserCalendar } from 'src/app/models/calendar.model';
+import { MeetingService } from 'src/app/core/services/meeting.service';
+import { MeetingDto } from 'src/app/models/MeetingDto.model';
 
 const HOUR_ROW_HEIGHT = 48; // px per hour in the schedule grid
 
@@ -52,32 +54,101 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   events: CalendarEvent[] = [];
 
-  constructor() {
-    this.today.setHours(0, 0, 0, 0);
-    this.selectedDate = new Date(this.today);
-    this.miniCursorDate = new Date(this.today);
-  }
+  constructor(
+  private meetingService: MeetingService
+) {
+  this.today.setHours(0, 0, 0, 0);
+  this.selectedDate = new Date(this.today);
+  this.miniCursorDate = new Date(this.today);
+}
 
   ngOnInit(): void {
-    this.events = [
-      {
-        id: 'evt-1',
-        calendarId: 'primary',
-        title: 'Team Sync',
-        date: this.toIsoDate(this.today),
-        startHour: 15,
-        endHour: 16,
-      },
-    ];
+  console.log('CalendarComponent initialized');
+  this.loadMeetings();
+}
+
+loadMeetings(): void {
+
+  console.log('loadMeetings() called');
+
+  this.meetingService.getMyCalendarMeetings().subscribe({
+
+    next: (meetings: MeetingDto[]) => {
+
+      console.log('Calendar meetings:', meetings);
+
+      this.events = meetings
+        .map(meeting => this.mapMeetingToCalendarEvent(meeting))
+        .filter(event => event.date !== '');
+
+      console.log('Calendar events:', this.events);
+    },
+
+    error: (error) => {
+      console.error('Calendar meetings API error:', error);
+    }
+
+  });
+}
+
+
+private mapMeetingToCalendarEvent(
+  meeting: MeetingDto
+): CalendarEvent {
+
+  return {
+    id: String(
+      meeting.id ??
+      meeting.meetingId ??
+      Date.now()
+    ),
+
+    calendarId: 'primary',
+
+    title: meeting.title ?? 'Meeting',
+
+    date: meeting.date ?? '',
+
+    startHour: this.timeToDecimal(
+      meeting.startTime
+    ),
+
+    endHour: this.timeToDecimal(
+      meeting.endTime
+    )
+  };
+}
+
+
+private timeToDecimal(
+  time?: Date | string
+): number {
+
+  if (!time) {
+    return 0;
   }
 
-  ngAfterViewInit(): void {
-    setTimeout(() => {
-      if (this.scheduleBody) {
-        this.scheduleBody.nativeElement.scrollTop = 8 * HOUR_ROW_HEIGHT;
-      }
-    });
+  if (time instanceof Date) {
+    return time.getHours() +
+           time.getMinutes() / 60;
   }
+
+  const [hours, minutes] = time
+    .split(':')
+    .map(Number);
+
+  return hours + minutes / 60;
+}
+
+  ngAfterViewInit(): void {
+  setTimeout(() => {
+    const body = this.scheduleBody?.nativeElement;
+
+    if (body) {
+      body.scrollTop = 8 * HOUR_ROW_HEIGHT;
+    }
+  }, 100);
+}
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
