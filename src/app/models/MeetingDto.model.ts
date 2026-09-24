@@ -7,6 +7,7 @@ export interface MeetingDto {
   date?: string | Date;
   startTime?: Date | string;
   endTime?: Date | string;
+  duration?: number;
   displayDate?: string;
   displayStartTime?: string;
   displayEndTime?: string;
@@ -28,7 +29,6 @@ export interface MeetingDto {
   type?: MeetingType;
   status?: MeetingStatus;
   participants?: ParticipantDto[];
-  displayEndTime?: string;
 }
 
 export interface ParticipantDto {

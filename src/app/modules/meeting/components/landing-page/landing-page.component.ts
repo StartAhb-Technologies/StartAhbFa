@@ -80,6 +80,12 @@ export class LandingPageComponent
 
   currentDate: string = '';
 
+  showPage(page: string): void {
+    this.activePage = page;
+    this.showNotifications = false;
+    this.showSettings = false;
+  }
+
   // =========================================================
   // UPCOMING MEETINGS
   // =========================================================
@@ -208,7 +214,7 @@ private loadNotifications(): void {
 
     },
 
-    error: (err) => {
+    error: (err: any) => {
 
       console.error(
         'Error loading notifications:',
@@ -404,7 +410,7 @@ private loadNotifications(): void {
 
     },
 
-    error: (err) => {
+    error: (err: any) => {
 
       console.error(
         'Error loading backend meetings:',
@@ -418,52 +424,6 @@ private loadNotifications(): void {
   });
 
 }
-
-                  endTime:
-                    endTime,
-
-                  isHost:
-                    isHost
-
-                } as MeetingDto;
-
-              }
-            );
-
-
-          this.upcomingMeetings =
-            backendMeetings;
-
-
-          /*
-           * Add localStorage meetings.
-           */
-          this.loadLocalScheduledMeetings();
-
-    const user = this.userDataService.getCurrentUserData();
-
-    const hostEmail = (meeting as any).hostEmail;
-
-    console.log('CURRENT USER:', user);
-    console.log('HOST EMAIL:', hostEmail);
-
-    if (!user || !hostEmail) {
-      return false;
-    }
-
-    return (
-      hostEmail.trim().toLowerCase() ===
-      user.email.trim().toLowerCase());
-  }
-
-
-          this.loadLocalScheduledMeetings();
-
-        }
-
-      });
-
-  }
 
 
   // =========================================================
@@ -484,212 +444,34 @@ getHostName(
   meeting: MeetingDto
 ): string {
 
-  const user =
-    this.userDataService
-      .getCurrentUserData();
+  const user = this.userDataService.getCurrentUserData();
 
-  const hostEmail =
-    String(
-      meeting.hostEmail || ''
-    )
-      .trim()
-      .toLowerCase();
+  const hostEmail = String((meeting as any).hostEmail || '').trim().toLowerCase();
+  const currentUserEmail = String(this.tokenService.getUsername() || '').trim().toLowerCase();
 
-  const currentUserEmail =
-    String(
-      this.tokenService.getUsername() || ''
-    )
-      .trim()
-      .toLowerCase();
-
-
-  /*
-   * If this meeting belongs to the
-   * currently logged-in user, use the
-   * user's name from UserDataService.
-   */
-  if (
-    hostEmail &&
-    hostEmail === currentUserEmail
-  ) {
-
-    const fullName =
-      user?.name ||
-      user?.fullName ||
-      user?.displayName;
+  if (hostEmail && hostEmail === currentUserEmail) {
+    const fullName = user?.name || user?.fullName || user?.displayName;
 
     if (fullName) {
-      return fullName;
+      return String(fullName);
     }
 
+    const combinedName = [user?.firstName, user?.lastName]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
 
-    if (
-      user?.firstName ||
-      user?.lastName
-    ) {
-
-      return [
-        user?.firstName,
-        user?.lastName
-      ]
-        .filter(Boolean)
-        .join(' ');
-
-combineDateAndTime(
-  date: string,
-  time: string
-): Date {
-
-  // =====================================
-  // VALIDATION
-  // =====================================
-
-  if (
-    !date ||
-    !time
-  ) {
-
-    return new Date(
-      0
-    );
-
+    if (combinedName) {
+      return combinedName;
+    }
   }
 
-
-  // =====================================
-  // BACKEND DATE FORMAT
-  //
-  // dd-MM-yyyy
-  //
-  // Example:
-  // 05-09-2026
-  // =====================================
-
-  const dateParts =
-    date.split(
-      '-'
-    );
-
-
-  if (
-    dateParts.length !== 3
-  ) {
-
-    return new Date(
-      0
-    );
-
-  }
-
-
-  const day =
-    Number(
-      dateParts[0]
-    );
-
-
-  const month =
-    Number(
-      dateParts[1]
-    ) - 1;
-
-
-  const year =
-    Number(
-      dateParts[2]
-    );
-
-
-  // =====================================
-  // TIME FORMAT
-  //
-  // Example:
-  // 08:00 PM
-  // =====================================
-
-  const timeParts =
-    time
-      .trim()
-      .split(
-        ' '
-      );
-
-
-  const clock =
-    timeParts[0];
-
-
-  const period =
-    timeParts[1];
-
-
-  const clockParts =
-    clock.split(
-      ':'
-    );
-
-
-  let hours =
-    Number(
-      clockParts[0]
-    );
-
-
-  const minutes =
-    Number(
-      clockParts[1]
-    );
-
-
-  // =====================================
-  // AM / PM CONVERSION
-  // =====================================
-
-  if (
-    period === 'PM' &&
-    hours !== 12
-  ) {
-
-    hours += 12;
-
-  }
-
-
-  if (
-    period === 'AM' &&
-    hours === 12
-  ) {
-
-    hours = 0;
-
-  }
-
-
-  // =====================================
-  // CREATE LOCAL DATE
-  //
-  // IMPORTANT:
-  // Do NOT use:
-  //
-  // new Date("2026-09-05")
-  //
-  // Do NOT use:
-  //
-  // toISOString()
-  //
-  // =====================================
-
-  return new Date(
-    year,
-    month,
-    day,
-    hours,
-    minutes,
-    0,
-    0
-  );
+  return (meeting as any).hostName ||
+    (meeting as any).hostEmail ||
+    'Unknown';
 
 }
+
 
 formatMeetingDate(
   meeting: MeetingDto
@@ -756,20 +538,7 @@ formatMeetingStartTime(
   return '';
 }
 
-formatMeetingEndTime(
-  meeting: MeetingDto
-): string {
 
-  if (meeting.displayEndTime) {
-    return meeting.displayEndTime;
-  }
-
-  if (typeof meeting.endTime === 'string') {
-    return meeting.endTime;
-  }
-
-  return '';
-}
 // formatMeetingTime(
 //   time: string | undefined
 // ): string {
@@ -843,115 +612,72 @@ viewParticipants(
   // LOAD UPCOMING MEETING PARTICIPANTS
   // =========================================================
 
+  private loadUpcomingParticipants(meetingId: string): void {
+
+    const meeting = this.upcomingMeetings.find(
+      item => item.meetingId === meetingId
+    );
+
+    const participants = (meeting as any)?.participants;
+
+    this.upcomingParticipants =
+      Array.isArray(participants) ? [...participants] : [];
+
+  }
+
+  private loadAvailableParticipants(): void {
+
+    // The current MeetingService does not expose a users/participants
+    // discovery method. Keep the list empty until such data is provided.
+    this.availableParticipants = [];
+
+  }
+
   private toDate(
-  value: string | Date | undefined
-): Date | undefined {
+    value: string | Date | undefined
+  ): Date | undefined {
 
-  if (!value) {
-    return undefined;
+    if (!value) {
+      return undefined;
+    }
+
+    if (value instanceof Date) {
+      return isNaN(value.getTime()) ? undefined : value;
+    }
+
+    const raw = value.trim();
+
+    const isoDate = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (isoDate) {
+      return new Date(
+        Number(isoDate[1]),
+        Number(isoDate[2]) - 1,
+        Number(isoDate[3]),
+        12, 0, 0, 0
+      );
+    }
+
+    const ddMmYyyy = raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+    if (ddMmYyyy) {
+      return new Date(
+        Number(ddMmYyyy[3]),
+        Number(ddMmYyyy[2]) - 1,
+        Number(ddMmYyyy[1]),
+        12, 0, 0, 0
+      );
+    }
+
+    const parsed = new Date(raw);
+    return isNaN(parsed.getTime()) ? undefined : parsed;
   }
 
-  // Already a Date object
-  if (value instanceof Date) {
-
-    return isNaN(value.getTime())
-      ? undefined
-      : value;
-  }
-
-  const raw =
-    value.trim();
-
-
-  // ============================================
-  // FORMAT: YYYY-MM-DD
-  // Example: 2026-09-05
-  // ============================================
-
-  const isoDate =
-    raw.match(
-      /^(\d{4})-(\d{1,2})-(\d{1,2})$/
-    );
-
-  if (isoDate) {
-
-    const year =
-      Number(isoDate[1]);
-
-    const month =
-      Number(isoDate[2]) - 1;
-
-    const day =
-      Number(isoDate[3]);
-
-    // Create LOCAL date
-    return new Date(
-      year,
-      month,
-      day,
-      12,
-      0,
-      0,
-      0
-    );
-  }
-
-
-  // ============================================
-  // FORMAT: DD-MM-YYYY
-  // Example: 05-09-2026
-  // ============================================
-
-  const ddMmYyyy =
-    raw.match(
-      /^(\d{1,2})-(\d{1,2})-(\d{4})$/
-    );
-
-  if (ddMmYyyy) {
-
-    const day =
-      Number(ddMmYyyy[1]);
-
-    const month =
-      Number(ddMmYyyy[2]) - 1;
-
-    const year =
-      Number(ddMmYyyy[3]);
-
-    // Create LOCAL date
-    return new Date(
-      year,
-      month,
-      day,
-      12,
-      0,
-      0,
-      0
-    );
-  }
-
-  getParticipantEmail(
-    participant: any
-  ): string {
-
-  // ============================================
-  // FULL DATETIME FALLBACK
-  // ============================================
-
-  const parsed =
-    new Date(raw);
-
-  return isNaN(parsed.getTime())
-    ? undefined
-    : parsed;
-
-}
-
-
-  // =========================================================
-  // CURRENT TIME
-  // =========================================================
-
+  getParticipantEmail(participant: any): string {
+    return String(
+      participant?.email ||
+      participant?.userEmail ||
+      participant?.mail ||
+      ''
+    ).trim();
   }
 
 
@@ -1131,7 +857,18 @@ toggleParticipantSelection(
   this.upcomingParticipantMessageType =
     '';
 
-  this.meetingService
+  const participantService = this.meetingService as any;
+
+  if (typeof participantService.addParticipants !== 'function') {
+    this.isAddingParticipants = false;
+    this.showUpcomingParticipantMessage(
+      'Participant API is not available in the current MeetingService.',
+      'error'
+    );
+    return;
+  }
+
+  participantService
     .addParticipants(
       meetingId,
       this.selectedParticipantEmails
@@ -1170,7 +907,7 @@ toggleParticipantSelection(
 
       },
 
-      error: (err) => {
+      error: (err : any) => {
 
         console.error(
           'Error adding participants:',
@@ -1248,7 +985,18 @@ removeUpcomingParticipant(
   this.isRemovingParticipant =
     true;
 
-  this.meetingService
+  const participantService = this.meetingService as any;
+
+  if (typeof participantService.removeParticipants !== 'function') {
+    this.isRemovingParticipant = false;
+    this.showUpcomingParticipantMessage(
+      'Participant API is not available in the current MeetingService.',
+      'error'
+    );
+    return;
+  }
+
+  participantService
     .removeParticipants(
       meetingId,
       [participantEmail]
@@ -1271,7 +1019,7 @@ removeUpcomingParticipant(
 
       },
 
-      error: (err) => {
+      error: (err : any) => {
 
         console.error(
           'Error removing participant:',
@@ -1757,7 +1505,7 @@ saveEditedMeeting(): void {
 
       },
 
-      error: (err) => {
+      error: (err: any) => {
 
         console.error(
           'Error updating meeting:',
@@ -2041,18 +1789,6 @@ private showUpcomingParticipantMessage(
   }, 3000);
 
 }
-
-  getNotificationIcon(notification: Notification): string {
-    return notification.icon || 'notifications';
-  }
-
-  getNotificationTitle(notification: Notification): string {
-    return notification.title || 'Meeting update';
-  }
-
-  getNotificationTime(notification: Notification): string {
-    return notification.time || 'Just now';
-  }
 
   onScheduleMeeting(): void {
     console.log('Schedule meeting clicked');
@@ -2425,42 +2161,6 @@ formatMeetingEndTime(
   }
 
 
-  // =========================================================
-  // CONVERT STRING | DATE TO DATE
-  // =========================================================
-
-  private toDate(
-    value: string | Date | undefined
-  ): Date | undefined {
-
-    if (!value) {
-      return undefined;
-    }
-
-    if (value instanceof Date) {
-      return value;
-    }
-
-    const raw = value.trim();
-
-    const isoDateMatch = raw.match(/^\d{4}-\d{2}-\d{2}$/);
-    if (isoDateMatch) {
-      const [year, month, day] = raw.split('-').map(Number);
-      return new Date(year, month - 1, day, 12, 0, 0, 0);
-    }
-
-    const ddMmYyyy = raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
-    if (ddMmYyyy) {
-      const day = Number(ddMmYyyy[1]);
-      const month = Number(ddMmYyyy[2]) - 1;
-      const year = Number(ddMmYyyy[3]);
-
-      return new Date(year, month, day, 12, 0, 0, 0);
-    }
-
-    const parsed = new Date(raw);
-    return isNaN(parsed.getTime()) ? undefined : parsed;
-  }
 
   // =========================================================
   // CURRENT TIME
@@ -2526,7 +2226,7 @@ formatMeetingEndTime(
           this.router.navigate(['/layout/meet', meeting.meetingId]);
         }
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Create meeting error:', err);
         alert('Failed to create meeting');
       }
@@ -2775,64 +2475,6 @@ formatMeetingEndTime(
   // NOTIFICATIONS
   // =========================================================
 
-  get unreadNotifications(): Notification[] {
-
-    return this.notifications.filter(
-      notification => !notification.read
-    );
-
-  }
-
-
-  get readNotifications(): Notification[] {
-
-    return this.notifications.filter(
-      notification => notification.read
-    );
-
-  }
-
-
-  get sortedNotifications(): Notification[] {
-
-    const getMinutesAgo = (time: string): number => {
-
-      const value = time.toLowerCase().trim();
-
-      if (value.includes('just now')) {
-        return 0;
-      }
-
-      const match = value.match(/(\d+)\s*(min|minute|hour|day)/);
-
-      if (!match) {
-        return Number.MAX_SAFE_INTEGER;
-      }
-
-      const number = Number(match[1]);
-      const unit = match[2];
-
-      if (unit === 'min' || unit === 'minute') {
-        return number;
-      }
-
-      if (unit === 'hour') {
-        return number * 60;
-      }
-
-      if (unit === 'day') {
-        return number * 24 * 60;
-      }
-
-      return Number.MAX_SAFE_INTEGER;
-    };
-
-    return [...this.notifications].sort(
-      (a, b) => getMinutesAgo(a.time || '0 min') - getMinutesAgo(b.time || '0 min')
-    );
-
-  }
-
 get unreadNotifications(): Notification[] {
   return this.notifications.filter(
     notification => !notification.read
@@ -2914,19 +2556,22 @@ getNotificationTime(
 }
 
 
-  if (this.showNotifications) {
+  toggleNotifications(): void {
 
-    this.showNotifications = false;
+    if (this.showNotifications) {
 
-    return;
+      this.showNotifications = false;
+
+      return;
+    }
+
+    this.showNotifications = true;
+    this.showSettings = false;
+
+    // Load latest notifications
+    this.loadNotifications();
+
   }
-
-  this.showNotifications = true;
-
-   // Load latest notifications
-  this.loadNotifications();
-
-}
 
 markAllAsRead(): void {
   this.notifications = this.notifications.map(notification => ({...notification, read: true}));
@@ -2934,7 +2579,7 @@ markAllAsRead(): void {
     next: () => {
       console.log('All notifications marked as read');
     },
-    error: (err) => {
+    error: (err: any) => {
       console.error('Failed to mark notifications as read:',err);
     }
   });
@@ -2961,7 +2606,7 @@ openNotification(notification: Notification): void {
     next: () => {
       console.log('Notification marked as read successfully');
     },
-    error: (err) => {
+    error: (err: any) => {
       console.error('Failed to mark notification as read:', err);
     }
   });
@@ -3047,8 +2692,6 @@ getNotificationIcon(
   return 'notifications';
 
 }
-
-  }
 
 
   ngOnDestroy(): void {
