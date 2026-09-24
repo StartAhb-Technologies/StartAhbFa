@@ -1,4 +1,4 @@
-<!-- ===================================================================== -->
+﻿<!-- ===================================================================== -->
 <!-- STAGE 1 : JOIN MEETING                                                -->
 <!-- ===================================================================== -->
 
@@ -1038,23 +1038,32 @@
   *ngIf="activeView === 'gallery'"
 >
 
-  <!-- =========================================================== -->
-  <!-- YOUR TILE                                                   -->
-  <!-- =========================================================== -->
+  <!-- YOUR TILE -->
+  <div class="gallery-tile your-gallery-tile">
 
-  <div
-    class="gallery-tile your-gallery-tile"
-    [class.gallery-participant-hidden]="
-      selectedParticipantIndex !== null
-    "
-  >
+    <video
+      class="gallery-video"
+      autoplay
+      muted
+      playsinline
+      [class.video-hidden]="!isCameraOn"
+      [srcObject]="mediaStream"
+    ></video>
 
-  
-<div
-  class="gallery-participants"
-  *ngIf="activeView === 'gallery'"
->
+    <div class="gallery-avatar" *ngIf="!isCameraOn">
+      <div class="avatar-circle-large">
+        <span class="avatar-initials">{{ getUserInitials() }}</span>
+      </div>
+    </div>
 
+    <div class="gallery-name-tag">
+      <span>{{ userName }} (You)</span>
+      <mat-icon>{{ isMicOn ? 'mic' : 'mic_off' }}</mat-icon>
+    </div>
+
+  </div>
+
+  <!-- REMOTE TILES -->
   <div
     class="gallery-tile"
     *ngFor="let participant of remoteParticipants"
@@ -1068,10 +1077,7 @@
     ></video>
 
     <div class="gallery-name-tag">
-      <span>
-        {{ participant.email }}
-      </span>
-
+      <span>{{ participant.email }}</span>
       <mat-icon>mic</mat-icon>
     </div>
 
@@ -1079,23 +1085,6 @@
 
 </div>
 
-      (click)="
-        clearSelectedParticipant();
-        $event.stopPropagation()
-      "
-
-      title="Back to gallery"
-    >
-
-      <mat-icon>
-        close
-      </mat-icon>
-
-    </button>
-
-  </div>
-
-</div>
         <!-- ============================================================= -->
         <!-- SCREEN SHARE                                                  -->
         <!-- ============================================================= -->

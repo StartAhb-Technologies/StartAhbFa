@@ -52,15 +52,6 @@ export interface MeetingAttendanceResponse {
 
 }
 
-export interface MeetingAttendanceResponse {
-  name: string;
-  email: string;
-  joinedAt: string;
-  leftAt: string | null;
-  durationMinutes: number;
-
-}
-
 export interface MeetingRoomPerson {
   name: string;
   role: string;
@@ -87,21 +78,13 @@ getScheduledMeetings(): Observable<any[]> {
 
 private readonly joinMeetingApiUrl = `${this.meetingBaseUrl}/api/joinMeeting`;
 private readonly meetingRoomApiUrl = `${this.meetingBaseUrl}/api/meetingRoom`;
-// ===================================================
-// MEETING ROOM API
-// ===================================================
-  private readonly meetingRoomApiUrl =
-  `${this.meetingBaseUrl}/api/meetingRoom`;
 
 
   // ===================================================
   // CONSTRUCTOR
   // ===================================================
 
-  constructor( private readonly http: HttpClient) {}
-
-
-constructor( private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) {}
 
 
 
@@ -312,16 +295,6 @@ getPastMeetings(): Observable<MeetingDto[]> {
     );
   }
 
-  getMeetingAttendance(
-    meetingId: string
-  ): Observable<meetingAttendanceDto[]> {
-
-    return this.http.get<meetingAttendanceDto[]>(
-      `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/attendance`
-    );
-  }
-
-
   // ===================================================
   // LOCK MEETING
   // ===================================================
@@ -388,20 +361,24 @@ getActiveParticipants(meetingId: string): Observable<any[]> {
 // GET MEETING ATTENDANCE
 // ===================================================
 
-
-
-getMeetingAttendance(meetingId: string):
- Observable<meetingAttendanceDto[]> {
-  return this.http.get<meetingAttendanceDto[]>
-  ( `${this.meetingRoomApiUrl}/${meetingId}/attendance`);
+getMeetingAttendance(meetingId: string): Observable<meetingAttendanceDto[]> {
+  return this.http.get<meetingAttendanceDto[]>(
+    `${this.meetingRoomApiUrl}/${meetingId}/attendance`
+  );
 }
 
+// ===================================================
+// UPDATE UPCOMING MEETING
+// ===================================================
 
+updateUpcomingMeeting(
+  meetingId: string,
+  dto: MeetingDto
+): Observable<MeetingDto> {
   return this.http.put<MeetingDto>(
     `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/update`,
     dto
   );
-
 }
 
 
