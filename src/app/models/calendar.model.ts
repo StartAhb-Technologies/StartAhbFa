@@ -19,3 +19,18 @@ export interface CalendarEvent {
 }
 
 export type CalendarViewMode = 'Day' | 'Work Week' | 'Week' | 'Month';
+
+export interface CalendarMeeting {
+  id: string;
+  title: string;
+  description?: string;
+  hostEmail?: string;
+  participantEmail?: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  duration?: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
+  createdAt?: string;
+  updatedAt?: string;
+}

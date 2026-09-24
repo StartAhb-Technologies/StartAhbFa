@@ -29,8 +29,9 @@
   background: var(--cal-bg);
   border: 1px solid var(--cal-border);
   border-radius: 10px;
+  height: calc(100vh - 140px);
+  min-height: 0;
   overflow: hidden;
-  min-height: calc(100vh - 140px);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
@@ -168,8 +169,9 @@
 /* ===================== Body layout ===================== */
 .calendar-body {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
 }
 
 /* ===================== Sidebar ===================== */
@@ -452,10 +454,12 @@
 
 /* ===================== Main schedule ===================== */
 .calendar-main {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: var(--cal-bg);
 }
 
@@ -525,10 +529,11 @@
 }
 
 .week-view-body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto;
   position: relative;
 }
 
@@ -536,6 +541,7 @@
   width: 64px;
   flex-shrink: 0;
   border-right: 1px solid var(--cal-border);
+  height: calc(24 * 48px);
 }
 
 .time-slot {
@@ -553,6 +559,7 @@
   position: relative;
   flex: 1;
   min-width: 90px;
+  height: calc(24 * 48px);
   border-right: 1px solid var(--cal-border);
 
   &:last-child {
