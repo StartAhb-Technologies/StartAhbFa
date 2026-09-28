@@ -1,133 +1,1166 @@
 <div class="spaces-page">
 
+  <!-- =========================================================
+       HEADER
+       ========================================================= -->
   <div class="spaces-header">
+
     <div>
       <h2>Spaces</h2>
-      <p class="subtitle">Organize your teams and projects into dedicated workspaces</p>
-    </div>
-    <button class="btn-primary" (click)="showCreateForm = true">
-      <i class="material-icons">add</i> Create Space
-    </button>
-  </div>
 
-  <!-- Create Space inline form -->
-  <div class="create-panel" *ngIf="showCreateForm">
-    <h3>Create a Space</h3>
-    <label>Name</label>
-    <input type="text" [(ngModel)]="newSpaceName" placeholder="e.g. Engineering" />
-
-    <label>Description</label>
-    <input type="text" [(ngModel)]="newSpaceDescription" placeholder="What is this space for?" />
-
-    <div class="create-panel-actions">
-      <button class="btn-text" (click)="cancelCreateSpace()">Cancel</button>
-      <button class="btn-primary" (click)="submitCreateSpace()">Create</button>
-    </div>
-  </div>
-
-  <div class="loading-row" *ngIf="loading">Loading spaces…</div>
-
-  <!-- ===================== GRID VIEW ===================== -->
-  <div class="spaces-grid" *ngIf="!loading && !selectedSpace">
-
-    <div class="space-card" *ngFor="let space of spaces" (click)="openSpace(space)">
-      <div class="card-top">
-        <div class="space-icon" [style.background]="space.color">{{ space.icon }}</div>
-        <button class="kebab-btn" (click)="$event.stopPropagation()" title="More options">
-          <i class="material-icons">more_vert</i>
-        </button>
-      </div>
-
-      <h3 class="space-name">{{ space.name }}</h3>
-      <p class="space-meta">{{ space.projectCount }} project{{ space.projectCount !== 1 ? 's' : '' }} · {{ space.memberCount }} member{{ space.memberCount !== 1 ? 's' : '' }}</p>
-      <p class="space-description">{{ space.description }}</p>
-
-      <div class="view-link">
-        <i class="material-icons">arrow_forward</i> View boards &amp; members
-      </div>
+      <p class="subtitle">
+        Organize your teams and projects into dedicated workspaces
+      </p>
     </div>
 
-    <div class="space-card create-ghost" (click)="showCreateForm = true">
+    <button
+      type="button"
+      class="btn-primary"
+      (click)="openCreateSpace()">
+
       <i class="material-icons">add</i>
-      <span>Create Space</span>
+
+      Create Space
+
+    </button>
+
+  </div>
+
+
+  <!-- =========================================================
+       LOADING
+       ========================================================= -->
+  <div
+    class="loading-row"
+    *ngIf="loading">
+
+    Loading spaces...
+
+  </div>
+
+
+
+  <!-- =========================================================
+       SPACES GRID
+       ========================================================= -->
+  <div
+    class="spaces-grid"
+    *ngIf="!loading && !selectedSpace">
+
+    <!-- =======================================================
+         SPACE CARD
+         ======================================================= -->
+    <div
+      class="space-card"
+      *ngFor="let space of spaces"
+      (click)="openSpace(space)">
+
+
+      <!-- CARD TOP -->
+      <div class="card-top">
+
+        <!-- SPACE INFORMATION -->
+        <div class="space-title-section">
+
+          <div
+            class="space-icon"
+            [style.background-color]="space.color">
+
+            {{ space.icon }}
+
+          </div>
+
+
+          <div class="space-title-content">
+
+            <h3 class="space-name">
+              {{ space.updatedName }}
+            </h3>
+
+            <p class="space-meta">
+
+              {{ space.projectCount || 0 }}
+
+              board{{ space.projectCount !== 1 ? 's' : '' }}
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- SPACE MENU -->
+        <div class="space-menu">
+
+          <button
+            type="button"
+            class="kebab-btn"
+            title="More options"
+            (click)="toggleSpaceMenu($event, space.id)">
+
+            <i class="material-icons">
+              more_vert
+            </i>
+
+          </button>
+
+
+          <!-- SPACE CONTEXT MENU -->
+          <div
+            class="context-menu"
+            *ngIf="openMenuId === space.id"
+            (click)="$event.stopPropagation()">
+
+
+            <!-- EDIT SPACE -->
+            <button
+              type="button"
+              class="context-menu-item"
+              (click)="editSpace($event, space)">
+
+              <i class="material-icons">
+                edit
+              </i>
+
+              <span>
+                Edit Space
+              </span>
+
+            </button>
+
+
+            <!-- DELETE SPACE -->
+            <button
+              type="button"
+              class="context-menu-item delete-item"
+              (click)="deleteSpace($event, space)">
+
+              <i class="material-icons">
+                delete
+              </i>
+
+              <span>
+                Delete Space
+              </span>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- SPACE DESCRIPTION -->
+      <p class="space-description">
+        {{ space.updatedDescription }}
+      </p>
+
+
+      <!-- VIEW SPACE -->
+      <div class="view-link">
+
+        <span>
+          View boards
+        </span>
+
+        <i class="material-icons">
+          arrow_forward
+        </i>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- =======================================================
+         CREATE SPACE CARD
+         ======================================================= -->
+    <div
+      class="space-card create-ghost"
+      (click)="openCreateSpace()">
+
+      <i class="material-icons">
+        add
+      </i>
+
+      <span>
+        Create Space
+      </span>
+
     </div>
 
   </div>
 
-  <!-- ===================== SPACE DETAIL PANEL ===================== -->
-  <div class="space-detail" *ngIf="selectedSpace as space">
 
+
+  <!-- =========================================================
+       SPACE DETAIL
+       ========================================================= -->
+  <div
+    class="space-detail"
+    *ngIf="selectedSpace">
+
+
+    <!-- =======================================================
+         DETAIL HEADER
+         ======================================================= -->
     <div class="detail-header">
-      <button class="back-btn" (click)="closeDetail()">
-        <i class="material-icons">arrow_back</i> Spaces
+
+
+      <!-- BACK -->
+      <button
+        type="button"
+        class="back-btn"
+        (click)="closeDetail()">
+
+        <i class="material-icons">
+          arrow_back
+        </i>
+
+        <span>
+          Spaces
+        </span>
+
       </button>
-      <div class="space-icon large" [style.background]="space.color">{{ space.icon }}</div>
-      <div>
-        <h2>{{ space.name }}</h2>
-        <p class="subtitle">{{ space.description }}</p>
+
+
+      <!-- SPACE ICON -->
+      <div
+        class="space-icon large"
+        [style.background-color]="selectedSpace.color">
+
+        {{ selectedSpace.icon }}
+
       </div>
+
+
+      <!-- SPACE NAME -->
+      <div class="detail-title">
+
+        <h2>
+          {{ selectedSpace.updatedName }}
+        </h2>
+
+        <p class="subtitle">
+          {{ selectedSpace.updatedDescription }}
+        </p>
+
+      </div>
+
     </div>
 
+
+
+    <!-- =======================================================
+         TABS
+         ======================================================= -->
     <div class="detail-tabs">
-      <button class="tab" [class.active]="detailTab === 'boards'" (click)="detailTab = 'boards'">
-        <i class="material-icons">view_kanban</i> Boards ({{ space.projectCount }})
+
+      <button
+        type="button"
+        class="tab active">
+
+        <i class="material-icons">
+          view_kanban
+        </i>
+
+        Boards
+
+        <span class="tab-count">
+          {{ spaceBoards.length }}
+        </span>
+
       </button>
-      <button class="tab" [class.active]="detailTab === 'members'" (click)="detailTab = 'members'">
-        <i class="material-icons">group</i> Members ({{ space.memberCount }})
-      </button>
+
     </div>
 
-    <!-- BOARDS TAB -->
-    <div class="tab-content" *ngIf="detailTab === 'boards'">
-      <div class="loading-row" *ngIf="loadingBoards">Loading boards…</div>
 
-      <div class="empty-row" *ngIf="!loadingBoards && spaceBoards.length === 0">
-        No boards in this space yet. Create one from the Boards tab and select "{{ space.name }}" as its space.
-      </div>
 
-      <div class="board-row" *ngFor="let board of spaceBoards">
-        <i class="material-icons">view_kanban</i>
+    <!-- =======================================================
+         BOARD CONTENT
+         ======================================================= -->
+    <div class="tab-content">
+
+
+      <!-- =====================================================
+           BOARD HEADER
+           ===================================================== -->
+      <div class="boards-header">
+
         <div>
-          <span class="board-name">{{ board.name }}</span>
-          <span class="board-key">{{ board.keyPrefix }}</span>
+
+          <h3 class="boards-title">
+            Boards
+          </h3>
+
+          <p class="boards-subtitle">
+            Manage boards inside
+            {{ selectedSpace.updatedName }}
+          </p>
+
         </div>
+
+
+        <!-- CREATE BOARD -->
+        <button
+          type="button"
+          class="create-board-btn"
+          (click)="openCreateBoard()">
+
+          <i class="material-icons">
+            add
+          </i>
+
+          Create Board
+
+        </button>
+
       </div>
+
+
+
+      <!-- =====================================================
+           LOADING BOARDS
+           ===================================================== -->
+      <div
+        class="loading-row"
+        *ngIf="loadingBoards">
+
+        Loading boards...
+
+      </div>
+
+
+
+      <!-- =====================================================
+           EMPTY BOARDS
+           ===================================================== -->
+      <div
+        class="empty-row"
+        *ngIf="
+          !loadingBoards &&
+          spaceBoards.length === 0
+        ">
+
+        <i class="material-icons empty-icon">
+          view_kanban
+        </i>
+
+
+        <p>
+          No boards in this space yet.
+        </p>
+
+
+        <button
+          type="button"
+          class="empty-create-btn"
+          (click)="openCreateBoard()">
+
+          <i class="material-icons">
+            add
+          </i>
+
+          Create Board
+
+        </button>
+
+      </div>
+
+
+
+      <!-- =====================================================
+           BOARDS LIST
+           ===================================================== -->
+      <div
+        class="boards-list"
+        *ngIf="
+          !loadingBoards &&
+          spaceBoards.length > 0
+        ">
+
+
+        <!-- ===================================================
+             BOARD
+             =================================================== -->
+        <div
+          class="board-card-wrapper"
+          *ngFor="let board of spaceBoards">
+
+
+          <!-- =================================================
+               BOARD ROW
+               ================================================= -->
+          <div
+            class="board-row"
+            (click)="openBoard(board)">
+
+
+            <!-- BOARD INFORMATION -->
+            <div class="board-information">
+
+              <div class="board-main-info">
+
+                <span class="board-name">
+                  {{ board.updatedName }}
+                </span>
+
+
+                <span class="board-key">
+                  {{ board.updatedKeyPrefix }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+
+            <!-- BOARD ACTIONS -->
+            <div
+              class="board-actions"
+              (click)="$event.stopPropagation()">
+
+
+              <!-- VIEW SPRINTS -->
+              <button
+                type="button"
+                class="view-sprints-btn"
+                (click)="toggleSprints(board)">
+
+                <span>
+                  View Sprints
+                </span>
+
+              
+
+              </button>
+
+
+
+              <!-- BOARD MENU BUTTON -->
+              <button
+                type="button"
+                class="board-kebab-btn"
+                title="More options"
+                (click)="toggleBoardMenu($event, board.id)">
+
+                <i class="material-icons">
+                  more_vert
+                </i>
+
+              </button>
+
+
+
+              <!-- BOARD CONTEXT MENU -->
+              <div
+                class="board-context-menu"
+                *ngIf="openBoardMenuId === board.id"
+                (click)="$event.stopPropagation()">
+
+
+                <!-- EDIT BOARD -->
+                <button
+                  type="button"
+                  class="board-context-item"
+                  (click)="editBoard($event, board)">
+
+                  <i class="material-icons">
+                    edit
+                  </i>
+
+                  <span>
+                    Edit Board
+                  </span>
+
+                </button>
+
+
+                <!-- DELETE BOARD -->
+                <button
+                  type="button"
+                  class="board-context-item delete-board-item"
+                  (click)="deleteBoard($event, board)">
+
+                  <i class="material-icons">
+                    delete
+                  </i>
+
+                  <span>
+                    Delete Board
+                  </span>
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- =================================================
+               SPRINTS
+               ================================================= -->
+          <div
+            class="tree-sprints-container"
+            *ngIf="expandedBoardId === board.id">
+
+
+            <!-- LOADING SPRINTS -->
+            <div
+              class="sprints-loading"
+              *ngIf="loadingSprints">
+
+              Loading sprints...
+
+            </div>
+
+
+
+            <!-- SPRINT LIST -->
+            <div
+              class="tree-sprints-list"
+              *ngIf="!loadingSprints">
+
+
+              <!-- =============================================
+                   SPRINT ROW
+                   ============================================= -->
+              <div
+                class="tree-sprint-row"
+                *ngFor="
+                  let sprint
+                  of (boardSprints[board.id] || [])
+                "
+                (click)="selectSprint(sprint)">
+
+                <!-- SPRINT CONTENT -->
+                <div class="sprint-row-content">
+
+
+                  <!-- SPRINT NAME -->
+                  <div class="sprint-information">
+
+
+                    <span class="sprint-name">
+                      {{ sprint.name }}
+                    </span>
+
+                  </div>
+
+
+
+                  <!-- SPRINT ACTIONS -->
+                  <div
+                    class="sprint-action-col"
+                    (click)="$event.stopPropagation()">
+
+
+                    <!-- SPRINT MENU BUTTON -->
+                    <button
+                      type="button"
+                      class="sprint-kebab-btn"
+                      title="More options"
+                      (click)="toggleSprintMenu(
+                        $event,
+                        sprint.id
+                      )">
+
+                      <i class="material-icons">
+                        more_vert
+                      </i>
+
+                    </button>
+
+
+
+                    <!-- SPRINT MENU -->
+                    <div
+                      class="board-context-menu"
+                      *ngIf="
+                        openSprintMenuId === sprint.id
+                      "
+                      (click)="$event.stopPropagation()">
+
+
+                      <!-- EDIT SPRINT -->
+                      <button
+                        type="button"
+                        class="board-context-item"
+                        (click)="editSprint(
+                          $event,
+                          board,
+                          sprint
+                        )">
+
+                        <i class="material-icons">
+                          edit
+                        </i>
+
+                        <span>
+                          Edit Sprint
+                        </span>
+
+                      </button>
+
+
+                      <!-- DELETE SPRINT -->
+                      <button
+                        type="button"
+                        class="board-context-item delete-board-item"
+                        (click)="deleteSprint(
+                          $event,
+                          board,
+                          sprint
+                        )">
+
+                        <i class="material-icons">
+                          delete
+                        </i>
+
+                        <span>
+                          Delete Sprint
+                        </span>
+
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+              <!-- =============================================
+                   CREATE SPRINT
+                   ============================================= -->
+              <div
+                class="tree-create-sprint-row"
+                (click)="$event.stopPropagation()">
+
+
+
+
+                <div class="create-sprint-content">
+
+
+                  <input
+                    type="text"
+                    class="sprint-name-input"
+                    placeholder="Enter sprint name"
+                    [(ngModel)]="newSprintName"
+                    (click)="$event.stopPropagation()" />
+
+
+                  <button
+                    type="button"
+                    class="save-sprint-btn"
+                    (click)="createSprintForBoard(board)">
+
+                    Save
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
     </div>
 
-    <!-- MEMBERS TAB -->
-    <div class="tab-content" *ngIf="detailTab === 'members'">
-      <div class="members-toolbar">
-        <button class="btn-secondary-sm" (click)="showAddMemberDropdown = !showAddMemberDropdown">
-          <i class="material-icons">person_add</i> Add member
-        </button>
+  </div>
 
-        <div class="add-member-dropdown" *ngIf="showAddMemberDropdown">
-          <div class="dropdown-empty" *ngIf="addableUsers.length === 0">
-            Everyone is already a member.
-          </div>
-          <div class="dropdown-option" *ngFor="let u of addableUsers" (click)="addMember(u.id)">
-            {{ u.firstName }} {{ u.lastName }}
-          </div>
-        </div>
-      </div>
 
-      <div class="loading-row" *ngIf="loadingMembers">Loading members…</div>
 
-      <div class="member-row" *ngFor="let member of spaceMembers">
-        <span class="member-avatar">{{ memberInitials(member) }}</span>
-        <div class="member-info">
-          <span class="member-name">{{ memberDisplayName(member) }}</span>
-          <span class="member-role" [class.owner]="member.role === 'OWNER'">{{ member.role }}</span>
-        </div>
+  <!-- =========================================================
+       CREATE SPACE MODAL
+       ========================================================= -->
+  <div
+    class="edit-modal-overlay"
+    *ngIf="showCreateForm"
+    (click)="cancelCreateSpace()">
+
+
+    <div
+      class="edit-modal"
+      (click)="$event.stopPropagation()">
+
+
+      <!-- MODAL HEADER -->
+      <div class="edit-modal-header">
+
+        <h3>
+          Create Space
+        </h3>
+
+
         <button
-          class="remove-btn"
-          *ngIf="member.role !== 'OWNER'"
-          (click)="removeMember(member.userId)"
-          title="Remove from space"
-        >
-          <i class="material-icons">close</i>
+          type="button"
+          class="modal-close-btn"
+          (click)="cancelCreateSpace()">
+
+          <i class="material-icons">
+            close
+          </i>
+
         </button>
+
       </div>
+
+
+
+      <!-- MODAL BODY -->
+      <div class="edit-modal-body">
+
+        <label>
+          Name
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="newSpaceName"
+          placeholder="Enter space name"
+          (keyup.enter)="submitCreateSpace()" />
+
+
+        <label>
+          Description
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="newSpaceDescription"
+          placeholder="What is this space for?"
+          (keyup.enter)="submitCreateSpace()" />
+
+      </div>
+
+
+
+      <!-- MODAL FOOTER -->
+      <div class="edit-modal-actions">
+
+        <button
+          type="button"
+          class="btn-text"
+          (click)="cancelCreateSpace()">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="submitCreateSpace()">
+
+          <i class="material-icons">
+            add
+          </i>
+
+          Create
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       EDIT SPACE MODAL
+       ========================================================= -->
+  <div
+    class="edit-modal-overlay"
+    *ngIf="showEditSpaceForm"
+    (click)="cancelEditSpace()">
+
+
+    <div
+      class="edit-modal"
+      (click)="$event.stopPropagation()">
+
+
+      <!-- HEADER -->
+      <div class="edit-modal-header">
+
+        <h3>
+          Edit Space
+        </h3>
+
+
+        <button
+          type="button"
+          class="modal-close-btn"
+          (click)="cancelEditSpace()">
+
+          <i class="material-icons">
+            close
+          </i>
+
+        </button>
+
+      </div>
+
+
+
+      <!-- BODY -->
+      <div class="edit-modal-body">
+
+        <label>
+          Name
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="editSpaceName"
+          placeholder="Enter space name"
+          (keyup.enter)="saveEditSpace()" />
+
+
+        <label>
+          Description
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="editSpaceDescription"
+          placeholder="What is this space for?"
+          (keyup.enter)="saveEditSpace()" />
+
+      </div>
+
+
+
+      <!-- FOOTER -->
+      <div class="edit-modal-actions">
+
+        <button
+          type="button"
+          class="btn-text"
+          (click)="cancelEditSpace()">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="saveEditSpace()">
+
+          Save
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       CREATE BOARD MODAL
+       ========================================================= -->
+  <div
+    class="edit-modal-overlay"
+    *ngIf="showCreateBoardForm"
+    (click)="cancelCreateBoard()">
+
+
+    <div
+      class="edit-modal"
+      (click)="$event.stopPropagation()">
+
+
+      <!-- HEADER -->
+      <div class="edit-modal-header">
+
+        <h3>
+          Create Board
+        </h3>
+
+
+        <button
+          type="button"
+          class="modal-close-btn"
+          (click)="cancelCreateBoard()">
+
+          <i class="material-icons">
+            close
+          </i>
+
+        </button>
+
+      </div>
+
+
+
+      <!-- BODY -->
+      <div class="edit-modal-body">
+
+        <label>
+          Board Name
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="newBoardName"
+          placeholder="Enter board name" />
+
+
+        <label>
+          Board Key
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="newBoardKey"
+          placeholder="Enter board key" />
+
+      </div>
+
+
+
+      <!-- FOOTER -->
+      <div class="edit-modal-actions">
+
+        <button
+          type="button"
+          class="btn-text"
+          (click)="cancelCreateBoard()">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="button"
+          class="create-board-btn"
+          (click)="submitCreateBoard()">
+
+          <i class="material-icons">
+            add
+          </i>
+
+          Create
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       EDIT BOARD MODAL
+       ========================================================= -->
+  <div
+    class="edit-modal-overlay"
+    *ngIf="showEditBoardForm"
+    (click)="cancelEditBoard()">
+
+
+    <div
+      class="edit-modal"
+      (click)="$event.stopPropagation()">
+
+
+      <!-- HEADER -->
+      <div class="edit-modal-header">
+
+        <h3>
+          Edit Board
+        </h3>
+
+
+        <button
+          type="button"
+          class="modal-close-btn"
+          (click)="cancelEditBoard()">
+
+          <i class="material-icons">
+            close
+          </i>
+
+        </button>
+
+      </div>
+
+
+
+      <!-- BODY -->
+      <div class="edit-modal-body">
+
+        <label>
+          Board Name
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="editBoardName"
+          placeholder="Enter board name" />
+
+
+        <label>
+          Board Key
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="editBoardKey"
+          placeholder="Enter board key" />
+
+      </div>
+
+
+
+      <!-- FOOTER -->
+      <div class="edit-modal-actions">
+
+        <button
+          type="button"
+          class="btn-text"
+          (click)="cancelEditBoard()">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="button"
+          class="create-board-btn"
+          (click)="saveEditBoard()">
+
+          Save
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       EDIT SPRINT MODAL
+       ========================================================= -->
+  <div
+    class="edit-modal-overlay"
+    *ngIf="showEditSprintForm"
+    (click)="cancelEditSprint()">
+
+
+    <div
+      class="edit-modal"
+      (click)="$event.stopPropagation()">
+
+
+      <!-- HEADER -->
+      <div class="edit-modal-header">
+
+        <h3>
+          Edit Sprint
+        </h3>
+
+
+        <button
+          type="button"
+          class="modal-close-btn"
+          (click)="cancelEditSprint()">
+
+          <i class="material-icons">
+            close
+          </i>
+
+        </button>
+
+      </div>
+
+
+
+      <!-- BODY -->
+      <div class="edit-modal-body">
+
+        <label>
+          Sprint Name
+        </label>
+
+
+        <input
+          type="text"
+          [(ngModel)]="editSprintName"
+          placeholder="Enter sprint name"
+          (keyup.enter)="saveEditSprint()" />
+
+      </div>
+
+
+
+      <!-- FOOTER -->
+      <div class="edit-modal-actions">
+
+        <button
+          type="button"
+          class="btn-text"
+          (click)="cancelEditSprint()">
+
+          Cancel
+
+        </button>
+
+
+        <button
+          type="button"
+          class="create-board-btn"
+          (click)="saveEditSprint()">
+
+          Save
+
+        </button>
+
+      </div>
+
     </div>
 
   </div>

@@ -70,7 +70,9 @@ import { ForYouComponent } from './modules/Ticket/components/for-you/for-you.com
 import { RecentComponent } from './modules/Ticket/components/recent/recent.component';
 import { StarredComponent } from './modules/Ticket/components/starred/starred.component';
 import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
+//import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
 import { BoardsComponent } from './modules/Ticket/components/boards/boards.component';
+//import { SpacesComponent } from './modules/Ticket/components/spaces/spaces/spaces.component'; 
 
 // Board tabs — each is now its own routed component (see BoardContextService
 // for the shared state that lets them all show the same board's data)
@@ -116,7 +118,8 @@ import { StatusCardComponent } from './modules/Ticket/components/status-card/sta
 import { PersonalListComponent } from './modules/Ticket/components/personal-list/personal-list.component';
 import { TeamsComponent } from './modules/Ticket/components/teams/teams.component';
 import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-employee.component';
-
+//import { SpaceBoardsComponent } from './modules/Ticket/components/spaces/boards/space-boards/space-boards.component';
+//import { SpacesComponent } from './modules/Ticket/components/spaces/spaces/spaces.component';
 
 export const routes: Routes = [
 
@@ -243,7 +246,11 @@ export const routes: Routes = [
           { path: 'for-you', component: ForYouComponent },
           { path: 'recent', component: RecentComponent },
           { path: 'starred', component: StarredComponent },
-          { path: 'spaces', component: SpacesComponent },
+          { path: 'spaces', component: SpacesComponent ,
+            children : [
+              { path: 'space-boards', component: SpacesComponent }
+            ]
+          },
           {
             path: 'boards',
             component: BoardsComponent,

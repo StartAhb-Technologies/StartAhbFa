@@ -38,12 +38,16 @@ export interface SpaceResponse {
   projectCount: number;   // now a real count from the backend, not demo data
   memberCount: number;    // now a real count from the backend, not demo data
   createdBy?: number;
+  updatedName?: string;
+  updatedDescription?: string;
   createdAt?: string;
 }
 
 export interface CreateSpaceRequest {
   name: string;
   description?: string;
+  updatedName?: string;
+  updatedDescription?: string;
   icon?: string;
   color?: string;
 }
@@ -61,4 +65,17 @@ export interface SpaceMemberResponse {
 
 export interface AddSpaceMemberRequest {
   userId: number;
+}
+export interface CreatedSprintRequest {
+  spaceName : string;
+  name: string;
+  boardId: number;
+}
+export interface SprintResponse {
+  id: number;
+  spaceName: string;
+  boardId: number;
+  name: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
