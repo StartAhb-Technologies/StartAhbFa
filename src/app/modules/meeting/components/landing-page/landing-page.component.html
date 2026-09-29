@@ -170,45 +170,127 @@
             Upcoming Meetings
           </h2>
 
-          <p class="current-time"> {{ currentTime }} </p>
+          <p class="current-time">
+            {{ currentTime }}
+          </p>
+
         </div>
+
+
+        <!-- ================= MEETINGS LIST ================= -->
 
         <div class="meetings-list">
 
-          <ng-container *ngIf="upcomingMeetings.length > 0; else noMeetings">
+          <ng-container
+            *ngIf="upcomingMeetings.length > 0; else noMeetings">
 
-            <div *ngFor="let meeting of upcomingMeetings" class="meeting-card" [ngClass]="{
-              'highlighted': shouldHighlight(meeting)}">
+            <div
+              *ngFor="let meeting of upcomingMeetings"
+              class="meeting-card"
+              [ngClass]="{
+                'highlighted': shouldHighlight(meeting)
+              }">
+
+
+              <!-- ================= MEETING INFORMATION ================= -->
+
               <div class="meeting-info">
-                <div class="meeting-title">{{ meeting.title }}</div>
-                <div class="meeting-time">
-                  {{ formatMeetingDate(meeting) }},
-                  {{ formatMeetingStartTime(meeting) }}
-                  <span *ngIf="formatMeetingEndTime(meeting)">-
-                    {{ formatMeetingEndTime(meeting) }}
+
+
+                <!-- TITLE + STATUS -->
+
+                <div class="meeting-title-row">
+
+                  <div class="meeting-title">
+                    {{ meeting.title || 'Untitled Meeting' }}
+                  </div>
+
+                  <div
+                    class="meeting-status"
+                    [ngClass]="getMeetingStatus(meeting).toLowerCase()">
+
+                    {{ getMeetingStatus(meeting) }}
+
+                  </div>
+
+                </div>
+
+
+                <!-- MEETING ID -->
+
+                <div class="meeting-detail-row">
+
+                  <mat-icon>
+                    tag
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Meeting ID:
                   </span>
+
+                  <span class="meeting-id-value">
+                    {{ meeting.meetingId || 'N/A' }}
+                  </span>
+                </div>
+
+
+                <!-- DATE -->
+
+                <div class="meeting-detail-row">
+
+                  <mat-icon>
+                    calendar_today
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Date:
+                  </span>
+
+                  <span>
+                    {{ getMeetingDate(meeting) }}
+                  </span>
+
                 </div>
                 <!-- TIME -->
                 <div class="meeting-detail-row">
 
-                <div class="meeting-status"  [ngClass]="getMeetingStatus(meeting).toLowerCase()">
-                  {{ getMeetingStatus(meeting) }}
+                  <mat-icon>
+                    schedule
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Time:
+                  </span>
+
+                  <span>
+                    {{ getMeetingStartTime(meeting) }}
+
+                    <span *ngIf="meeting.endTime">
+                      - {{ getMeetingEndTime(meeting) }}
+                    </span>
+                  </span>
+
                 </div>
 
-                <div class="meeting-id-row">
-                  <span class="meeting-id-label"> Meeting ID:</span>
-                  <span class="meeting-id">{{ meeting.meetingId }}</span>
-                  <button
-                  type="button"
-                  class="copy-btn"
-                  (click)="copyMeetingId(meeting.meetingId); $event.stopPropagation()"
-                  title="Copy Meeting ID">
 
-                  <mat-icon>content_copy</mat-icon>
+                <!-- DURATION -->
 
-                  </button>
+                <div class="meeting-detail-row">
+
+                  <mat-icon>
+                    timelapse
+                  </mat-icon>
+
+                  <span class="detail-label">
+                    Duration:
+                  </span>
+
+                  <span>
+                    {{ getMeetingDuration(meeting) || 'N/A' }}
+                  </span>
 
                 </div>
+
 
                 <!-- HOST -->
 
@@ -337,8 +419,6 @@
                   </span>
 
                 </button>
-
-              </div>
 
               </div>
 
