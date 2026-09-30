@@ -8,7 +8,7 @@ import { environment } from 'src/environments/environment';
 })
 export class LeaveService {
   private http = inject(HttpClient);
-  private baseUrl = (environment.baseUrl ?? 'http://localhost:8888') + '/api/leaves';
+  private baseUrl = `${environment.baseUrl}/api/leaves`;
 
   private authHeaders(token?: string | null) {
     return token ? { headers: { Authorization: `Bearer ${token}` } as any } : {};

@@ -20,18 +20,10 @@
     </div>
 
     <div class="card">
-      <div class="icon days"></div>
-      <div class="details">
-        <h3>{{ totalDaysTaken }}</h3>
-        <p>Total Days Taken</p>
-      </div>
-    </div>
-
-    <div class="card">
       <div class="icon average"></div>
       <div class="details">
-        <h3>{{ averageDaysPerRequest }}</h3>
-        <p>Average Days per Request</p>
+        <h3>{{ rejectedRequests }}</h3>
+        <p>Rejected Requests</p>
       </div>
     </div>
   </div>
@@ -39,7 +31,7 @@
   <!-- Charts Section -->
   <div class="charts-section">
     <div class="chart-card">
-      <h4>📊 Leave Types Distribution</h4>
+      <h4>Leave Request Distribution</h4>
       <canvas
         baseChart
         [data]="leaveTypeChart"
@@ -49,7 +41,7 @@
     </div>
 
     <div class="chart-card">
-      <h4>📈 Monthly Leave Trends</h4>
+      <h4>Monthly Leave Trends</h4>
       <canvas
         baseChart
         [data]="leaveTrendChart"

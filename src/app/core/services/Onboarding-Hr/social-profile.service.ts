@@ -1,16 +1,21 @@
 import { Injectable } from '@angular/core';
 import { HttpClient,HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import {SocialProfileRequest,SocialProfileResponse,HobbiesRequest,HobbiesResponse} from '../../../models/HR_Models/social-profile.model';
+import {
+  SocialProfileRequest,
+  SocialProfileResponse
+} from '../../../models/HR_Models/social-profile.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SocialProfileService {
 
+  // Base URL from environment
   private readonly baseUrl = environment.socialProfileUrl;
-  private headers = new HttpHeaders({ 'Content-type' : 'application/json'});
 
   constructor(private readonly http: HttpClient) {}
   

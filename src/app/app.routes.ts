@@ -29,7 +29,7 @@ import { StudentsWishlistComponent } from './modules/student/components/my-learn
 import { StudentsArchivedComponent } from './modules/student/components/my-learning/my-learning-sub-comonents/students-archived/students-archived.component';
 import { StudentsLearningToolsComponent } from './modules/student/components/my-learning/my-learning-sub-comonents/students-learning-tools/students-learning-tools.component';
 import { MessagesComponent } from './modules/student/components/sidebar-component/messages/messages.component';
-import { EditProfileComponent } from './modules/student/components/sidebar-component/edit-profile/edit-profile.component';
+import { EditProfileComponent } from './modules/Ttimesheet/component/ts-profile/ts-profile.component';
 // Admin Modules
 import { AdminDashboardComponent } from './modules/admin/admin-dashboard/admin-dashboard.component';
 import { ManageCoursesComponent } from './modules/admin/components/manage-courses/manage-courses.component';
@@ -50,9 +50,9 @@ import { TimesheetNavbarComponent } from './modules/Ttimesheet/component/timeshe
 import { HomepageComponent } from './modules/Ttimesheet/component/homepage/homepage.component';
 import { AttendanceComponent } from './modules/Ttimesheet/component/attendance/attendance.component';
 import { ApproveTimesheetComponent } from './modules/Ttimesheet/component/approve-timesheet/approve-timesheet.component';
-import { TimeComponent } from './modules/Ttimesheet/component/time/time.component';
 import { TimeLogComponent } from './modules/Ttimesheet/component/time-log/time-log.component';
 import { TimesheetComponent } from './modules/Ttimesheet/component/timesheet/timesheet.component';
+import { CalendarComponent } from './modules/Ttimesheet/component/calendar/calendar.component';
 // Ticketing Module
 import { DashboardComponent as TicketDashboardComponent } from './modules/Ticket/components/dashboard/dashboard.component';
 import { SideNavbarComponent } from './modules/Ticket/components/sideNavbar/sideNavbar.component';
@@ -89,18 +89,15 @@ import { AddEmployeeComponent } from './client/Hr-portal/add-employee/add-employ
 
 
 //Leave-Management Module
-import { NavbarComponentLeaveManagement } from './modules/leave-management/component/navbar-leave-management/navbar-leave-management.component';
-import { EmployeeDashboardComponent } from './modules/leave-management/component/employee-dashboard/employee-dashboard.component';
 import { ApplyLeaveComponent } from './modules/leave-management/component/apply-leave/apply-leave.component';
 import { MyRequestsComponent } from './modules/leave-management/component/my-requests/my-requests.component';
 import { ReportsComponent } from './modules/leave-management/component/reports/reports.component';
-import { ManagerDashboardComponent } from './modules/leave-management/component/manager-dashboard/manager-dashboard.component';
 import { TaskCardComponent } from './modules/Ticket/components/task-card/task-card.component';
 import { StatusCardComponent } from './modules/Ticket/components/status-card/status-card.component';
 import { PersonalListComponent } from './modules/Ticket/components/personal-list/personal-list.component';
 import { TeamsComponent } from './modules/Ticket/components/teams/teams.component';
 import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-employee.component';
-
+import { TeamsTsComponent } from './modules/Ttimesheet/component/teams-ts/teams-ts.component';
 
 //Hr Routes
 import { EmployeeHrMainContainerComponent } from './modules/employee-hr/layout/employee-hr-main-container.component';
@@ -120,6 +117,7 @@ import { PersonalInformationComponent } from './modules/employee-hr/pages/onboar
 import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
 import { DocumentsComponent } from './modules/employee-hr/pages/onboarding/documents/documents.component';
 import { ProfessionalInformationComponent } from './modules/employee-hr/pages/onboarding/professional-information/professional-information.component';
+import { ChatWorkspaceComponent } from './modules/chat/components/chat-workspace/chat-workspace.component';
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -179,7 +177,7 @@ export const routes: Routes = [
     // { path: 'dashboard', component: HomeSectionComponent },
 
     { path: 'navbar', component: NavbarComponent },
-    { path: 'edit-profile', component: EditProfileComponent },
+    { path: 'ts-profile', component: EditProfileComponent },
 
  
       {
@@ -212,22 +210,35 @@ export const routes: Routes = [
 
         children: [
           { path: '', redirectTo: 'homepage', pathMatch: 'full' },
-          { path: 'attendance', component: AttendanceComponent },
-          { path: 'myticket', component: MyticketComponent },
           { path: 'homepage', component: HomepageComponent },
+
+          // Attendance & Timesheets sub-routes
+          { path: 'attendance', component: AttendanceComponent },
+          { path: 'time-log', component: TimeLogComponent },
+          { path: 'timesheets', component: TimesheetComponent },
+
+          // Leave Management sub-routes
+          { path: 'leave', redirectTo: 'leave/apply', pathMatch: 'full' },
+          { path: 'leave/apply', component: ApplyLeaveComponent },
+          { path: 'leave/my-requests', component: MyRequestsComponent },
+          { path: 'leave/reports', component: ReportsComponent },
+
+          // Calendar View
+          { path: 'calendar', component: CalendarComponent },
+
+          // Team & Organization
+           { path: 'teams-ts', component: TeamsTsComponent },
+
+          // Approvals (Admin/Manager)
           {
             path: 'approve-timesheet', component: ApproveTimesheetComponent,
             canActivate: [authGuard, RoleGuard], data: { roles: ['ROLE_ADMIN', 'ROLE_MGR', 'ROLE_ORG'] }
           },
-          {
-            path: 'time',
-            component: TimeComponent,
-            children: [
-              { path: '', redirectTo: 'logtime', pathMatch: 'full' },
-              { path: 'logtime', component: TimeLogComponent },
-              { path: 'sheet', component: TimesheetComponent }
-            ]
-          }
+
+          // User Profile
+          { path: 'ts-profile', component: EditProfileComponent },
+
+          { path: 'myticket', component: MyticketComponent },
         ],
       },
       {
@@ -250,9 +261,17 @@ export const routes: Routes = [
         component: ChatSidebarComponent,
         canActivate: [authGuard],
         children: [
-          { path: '', component: ChatSidebarComponent },
+          { path: '', redirectTo: 'chat-workspace', pathMatch: 'full' },
+          { path: 'chat-workspace', component: ChatWorkspaceComponent},
           { path: 'directmessages', component: DirectmessagesComponent },
         ],
+      },
+      {
+      path: 'calendar',
+      loadComponent: () =>
+        import('./modules/chat/components/calendar/calendar.component').then(
+          (m) => m.CalendarComponent
+          ),
       },
 
       {
@@ -295,17 +314,7 @@ export const routes: Routes = [
 
       { path: 'messages', component: MessagesComponent },
 
-      {
-        path: 'leave-management', component: NavbarComponentLeaveManagement,
-        children: [
-          { path: 'employee-dashboard', component: EmployeeDashboardComponent },
-          { path: 'apply-leave', component: ApplyLeaveComponent },
-          { path: 'my-requests', component: MyRequestsComponent },
-          { path: 'reports', component: ReportsComponent },
-          { path: 'manager-dashboard', component: ManagerDashboardComponent },
-          { path: '', redirectTo: 'employee-dashboard', pathMatch: 'full' }
-        ]
-      },
+
 
       {
         path: 'reminders',
@@ -384,6 +393,8 @@ export const routes: Routes = [
     { path: 'personal-information', component: PersonalInformationComponent },
     { path: 'family-info',component: FamilyInfoComponent },
     { path: 'documents',component: DocumentsComponent},
+   
+    
     
   ],
 }  

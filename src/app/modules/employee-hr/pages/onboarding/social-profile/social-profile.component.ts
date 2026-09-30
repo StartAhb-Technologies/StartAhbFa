@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule} from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { SocialProfileService } from 'src/app/core/services/Onboarding-Hr/social-profile.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule,FormArray,Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';

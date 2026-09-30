@@ -20,6 +20,8 @@ export class EmployeeOtherDetailsService {
 
   getEmployeeOtherDetails(): Observable<EmployeeAssetsResponse> {
     return this.http.get<EmployeeAssetsResponse>(this.baseUrl);
+  getEmployeeOtherDetails(): Observable<EmployeeAssetsResponse> {
+    return this.http.get<EmployeeAssetsResponse>(this.baseUrl);
   }
 
   updateEmployeeOtherDetails(

@@ -10,10 +10,10 @@ import { AddUserProfileComponent } from './pages/add-user-profile/add-user-profi
 import { UserDetailsComponent } from './pages/user-details/user-details.component';
 import { OnboardingComponent } from './pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './pages/onboarding/basic-information/basic-information.component';
-import { ProfessionalInformationComponent } from './pages/onboarding/professional-information/professional-information.component';
 import { DocumentsComponent } from './pages/onboarding/documents/documents.component';
 import { FamilyInfoComponent } from './pages/onboarding/family-info/family-info.component';
 import { animation } from '@angular/animations';
+import { ProfileDetailsComponent } from './pages/profile-details/profile-details.component';
 
 import { EmployeeOtherDetailsComponent } from './pages/onboarding/employee-other-details/employee-other-details.component';
 export const EMPLOYEE_HR_ROUTES: Routes = [
@@ -49,11 +49,6 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
   component: BasicInformationComponent,
   data: { animation: 'basic-information' },
 },
-  {
-    path: 'professional-information',
-    component : ProfessionalInformationComponent,
-    data: { animation : 'professional-information' },
-  },
  // Routing for Family-Info Component
 {
   path: 'family-info',
@@ -76,6 +71,10 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         path: 'add-user-profile',
         component: AddUserProfileComponent,
         data: { animation: 'add-user-profile' },
+      },
+      {
+        path: 'profile-details',
+        component: ProfileDetailsComponent
       },
       {
         path: 'user-details',

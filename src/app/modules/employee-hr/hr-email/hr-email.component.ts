@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 
-import { HrAuthService } from '../services/hr-auth.service';
+import { HrAuthService } from 'src/app/core/services/Onboarding-Hr/hr-auth.service';
 
 @Component({
   selector: 'app-hr-email',

@@ -1,60 +1,231 @@
-<div class="d-flex justify-content-between align-items-center align-items-startm-4 p-3 ms-1" style="background-color: rgb(169, 224, 237);">
-  <div *ngIf="userData && !isLoading"
-       class="card  text-center p-3"
-       style="width: 200px; height: 200px; margin-top: 0px; background-color:#e7f0f5; ">
- 
-    <!-- Profile Image -->
-    <div class="bg-secondary rounded-circle mx-auto d-flex align-items-center justify-content-center overflow-hidden mb-2"
-         style="width: 60px; height: 60px;">
-      <img [src]="'data:image/png;base64,' + userData.profileImage"
-           alt="Profile Picture"
-           class="img-fluid rounded-circle"
-           style="width: 100%; height: auto;" />
+<div class="dashboard-wrapper">
+
+  <!-- 1. Header Greeting & Check-In/Out Card -->
+  <div class="header-card">
+    <div class="user-greeting-section">
+      <div class="avatar-circle">
+        {{ userInitials }}
+      </div>
+      <div class="greeting-details">
+        <h1 class="greeting-title">
+          {{ greetingTime }}, {{ userDisplayName }} <span class="wave-emoji">👋</span>
+        </h1>
+        <p class="greeting-subtitle">Let's make today productive and impactful.</p>
+      </div>
     </div>
 
-    <!-- Name and ID -->
-    <h6 class="mb-1 text-truncate" style="font-size: 0.85rem;">
-      {{ userData.id }} - <strong>{{ userData.firstName }} {{ userData.lastName }}</strong>
-    </h6>
+    <!-- Live Check-in Widget -->
+    <div class="checkin-widget">
+      <div class="date-display">{{ todayDate | date:'EEEE, d MMMM yyyy' }}</div>
+      <div class="status-time-row">
+        <span class="status-indicator" [ngClass]="status === 'IN' ? 'status-in' : 'status-out'">
+          ● {{ status === 'IN' ? 'In' : 'Out' }} {{ checkInTime }}
+        </span>
+      </div>
+      <div class="since-text" *ngIf="status === 'IN'">
+        Since {{ todayDate | date:'EEE, MMM d · hh:mm a' }}
+      </div>
+      <div class="action-btn-container">
+        <button 
+          class="btn-check-action" 
+          [ngClass]="status === 'IN' ? 'btn-checkout' : 'btn-checkin'"
+          (click)="toggleStatus()">
+          {{ status === 'IN' ? 'Check Out' : 'Check In' }}
+        </button>
+      </div>
+    </div>
+  </div>
 
-    <!-- Bio -->
-    <p class="text-muted mb-1 small text-truncate">{{ userData.bio }}</p>
+  <!-- 2. QUICK ACCESS SECTION -->
+  <div class="quick-access-section">
+    <h2 class="section-label">QUICK ACCESS</h2>
+    <div class="quick-access-grid">
+      
+      <!-- Apply Leave -->
+      <div class="qa-card" routerLink="/layout/timesheet/leave/apply" role="button" tabindex="0">
+      <div class="qa-icon icon-green">
+      <mat-icon>event_available</mat-icon>
+      </div>
+      <div class="qa-text">
+      <h3 class="qa-title">Apply Leave</h3>
+      <p class="qa-sub">Request time off</p>
+      </div>
+      </div>
 
-    <!-- Status -->
-    <span class="fw-bold d-block mb-1"
-          [ngClass]="status === 'OUT' ? 'text-danger' : 'text-success'">
-      {{ status }}
-    </span>
+      <!-- View Attendance -->
+      <div class="qa-card active-qa" routerLink="/layout/timesheet/attendance" role="button" tabindex="0">
+      <div class="qa-icon icon-blue">
+      <mat-icon>fact_check</mat-icon>
+      </div>
+      <div class="qa-text">
+      <h3 class="qa-title">View Attendance</h3>
+      <p class="qa-sub">Check-in / Check-out</p>
+      </div>
+      </div>
 
-    <!-- Check-in Time -->
-    <div class="fs-6 mb-1">
-      <span>{{ checkInTime }}</span>
+      <!-- Submit Timesheet -->
+      <div class="qa-card" routerLink="/layout/timesheet/time-log" role="button" tabindex="0">
+      <div class="qa-icon icon-amber">
+      <mat-icon>schedule</mat-icon>
+      </div>
+      <div class="qa-text">
+      <h3 class="qa-title">Submit Timesheet</h3>
+      <p class="qa-sub">Log your hours</p>
+      </div>
+      </div>
+
+      <!-- My Profile -->
+      <div class="qa-card" [routerLink]="['/layout/timesheet/ts-profile']">
+      <div class="qa-icon icon-pink">
+      <mat-icon>person</mat-icon>
+      </div>
+      <div class="qa-text">
+      <h3 class="qa-title">My Profile</h3>
+      <p class="qa-sub">View your details</p>
+      </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. SUMMARY & ACTIVITY THREE-COLUMN GRID -->
+  <div class="bottom-grid">
+
+    <!-- Card 1: My Summary -->
+    <div class="dash-card">
+      <div class="card-header">
+        <h3 class="card-title">My Summary</h3>
+        <span class="header-tag">This Month</span>
+      </div>
+      <div class="summary-list">
+        <div class="summary-item">
+          <div class="sum-label-group">
+            <span class="sum-icon icon-green-bg"><mat-icon>check_circle</mat-icon></span>
+            <span class="sum-label">Attendance</span>
+          </div>
+          <span class="sum-value val-green">{{ attendancePercent }}%</span>
+        </div>
+
+        <div class="summary-item">
+          <div class="sum-label-group">
+            <span class="sum-icon icon-amber-bg"><mat-icon>account_balance_wallet</mat-icon></span>
+            <span class="sum-label">Leave Balance</span>
+          </div>
+          <span class="sum-value">{{ leaveBalance }} Days</span>
+        </div>
+
+        <div class="summary-item">
+          <div class="sum-label-group">
+            <span class="sum-icon icon-blue-bg"><mat-icon>schedule</mat-icon></span>
+            <span class="sum-label">Timesheet (This Week)</span>
+          </div>
+          <span class="sum-value">{{ weeklyHours }} / 40 Hrs</span>
+        </div>
+
+        <div class="summary-item border-0">
+          <div class="sum-label-group">
+            <span class="sum-icon icon-purple-bg"><mat-icon>person</mat-icon></span>
+            <span class="sum-label">Reporting Manager</span>
+          </div>
+          <a class="sum-value val-blue-link">{{ userData?.firstName ? userData.firstName + ' ' + (userData.lastName || '') : 'N/A' }}</a>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Button -->
-    <button class="btn btn-sm btn-success w-100" (click)="toggleStatus()">
-      {{ status === 'OUT' ? 'Check-in' : 'Check-out' }}
-    </button>
+    <!-- Card 2: Upcoming -->
+    <div class="dash-card">
+      <div class="card-header">
+        <h3 class="card-title">Upcoming</h3>
+        <a class="header-link" routerLink="/layout/timesheet/calendar">View Calendar</a>
+      </div>
+      <div class="upcoming-list">
+        <div class="event-item" *ngFor="let event of upcomingEvents; let last = last" [class.border-0]="last">
+          <div class="date-badge" [ngClass]="event.dateClass">
+            <span class="d-day">{{ event.day }}</span>
+            <span class="d-month">{{ event.month }}</span>
+          </div>
+          <div class="event-details">
+            <h4 class="event-title">{{ event.title }}</h4>
+            <p class="event-time">{{ event.time }}</p>
+          </div>
+          <span class="event-pill" [ngClass]="event.pillClass">{{ event.pill }}</span>
+        </div>
+
+        <div class="event-item border-0" *ngIf="upcomingEvents.length === 0">
+          <div class="event-details">
+            <h4 class="event-title" style="color: #999;">No upcoming events</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Recent Activity -->
+    <div class="dash-card">
+      <div class="card-header">
+        <h3 class="card-title">Recent Activity</h3>
+        <a class="header-link">View All</a>
+      </div>
+      <div class="activity-list">
+        <div class="act-item" *ngFor="let act of recentActivity; let last = last" [class.border-0]="last">
+          <div class="act-icon" [ngClass]="act.iconClass"><mat-icon>{{ act.icon }}</mat-icon></div>
+          <div class="act-details">
+            <h4 class="act-title">{{ act.title }}</h4>
+            <p class="act-time">{{ act.time }}</p>
+          </div>
+        </div>
+
+        <div class="act-item border-0" *ngIf="recentActivity.length === 0">
+          <div class="act-details">
+            <h4 class="act-title" style="color: #999;">No recent activity</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- Loading State -->
-  <div *ngIf="isLoading" class="text-center">
-    <p>Loading profile data...</p>
+  <!-- 4. MANAGER VIEW - TEAM PENDING APPROVALS CARD -->
+  <div class="manager-approvals-card" *ngIf="isAdminOrManager">
+    <div class="mac-header">
+      <div class="mac-title-group">
+        <span class="manager-badge">MANAGER VIEW · only visible to managers</span>
+        <h3 class="mac-title">Team — Pending Approvals</h3>
+      </div>
+      <a class="view-all-link" routerLink="/layout/timesheet/approve-timesheet">View All</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="mac-table">
+        <thead>
+          <tr>
+            <th>EMPLOYEE</th>
+            <th>REQUEST TYPE</th>
+            <th>DATE RANGE</th>
+            <th>SUBMITTED</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of pendingApprovals">
+            <td class="emp-cell">
+              <div class="emp-avatar" [ngClass]="item.avatarClass">{{ item.initials }}</div>
+              <span class="emp-name">{{ item.employeeName }}</span>
+            </td>
+            <td class="req-type">{{ item.requestType }}</td>
+            <td class="date-range">{{ item.dateRange }}</td>
+            <td class="submitted-date">{{ item.submittedDate }}</td>
+            <td class="actions-cell">
+              <button class="btn-action-approve" (click)="approveRequest(item)">Approve</button>
+              <button class="btn-action-reject" (click)="rejectRequest(item)">Reject</button>
+            </td>
+          </tr>
+          <tr *ngIf="pendingApprovals.length === 0">
+            <td colspan="5" class="text-center py-3 text-muted">No pending approvals at this time.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
-  <!-- ✅ Welcome Header (Right side) -->
-  <div class="d-flex align-items-center">
-  <h2 class="welcome-heading fw-bold mb-0 .weekend-btn" style="font-size:3rem;color: rgb(127, 168, 244); margin-right: 80px;">
-    Welcome to Timesheet <strong class="text-skyblue">{{ userData?.firstName }} {{ userData?.lastName }}</strong>
-  </h2>
 </div>
-
-
-</div>
-
-<app-timesheet-home></app-timesheet-home>
-
-
-
-
-

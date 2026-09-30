@@ -128,7 +128,7 @@ export class ApplyLeaveComponent implements OnInit {
     this.leaveService.updateLeave(this.editId, payload).subscribe({
       next: () => {
         alert('Leave updated successfully!');
-        this.router.navigate(['/layout/leave-management/my-requests']);
+        this.router.navigate(['/layout/timesheet/leave/my-requests']);
       },
       error: (err) => {
         console.error(err);
