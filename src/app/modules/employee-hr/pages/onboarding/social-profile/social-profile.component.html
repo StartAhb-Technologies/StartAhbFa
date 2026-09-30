@@ -1,213 +1,184 @@
-<div class="social-profile-container" *ngIf="employee; else loadingTemplate">
-
-  <!-- LEFT SECTION -->
-  <div class="left-section">
-
-    <!-- Profile Card -->
-    <div class="card profile-card">
-
-      <div class="profile-avatar">
-        {{ getAvatarLetters() }}
-      </div>
-
-      <h2>{{ employee.employeeName }}</h2>
-
-      <h3>{{ employee.company }}</h3>
-
-      <p>{{ employee.department }}</p>
-
-      <h4>{{ employee.employeeCode }}</h4>
-
-      <span>{{ employee.designation }}</span>
-
-    </div>
-
-    <!-- Basic Information -->
-    <div class="card basic-card">
-
-      <h2 class="section-title">
-        Basic Information
-      </h2>
-
-      <div class="signature">
-
-        <label>Signature</label>
-
-        <div class="signature-box">
-
-          {{ employee.signature }}
-
+<div class="social-profile-container"> 
+  <form [formGroup]="socialprofileForm">
+    <div class="two-column">
+      <div class="left-col">
+          <div class="photo-block">
+            <div class="avatar-frame" 
+               (mouseenter)="setHover(true)" 
+               (mouseleave)="setHover(false)" 
+               (click)="togglephoto()">
+            
+            <img *ngIf="employeeData.profile" 
+                 [src]="employeeData.profile" 
+                 class="profile-photo" 
+                 alt="Profile Photo">
+          
+            <i *ngIf="!employeeData.profile && !isHoveringProfile" 
+             class="fas fa-user-circle"></i>
+          
+            <div *ngIf="isHoveringProfile" class="upload-overlay">
+              <ng-container *ngIf="employeeData.profile; else addPhotoTemplate">
+                  <i class="fas fa-trash-alt"></i>
+                  <span>Remove Photo</span>
+              </ng-container>
+              <ng-template #addPhotoTemplate>
+                  <i class="fas fa-camera"></i>
+                  <span>Upload Photo</span>
+              </ng-template>
+            </div>
+            <input type="file" id="profilePhotoInput" (change)="onProfilePhotoUpload($event)" accept="image/jpeg" hidden>
+            </div>
+            <div class="employee-name">
+              <div><h3>{{socialprofileForm.get('name')?.value || 'No Name'}}</h3></div>
+            </div>
+            <div class="employee-company">
+              <div><h3>{{socialprofileForm.get('company')?.value || 'No company'}}</h3></div>
+            </div>
+            <div class="employee-id">
+              <div><h3>{{socialprofileForm.get('id')?.value || 'Id'}}</h3></div>
+            </div>
+            <div class="signature-line"
+               (mouseenter)="setSignatureHover(true)"
+               (mouseleave)="setSignatureHover(false)"
+               (click)="toggleSignature()">
+            <i class="fas fa-pen-fancy"></i> Signature: 
+            <span *ngIf="employeeData.signature" class="signature-wrapper">
+              <img [src]="employeeData.signature" alt="Signature" class="signature-img">
+            </span>
+            
+            <span *ngIf="!employeeData.signature && !isHoveringSignature" class="signature-placeholder">
+              <span class="text-muted">No signature</span>
+            </span>
+            
+            <span *ngIf="isHoveringSignature" class="signature-action">
+              <ng-container *ngIf="employeeData.signature; else addSignatureTemplate">
+                <i class="fas fa-trash-alt"></i>
+                <span>Remove</span>
+              </ng-container>
+              <ng-template #addSignatureTemplate>
+                <i class="fas fa-upload"></i>
+                <span>Upload</span>
+              </ng-template>
+            </span>
+            <input type="file" id="signatureInput" (change)="onSignatureUpload($event)" accept="image/*" hidden>
+          </div>
+          </div>
+          <div class="basic-information">
+        <div class="section-header">
+          <h4>Basic Information</h4>
         </div>
-
+        <div formGroupName="basic">
+            <div class="basic-prefix">
+              <label>Prefix</label>
+              <input formControlName = "prefix">
+            </div>
+            <div class="basic-first">
+              <label>First Name</label>
+              <input formControlName = "first" >
+            </div>
+            <div class="basic-middle">
+              <label>Middle Name</label>
+              <input formControlName="middle">
+            </div>
+            <div class="basic-last">
+              <label>Last Name</label>
+              <input formControlName = "last">
+            </div>
+        </div> 
+          </div>
       </div>
-
-      <div class="info-item">
-        <label>Prefix</label>
-        <span>{{ employee.prefix }}</span>
+      <div class="right-col">
+          <div class="about">
+            <span>About</span>
+            <input formControlName="about">
+          </div>    
+          <div class="work-experience" formGroupName="workExperience">
+              <div class="total-exp">
+                  <div formGroupName="totalExp">
+                      <label>TotalExperience</label>
+                      <input type="text" formControlName="totalyears" class="total-years" readonly>
+                      <label>Years</label>
+                      <input type="text" formControlName="totalmonths" class="total-months" readonly>
+                      <label>Months</label>
+                  </div>
+              </div>  
+              <div class="exp-list">
+                  <div *ngFor="let exp of expInfoArray.controls; let i = index" class="exp-details" [formGroup]="getExpFormGroup(i)">
+                      <div class="top-bar">
+                        <mat-icon>domain</mat-icon>
+                        <span>Work Experience</span>
+                      </div>
+                      <div class="company">
+                        <span>Previous Company</span>
+                        <input type = "text" formControlName="company" readonly >
+                      </div>
+                      <div class="designation">
+                        <span>Previous Designation</span>
+                        <input type="text" formControlName="designation" readonly>
+                      </div>
+                      <div class="fromDate">
+                        <span>from Date</span>
+                        <input type="text" formControlName="fromDate" readonly>
+                      </div>
+                      <div class="toDate">
+                        <span>to Date</span>
+                        <input type="text" formControlName="toDate" readonly>
+                      </div>
+                      <div class="noOfMonths">
+                        <span>No of Months</span>
+                        <input type="text" formControlName="noOfMonths" readonly>
+                      </div>
+                  </div> 
+              </div>  
+          </div>
+          <div class="education" formGroupName="education">
+                  <div class="top-bar">
+                    <mat-icon>school</mat-icon>
+                    <span>Education</span>
+                  </div>
+                  <div class="education-college">
+                    <span>College Name</span>
+                    <input type="text" formControlName="college">
+                  </div>
+                  <div class="education-qualification">
+                    <span>Highest Qualification</span>
+                    <input type="text" formControlName="qualification">
+                  </div>
+                  <div class="education-status">
+                    <span>Status</span>
+                    <input type="text" formControlName="status">
+                  </div>
+                  <div class="education-year">
+                    <span>Year</span>
+                    <input type="text" formControlName="year">
+                  </div>
+          </div>
+          <div class="hobbies" formArrayName="hobbies">
+            <div class="top-bar">
+            <mat-icon>gamepad</mat-icon>
+            <span>Hobbies</span>
+            <div class="exp-actions">
+              <i class="fas fa-plus-circle" title="Add Hobby" (click)="addHobby()" *ngIf="isEditing"></i>
+            </div>
+            </div>
+            <div *ngFor="let hobby of Hobbies.controls; let i = index" [formGroupName]="i" class="play">
+              <div class="hobby-row">
+                <div class="hobby-name">
+                  <input type="text" formControlName="name" placeholder="Enter your hobby">
+                </div>
+                <div class="exp-actions">
+                  <i class="fas fa-minus-circle" title="Remove" (click)="deleteHobby(i)" *ngIf="isEditing && Hobbies.length > 1"></i>
       </div>
-
-      <div class="info-item">
-        <label>First Name</label>
-        <span>{{ employee.firstName }}</span>
-      </div>
-
-      <div class="info-item">
-        <label>Middle Name</label>
-        <span>{{ employee.middleName || '-' }}</span>
-      </div>
-
-      <div class="info-item">
-        <label>Last Name</label>
-        <span>{{ employee.lastName || '-' }}</span>
-      </div>
-
-      <div class="info-item">
-        <label>Employee Code</label>
-        <span>{{ employee.employeeCode }}</span>
-      </div>
-
     </div>
-
   </div>
 
-  <!-- RIGHT SECTION -->
-
-  <div class="right-section">
-
-    <!-- ABOUT -->
-
-    <div class="card">
-
-      <div class="card-header">
-
-        <h2>About</h2>
-
-        <button class="menu-btn">
-          ⋮
-        </button>
-
+          </div>
+          <div class="edit-btn-wrapper">
+            <button class="edit-btn" (click)="toggleEditSave()" [disabled]="isSaving">
+              <i class="fas" [ngClass]="isEditing ? 'fa-save':'fa-pen'"></i> {{ isEditing ?"Save Information":"Edit Information"}}
+            </button>
+          </div>
       </div>
-
-      <p class="about-text">
-
-        {{ employee.about }}
-
-      </p>
-
     </div>
-
-    <!-- WORK EXPERIENCE -->
-
-    <div class="card">
-
-      <div class="card-header">
-
-        <h2>Work Experience</h2>
-
-        <button class="menu-btn">
-          ⋮
-        </button>
-
-      </div>
-
-      <p>
-
-        <strong>Total Experience :</strong>
-
-        {{ employee.experience }}
-
-      </p>
-
-      <div class="work-item">
-
-        <strong>
-
-          🏢 {{ employee.workCompany }}
-
-        </strong>
-
-        <span>
-
-          {{ employee.designation }}
-
-        </span>
-
-      </div>
-
-    </div>
-
-    <!-- EDUCATION -->
-
-    <div class="card">
-
-      <div class="card-header">
-
-        <h2>Education</h2>
-
-        <button class="menu-btn">
-          ⋮
-        </button>
-
-      </div>
-
-      <div class="education-item">
-
-        <strong>
-
-          🎓 {{ employee.education }}
-
-        </strong>
-
-        <span>
-
-          {{ employee.qualification }}
-
-        </span>
-
-        <small>
-
-          Year Of Passing {{ employee.passingYear }}
-
-        </small>
-
-      </div>
-
-    </div>
-
-    <!-- HOBBIES -->
-
-    <div class="card">
-
-      <div class="card-header">
-
-        <h2>Hobbies</h2>
-
-        <button class="menu-btn">
-          ⋮
-        </button>
-
-      </div>
-
-      <ul class="hobby-list">
-
-        <li *ngFor="let hobby of getHobbies()">
-          {{ hobby }}
-        </li>
-
-      </ul>
-
-    </div>
-
-  </div>
-
+  </form>
 </div>
-
-<ng-template #loadingTemplate>
-
-  <div style="padding:40px;text-align:center">
-
-    Loading Social Profile...
-
-  </div>
-
-</ng-template>
