@@ -258,7 +258,20 @@ export class SpaceService {
   getSpaceMembers(spaceId: number): Observable<SpaceMemberResponse[]> {
     return this.http.get<SpaceMemberResponse[]>(`${this.baseUrl}/${spaceId}/members`);
   }
-
+searchUsersByName(name: string): Observable<SpaceMemberResponse[]> {
+  return this.http.post<SpaceMemberResponse[]>(
+    `${this.apiurl}/searchByName`,
+    null,
+    { params: { name } }
+  );
+}
+searchUsersByEmail(email: string): Observable<SpaceMemberResponse[]> {
+  return this.http.post<SpaceMemberResponse[]>(
+    `${this.apiurl}/searchByEmail`,
+    null,
+    { params: { email } }
+  );
+}
   // Add a member to a space
   addSpaceMember(spaceId: number, memberData: AddSpaceMemberRequest): Observable<SpaceMemberResponse> {
     return this.http.post<SpaceMemberResponse>(`${this.baseUrl}/${spaceId}/add-member`, memberData);

@@ -16,6 +16,8 @@ import {
   HttpClient
 } from '@angular/common/http';
 
+import { catchError, forkJoin, of } from 'rxjs';
+
 import {
   SpaceService
 } from 'src/app/core/services/Ticket/space.service';
@@ -94,6 +96,10 @@ availableUsers: SpaceMemberResponse[] = [];
 updatingSpaceMemberIds: number[] = [];
 selectedCreateMemberIds: number[] = [];
 loadingAllMembers = false;
+memberSearchQuery = '';
+memberSearchResults: SpaceMemberResponse[] = [];
+searchingMembers = false;
+private memberSearchRequestId = 0;
   expandedBoardId: number | null = null;
   loadingSprints = false;
   boardSprints: { [boardId: number]: SprintResponse[] } = {};
@@ -144,6 +150,7 @@ openCreateSpace(): void {
   this.newSpaceDescription = '';
 
   this.selectedCreateMemberIds = [];
+  this.resetMemberSearch();
 
   this.openMenuId = null;
   this.openBoardMenuId = null;
@@ -199,7 +206,7 @@ removeCreateSpaceMember(userId: number): void {
   );
 }
 get availableCreateMembers(): SpaceMemberResponse[] {
-  return this.allMembers.filter(
+  return this.getMemberSearchPool().filter(
     member => !this.selectedCreateMemberIds.includes(member.userId)
   );
 }
@@ -215,7 +222,53 @@ get availableSpaceMembers(): SpaceMemberResponse[] {
       .map(member => member.userId)
   );
 
-  return this.allMembers.filter(member => !assignedIds.has(member.userId));
+  return this.getMemberSearchPool().filter(member => !assignedIds.has(member.userId));
+}
+
+searchMembers(query: string): void {
+  this.memberSearchQuery = query;
+  const trimmedQuery = query.trim();
+  const requestId = ++this.memberSearchRequestId;
+
+  if (!trimmedQuery) {
+    this.memberSearchResults = [];
+    this.searchingMembers = false;
+    return;
+  }
+
+  this.memberSearchResults = [];
+  this.searchingMembers = true;
+
+  forkJoin({
+    byName: this.spaceService.searchUsersByName(trimmedQuery).pipe(catchError(() => of([]))),
+    byEmail: this.spaceService.searchUsersByEmail(trimmedQuery).pipe(catchError(() => of([])))
+  }).subscribe(({ byName, byEmail }) => {
+    if (requestId !== this.memberSearchRequestId) return;
+
+    const members = this.normalizeMembers([...byName, ...byEmail]);
+    this.memberSearchResults = Array.from(
+      new Map(members.map(member => [member.userId, member])).values()
+    );
+    this.searchingMembers = false;
+  });
+}
+
+private getMemberSearchPool(): SpaceMemberResponse[] {
+  return this.memberSearchQuery.trim() ? this.memberSearchResults : this.allMembers;
+}
+
+private normalizeMembers(members: SpaceMemberResponse[]): SpaceMemberResponse[] {
+  return (members || []).map(member => {
+    const memberWithId = member as SpaceMemberResponse & { id?: number };
+    return { ...member, userId: Number(member.userId ?? memberWithId.id) };
+  }).filter(member => Number.isFinite(member.userId));
+}
+
+private resetMemberSearch(): void {
+  this.memberSearchRequestId++;
+  this.memberSearchQuery = '';
+  this.memberSearchResults = [];
+  this.searchingMembers = false;
 }
 
 get assignedSpaceMembers(): SpaceMemberResponse[] {
@@ -1048,6 +1101,7 @@ openMembersPopup(
 
   event.stopPropagation();
 
+  this.resetMemberSearch();
   this.selectedMembersSpace = space;
   this.showMembersPopup = true;
 
@@ -1057,6 +1111,7 @@ openMembersPopup(
 closeMembersPopup(): void {
   this.showMembersPopup = false;
   this.selectedMembersSpace = null;
+  this.resetMemberSearch();
 }
 getNextSpaceColor(): string {
   return COLOR_PALETTE[

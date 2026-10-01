@@ -762,6 +762,14 @@
       </div>
 
       <div class="edit-modal-body">
+        <input
+          type="search"
+          class="member-search-input"
+          aria-label="Search people by name or email"
+          placeholder="Search by name or email"
+          [(ngModel)]="memberSearchQuery"
+          (ngModelChange)="searchMembers($event)"
+        />
         <div class="create-members-container">
           <div class="loading-members" *ngIf="loadingAllMembers || loadingMembers[selectedMembersSpace.id]">
             Loading members...
@@ -788,7 +796,7 @@
                   <span class="member-name">{{ getMemberDisplayName(member) }}</span>
                 </div>
                 <p class="member-list-empty" *ngIf="availableSpaceMembers.length === 0">
-                  {{ allMembers.length ? 'Everyone is in this space' : 'No people available' }}
+                  {{ searchingMembers ? 'Searching...' : memberSearchQuery.trim() ? 'No matching people' : allMembers.length ? 'Everyone is in this space' : 'No people available' }}
                 </p>
               </div>
             </div>
@@ -894,6 +902,15 @@
         Add Members
       </label>
 
+      <input
+        type="search"
+        class="member-search-input"
+        aria-label="Search people by name or email"
+        placeholder="Search by name or email"
+        [(ngModel)]="memberSearchQuery"
+        (ngModelChange)="searchMembers($event)"
+      />
+
       <div class="create-members-container">
 
         <!-- Loading -->
@@ -910,7 +927,8 @@
           class="no-members"
           *ngIf="
             !loadingAllMembers &&
-            allMembers.length === 0
+            allMembers.length === 0 &&
+            !memberSearchQuery.trim()
           "
         >
           No members available.
@@ -922,7 +940,7 @@
           class="create-member-columns"
           *ngIf="
             !loadingAllMembers &&
-            allMembers.length > 0
+            (allMembers.length > 0 || memberSearchQuery.trim())
           "
         >
           <div class="create-member-column" role="group" aria-labelledby="people-heading">
@@ -946,7 +964,7 @@
                 <span class="member-name">{{ getMemberDisplayName(member) }}</span>
               </div>
               <p class="member-list-empty" *ngIf="availableCreateMembers.length === 0">
-                Everyone is assigned
+                {{ searchingMembers ? 'Searching...' : memberSearchQuery.trim() ? 'No matching people' : 'Everyone is assigned' }}
               </p>
             </div>
           </div>
