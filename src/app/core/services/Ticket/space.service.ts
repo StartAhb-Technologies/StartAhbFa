@@ -219,6 +219,8 @@ export class SpaceService {
 
   private baseUrl = 'http://localhost:8083/ticket-tasks/spaces';
 
+  private apiurl = 'http://localhost:8083/ticket-tasks/users';
+
   constructor(private http: HttpClient) {}
 
   // =========================================================
@@ -249,24 +251,28 @@ export class SpaceService {
   deleteSpace(spaceId: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${spaceId}`);
   }
-
-  // =========================================================
-  // MEMBERS
-  // =========================================================
-
-  getMembers(spaceId: number): Observable<SpaceMemberResponse[]> {
+  // Get members of a specific space
+  getAllMembers(): Observable<SpaceMemberResponse[]> {
+    return this.http.get<SpaceMemberResponse[]>(`${this.apiurl}`);
+  }
+  getSpaceMembers(spaceId: number): Observable<SpaceMemberResponse[]> {
     return this.http.get<SpaceMemberResponse[]>(`${this.baseUrl}/${spaceId}/members`);
   }
 
-  addMember(spaceId: number, userId: number): Observable<SpaceMemberResponse> {
-    const request: AddSpaceMemberRequest = { userId: userId };
-    return this.http.post<SpaceMemberResponse>(`${this.baseUrl}/${spaceId}/members`, request);
+  // Add a member to a space
+  addSpaceMember(spaceId: number, memberData: AddSpaceMemberRequest): Observable<SpaceMemberResponse> {
+    return this.http.post<SpaceMemberResponse>(`${this.baseUrl}/${spaceId}/add-member`, memberData);
   }
 
-  removeMember(spaceId: number, userId: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${spaceId}/members/${userId}`);
+  // Remove a member from a space
+  removeSpaceMember(spaceId: number, memberId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${spaceId}/members/${memberId}`);
   }
 
+  // Assign task using AI suggestion
+  // assignWithAI(taskId: number): Observable<any> {
+  //   return this.http.post<any>(`${this.baseUrl}/tasks/${taskId}/assign-ai`, {});
+  // }
   // =========================================================
   // BOARDS
   // =========================================================

@@ -36,7 +36,7 @@ export interface SpaceResponse {
   icon: string;
   color: string;
   projectCount: number;   // now a real count from the backend, not demo data
-  memberCount: number;    // now a real count from the backend, not demo data
+  count: number;    // total members in the space
   createdBy?: number;
   updatedName?: string;
   updatedDescription?: string;
@@ -52,7 +52,7 @@ export interface CreateSpaceRequest {
   color?: string;
 }
 
-// ===================== MEMBER MANAGEMENT (NEW) =====================
+// ===================== Assignees (NEW) =====================
 
 export interface SpaceMemberResponse {
   userId: number;
@@ -65,6 +65,7 @@ export interface SpaceMemberResponse {
 
 export interface AddSpaceMemberRequest {
   userId: number;
+  role: string;        // "OWNER" | "MEMBER"
 }
 export interface CreatedSprintRequest {
   spaceName : string;

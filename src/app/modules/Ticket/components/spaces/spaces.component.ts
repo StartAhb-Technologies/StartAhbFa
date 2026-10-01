@@ -21,6 +21,7 @@ import {
 } from 'src/app/core/services/Ticket/space.service';
 
 import {
+  SpaceMemberResponse,
   SpaceResponse,SprintResponse
 } from 'src/app/models/Space.model';
 
@@ -54,11 +55,14 @@ export class SpacesComponent implements OnInit {
 
   spaces: SpaceResponse[] = [];
   loading = false;
+  spaceMembers: { [spaceId: number]: SpaceMemberResponse[] } = {};
+loadingMembers: { [spaceId: number]: boolean } = {};
 
   showCreateForm = false;
   newSpaceName = '';
   newSpaceDescription = '';
   showEditSpaceForm = false;
+  
 
 editSpaceId: number | null = null;
 editSpaceName = '';
@@ -83,7 +87,13 @@ editingSprint: SprintResponse | null = null;
 editBoardId: number | null = null;
 editBoardName = '';
 editBoardKey = '';
-
+showMembersPopup = false;
+selectedMembersSpace: SpaceResponse | null = null;
+allMembers: SpaceMemberResponse[] = [];
+availableUsers: SpaceMemberResponse[] = [];
+updatingSpaceMemberIds: number[] = [];
+selectedCreateMemberIds: number[] = [];
+loadingAllMembers = false;
   expandedBoardId: number | null = null;
   loadingSprints = false;
   boardSprints: { [boardId: number]: SprintResponse[] } = {};
@@ -107,65 +117,334 @@ spaceMessageType: 'success' | 'error' = 'success';
     this.openBoardMenuId = null;
     this.openSprintMenuId = null;
   }
+loadSpaces(): void {
+  this.loading = true;
 
-  loadSpaces(): void {
-    this.loading = true;
-    this.spaceService.getAllSpaces().subscribe({
-      next: (spaces: SpaceResponse[]) => {
-        this.spaces = spaces || [];
-        this.loading = false;
-      },
-      error: (err: any) => {
-        console.error('Error loading spaces:', err);
-        this.loading = false;
-      }
-    });
+  this.spaceService.getAllSpaces().subscribe({
+    next: (spaces: SpaceResponse[]) => {
+
+      this.spaces = spaces || [];
+      this.loading = false;
+
+      // Load members for every space
+      this.spaces.forEach((space: SpaceResponse) => {
+        this.loadSpaceMembers(space.id);
+      });
+    },
+
+    error: (err: any) => {
+      console.error('Error loading spaces:', err);
+      this.loading = false;
+    }
+  });
+}
+openCreateSpace(): void {
+
+  this.newSpaceName = '';
+  this.newSpaceDescription = '';
+
+  this.selectedCreateMemberIds = [];
+
+  this.openMenuId = null;
+  this.openBoardMenuId = null;
+  this.openSprintMenuId = null;
+
+  this.loadAllMembers();
+
+  this.showCreateForm = true;
+}
+loadAllMembers(): void {
+
+  this.loadingAllMembers = true;
+
+  // Use the service that contains getAllMembers()
+  this.spaceService.getAllMembers().subscribe({
+
+    next: (members: SpaceMemberResponse[]) => {
+
+      this.allMembers = (members || []).map(member => {
+        const memberWithId = member as SpaceMemberResponse & { id?: number };
+        return {
+          ...member,
+            userId: Number(member.userId ?? memberWithId.id)
+        };
+      }).filter(member => Number.isFinite(member.userId));
+
+      this.loadingAllMembers = false;
+
+      console.log('All members:', this.allMembers);
+    },
+
+    error: (err: any) => {
+
+      console.error(
+        'Error loading all members:',
+        err
+      );
+
+      this.allMembers = [];
+      this.loadingAllMembers = false;
+    }
+  });
+}
+assignCreateSpaceMember(userId: number): void {
+  if (!this.selectedCreateMemberIds.includes(userId)) {
+    this.selectedCreateMemberIds = [...this.selectedCreateMemberIds, userId];
+  }
+}
+
+removeCreateSpaceMember(userId: number): void {
+  this.selectedCreateMemberIds = this.selectedCreateMemberIds.filter(
+    selectedId => selectedId !== userId
+  );
+}
+get availableCreateMembers(): SpaceMemberResponse[] {
+  return this.allMembers.filter(
+    member => !this.selectedCreateMemberIds.includes(member.userId)
+  );
+}
+
+get assignedCreateMembers(): SpaceMemberResponse[] {
+  return this.allMembers.filter(
+    member => this.selectedCreateMemberIds.includes(member.userId)
+  );
+}
+get availableSpaceMembers(): SpaceMemberResponse[] {
+  const assignedIds = new Set(
+    this.getSpaceMemberList(this.selectedMembersSpace?.id ?? -1)
+      .map(member => member.userId)
+  );
+
+  return this.allMembers.filter(member => !assignedIds.has(member.userId));
+}
+
+get assignedSpaceMembers(): SpaceMemberResponse[] {
+  return this.getSpaceMemberList(this.selectedMembersSpace?.id ?? -1);
+}
+
+addSpaceMember(member: SpaceMemberResponse): void {
+  const space = this.selectedMembersSpace;
+  if (!space || this.updatingSpaceMemberIds.includes(member.userId)) return;
+  if (this.getSpaceMemberList(space.id).some(item => item.userId === member.userId)) return;
+
+  this.updatingSpaceMemberIds = [...this.updatingSpaceMemberIds, member.userId];
+  this.spaceService.addSpaceMember(space.id, {
+    userId: member.userId,
+    role: 'MEMBER'
+  }).subscribe({
+    next: (addedMember: SpaceMemberResponse) => {
+      this.spaceMembers[space.id] = [
+        ...this.getSpaceMemberList(space.id),
+        { ...member, ...addedMember, userId: addedMember?.userId ?? member.userId }
+      ];
+      this.updateSpaceMemberCount(space.id);
+      this.finishSpaceMemberUpdate(member.userId);
+    },
+    error: (err: any) => {
+      console.error('Error adding space member:', err);
+      this.finishSpaceMemberUpdate(member.userId);
+      alert(err?.error?.message || 'Could not add member to space.');
+    }
+  });
+}
+
+removeSpaceMember(member: SpaceMemberResponse): void {
+  const space = this.selectedMembersSpace;
+  if (!space || this.updatingSpaceMemberIds.includes(member.userId)) return;
+
+  this.updatingSpaceMemberIds = [...this.updatingSpaceMemberIds, member.userId];
+  this.spaceService.removeSpaceMember(space.id, member.userId).subscribe({
+    next: () => {
+      this.spaceMembers[space.id] = this.getSpaceMemberList(space.id)
+        .filter(item => item.userId !== member.userId);
+      this.updateSpaceMemberCount(space.id);
+      this.finishSpaceMemberUpdate(member.userId);
+    },
+    error: (err: any) => {
+      console.error('Error removing space member:', err);
+      this.finishSpaceMemberUpdate(member.userId);
+      alert(err?.error?.message || 'Could not remove member from space.');
+    }
+  });
+}
+
+private finishSpaceMemberUpdate(userId: number): void {
+  this.updatingSpaceMemberIds = this.updatingSpaceMemberIds
+    .filter(id => id !== userId);
+}
+
+private updateSpaceMemberCount(spaceId: number): void {
+  const count = this.getSpaceMemberList(spaceId).length;
+  this.spaces = this.spaces.map(space =>
+    space.id === spaceId ? { ...space, count } : space
+  );
+}
+loadSpaceMembers(spaceId: number): void {
+
+  this.loadingMembers[spaceId] = true;
+
+  this.spaceService.getSpaceMembers(spaceId).subscribe({
+    next: (members: SpaceMemberResponse[]) => {
+
+      this.spaceMembers[spaceId] = (members || []).map(member => {
+        const memberWithId = member as SpaceMemberResponse & { id?: number };
+        return {
+          ...member,
+          userId: Number(member.userId ?? memberWithId.id)
+        };
+      }).filter(member => Number.isFinite(member.userId));
+
+      this.loadingMembers[spaceId] = false;
+
+      console.log(
+        `Members for space ${spaceId}:`,
+        this.spaceMembers[spaceId]
+      );
+    },
+
+    error: (err: any) => {
+
+      console.error(
+        `Error loading members for space ${spaceId}:`,
+        err
+      );
+
+      this.spaceMembers[spaceId] = [];
+      this.loadingMembers[spaceId] = false;
+    }
+  });
+}
+getSpaceMemberList(spaceId: number): SpaceMemberResponse[] {
+  return this.spaceMembers[spaceId] || [];
+}
+getMemberDisplayName(member: SpaceMemberResponse): string {
+
+  const m = member as any;
+
+  return (
+    m.firstName?.trim() + ' ' + m.lastName?.trim()
+  );
+}
+getMemberInitial(member: SpaceMemberResponse): string {
+
+  const name = this.getMemberDisplayName(member);
+
+  return name.charAt(0).toUpperCase();
+}
+getMemberAvatarColor(member: SpaceMemberResponse): string {
+
+  const name = this.getMemberDisplayName(member);
+
+  let hash = 0;
+
+  for (let i = 0; i < name.length; i++) {
+    hash =
+      name.charCodeAt(i) +
+      ((hash << 5) - hash);
   }
 
-  submitCreateSpace(): void {
+  return COLOR_PALETTE[
+    Math.abs(hash) % COLOR_PALETTE.length
+  ];
+}
+
+// submitCreateSpace(): void {
+//   const name = this.newSpaceName.trim();
+//   const description = this.newSpaceDescription.trim();
+
+//   if (!name) {
+//     alert('Please enter a space name.');
+//     return;
+//   }
+
+//   // Create request according to SpaceService
+//   const spaceData = {
+//     updatedName: name,
+//     updatedDescription: description,
+//     icon: name.charAt(0).toUpperCase(),
+//     color: this.getNextSpaceColor()
+//   };
+
+//   console.log('Creating space:', spaceData);
+
+//   this.spaceService.createSpace(spaceData).subscribe({
+//     next: (createdSpace: SpaceResponse) => {
+
+//       console.log('Space created successfully:', createdSpace);
+
+//       // Close create-space form
+//       this.showCreateForm = false;
+
+//       // Clear form
+//       this.newSpaceName = '';
+//       this.newSpaceDescription = '';
+
+//       // Reload spaces from backend
+//       this.loadSpaces();
+//     },
+
+//     error: (err: any) => {
+//       console.error('Error creating space:', err);
+//       alert('Failed to create space.');
+//     }
+//   });
+// }
+// Ensure this property exists to hold selected IDs from checkboxes
+//selectedCreateMemberIds: number[] = [];
+
+// Method called when checkboxes are toggled
+onMemberCheckboxChange(userId: number, event: any): void {
+  if (event.target.checked) {
+    if (!this.selectedCreateMemberIds.includes(userId)) {
+      this.selectedCreateMemberIds.push(userId);
+    }
+  } else {
+    this.selectedCreateMemberIds = this.selectedCreateMemberIds.filter(id => id !== userId);
+  }
+}
+submitCreateSpace(): void {
   const name = this.newSpaceName.trim();
+  const description = this.newSpaceDescription.trim();
 
   if (!name) {
     alert('Please enter a space name.');
     return;
   }
 
-  const description = this.newSpaceDescription.trim();
-
-  const color =
-    COLOR_PALETTE[
-      this.spaces.length % COLOR_PALETTE.length
-    ];
-
+  // Include memberIds in the payload sent to the backend
   const spaceData = {
     updatedName: name,
-    updatedDescription: description || undefined,
+    updatedDescription: description,
     icon: name.charAt(0).toUpperCase(),
-    color: color
+    color: this.getNextSpaceColor(),
+    memberIds: this.selectedCreateMemberIds // <--- Add this line
   };
 
+  console.log('Creating space with members:', spaceData);
+
   this.spaceService.createSpace(spaceData).subscribe({
-
     next: (createdSpace: SpaceResponse) => {
+      console.log('Space created successfully:', createdSpace);
 
-      this.spaces = [
-        ...this.spaces,
-        createdSpace
-      ];
+      // Close create-space form
+      this.showCreateForm = false;
 
-      this.cancelCreateSpace();
+      // Clear form & selections
+      this.newSpaceName = '';
+      this.newSpaceDescription = '';
+      this.selectedCreateMemberIds = [];
+
+      // Reload spaces from backend
+      this.loadSpaces();
     },
 
     error: (err: any) => {
-      console.error('Create space error:', err);
-
-      alert(
-        err?.error?.message ||
-        'Could not create space'
-      );
+      console.error('Error creating space:', err);
+      alert('Failed to create space.');
     }
   });
 }
+
 
   cancelCreateSpace(): void {
     this.showCreateForm = false;
@@ -382,6 +661,7 @@ cancelEditSpace(): void {
       next: (createdBoard: BoardResponse) => {
         this.spaceBoards = [...this.spaceBoards, createdBoard];
         this.cancelCreateBoard();
+        this.loadSpaces();
       },
       error: (err: any) => {
         console.error('Create board error:', err);
@@ -744,17 +1024,7 @@ findBoardIdForSprint(
     this.showSpaceMessage = false;
   }, 3000);
 }
-openCreateSpace(): void {
 
-  this.newSpaceName = '';
-  this.newSpaceDescription = '';
-
-  this.openMenuId = null;
-  this.openBoardMenuId = null;
-  this.openSprintMenuId = null;
-
-  this.showCreateForm = true;
-}
 openCreateBoard(): void {
 
   if (!this.selectedSpace) {
@@ -770,5 +1040,27 @@ openCreateBoard(): void {
   this.openSprintMenuId = null;
 
   this.showCreateBoardForm = true;
+}
+openMembersPopup(
+  event: Event,
+  space: SpaceResponse
+): void {
+
+  event.stopPropagation();
+
+  this.selectedMembersSpace = space;
+  this.showMembersPopup = true;
+
+  this.loadAllMembers();
+  this.loadSpaceMembers(space.id);
+}
+closeMembersPopup(): void {
+  this.showMembersPopup = false;
+  this.selectedMembersSpace = null;
+}
+getNextSpaceColor(): string {
+  return COLOR_PALETTE[
+    this.spaces.length % COLOR_PALETTE.length
+  ];
 }
 }

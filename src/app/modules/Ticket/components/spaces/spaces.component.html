@@ -78,11 +78,11 @@
             </h3>
 
             <p class="space-meta">
-
               {{ space.projectCount || 0 }}
-
               board{{ space.projectCount !== 1 ? 's' : '' }}
-
+              <span class="space-meta-divider">·</span>
+              {{ space.count || 0 }}
+              member{{ space.count !== 1 ? 's' : '' }}
             </p>
 
           </div>
@@ -152,15 +152,56 @@
         </div>
 
       </div>
-
+    
 
 
       <!-- SPACE DESCRIPTION -->
       <p class="space-description">
         {{ space.updatedDescription }}
       </p>
+      
+<!-- SPACE MEMBERS -->
+<div
+  class="space-members"
+  role="button"
+  tabindex="0"
+  [attr.aria-label]="getSpaceMemberList(space.id).length === 0 ? 'Add members to space' : 'Manage space members'"
+  [title]="getSpaceMemberList(space.id).length === 0 ? 'Add members' : 'Manage members'"
+  (click)="openMembersPopup($event, space)"
+  (keydown.enter)="openMembersPopup($event, space)"
+  (keydown.space)="$event.preventDefault(); openMembersPopup($event, space)"
+>
 
+  <i
+    class="material-icons empty-space-members-icon"
+    *ngIf="getSpaceMemberList(space.id).length === 0"
+    aria-hidden="true"
+    title="Add members"
+  >
+    person_add
+  </i>
 
+  <div
+    class="member-avatar"
+    *ngFor="
+      let member of getSpaceMemberList(space.id).slice(0, 4)
+    "
+    [style.background-color]="getMemberAvatarColor(member)"
+    [title]="getMemberDisplayName(member)"
+  >
+    {{ getMemberInitial(member) }}
+  </div>
+
+  <!-- More members -->
+  <div
+    class="member-more"
+    *ngIf="getSpaceMemberList(space.id).length > 4"
+    title="View all members"
+  >
+    +{{ getSpaceMemberList(space.id).length - 4 }}
+  </div>
+
+</div>
       <!-- VIEW SPACE -->
       <div class="view-link">
 
@@ -691,103 +732,290 @@
 
 
   <!-- =========================================================
-       CREATE SPACE MODAL
+       MANAGE SPACE MEMBERS POPUP
        ========================================================= -->
   <div
     class="edit-modal-overlay"
-    *ngIf="showCreateForm"
-    (click)="cancelCreateSpace()">
-
-
+    *ngIf="showMembersPopup && selectedMembersSpace"
+    (click)="closeMembersPopup()"
+  >
     <div
-      class="edit-modal"
-      (click)="$event.stopPropagation()">
-
-
-      <!-- MODAL HEADER -->
+      class="edit-modal members-popup"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="manage-members-title"
+      (click)="$event.stopPropagation()"
+    >
       <div class="edit-modal-header">
-
-        <h3>
-          Create Space
-        </h3>
-
-
+        <div>
+          <h3 id="manage-members-title">Manage members</h3>
+          <p class="members-popup-space-name">{{ selectedMembersSpace.updatedName || selectedMembersSpace.name }}</p>
+        </div>
         <button
           type="button"
           class="modal-close-btn"
-          (click)="cancelCreateSpace()">
-
-          <i class="material-icons">
-            close
-          </i>
-
+          aria-label="Close member management"
+          (click)="closeMembersPopup()"
+        >
+          <i class="material-icons">close</i>
         </button>
-
       </div>
 
-
-
-      <!-- MODAL BODY -->
       <div class="edit-modal-body">
+        <div class="create-members-container">
+          <div class="loading-members" *ngIf="loadingAllMembers || loadingMembers[selectedMembersSpace.id]">
+            Loading members...
+          </div>
+          <div
+            class="create-member-columns"
+            *ngIf="!loadingAllMembers && !loadingMembers[selectedMembersSpace.id]"
+          >
+            <div class="create-member-column" role="group" aria-labelledby="manage-people-heading">
+              <h4 id="manage-people-heading" class="create-member-heading">People</h4>
+              <div class="create-member-list">
+                <div
+                  class="create-member-item"
+                  *ngFor="let member of availableSpaceMembers"
+                  role="button"
+                  tabindex="0"
+                  (click)="addSpaceMember(member)"
+                  (keydown.enter)="addSpaceMember(member)"
+                  (keydown.space)="$event.preventDefault(); addSpaceMember(member)"
+                >
+                  <div class="member-avatar small" [style.background-color]="getMemberAvatarColor(member)">
+                    {{ getMemberInitial(member) }}
+                  </div>
+                  <span class="member-name">{{ getMemberDisplayName(member) }}</span>
+                </div>
+                <p class="member-list-empty" *ngIf="availableSpaceMembers.length === 0">
+                  {{ allMembers.length ? 'Everyone is in this space' : 'No people available' }}
+                </p>
+              </div>
+            </div>
 
-        <label>
-          Name
-        </label>
-
-
-        <input
-          type="text"
-          [(ngModel)]="newSpaceName"
-          placeholder="Enter space name"
-          (keyup.enter)="submitCreateSpace()" />
-
-
-        <label>
-          Description
-        </label>
-
-
-        <input
-          type="text"
-          [(ngModel)]="newSpaceDescription"
-          placeholder="What is this space for?"
-          (keyup.enter)="submitCreateSpace()" />
-
+            <div class="create-member-column" role="group" aria-labelledby="manage-assignees-heading">
+              <h4 id="manage-assignees-heading" class="create-member-heading">
+                Assignees <span>{{ assignedSpaceMembers.length }}</span>
+              </h4>
+              <div class="create-member-list">
+                <div class="assigned-member-item" *ngFor="let member of assignedSpaceMembers">
+                  <div class="member-avatar small" [style.background-color]="getMemberAvatarColor(member)">
+                    {{ getMemberInitial(member) }}
+                  </div>
+                  <span class="member-name">{{ getMemberDisplayName(member) }}</span>
+                  <button
+                    type="button"
+                    class="remove-member-btn"
+                    [disabled]="updatingSpaceMemberIds.includes(member.userId)"
+                    [attr.aria-label]="'Remove ' + getMemberDisplayName(member) + ' from space'"
+                    title="Remove from space"
+                    (click)="removeSpaceMember(member)"
+                  >
+                    <i class="material-icons">close</i>
+                  </button>
+                </div>
+                <p class="member-list-empty" *ngIf="assignedSpaceMembers.length === 0">
+                  No members yet
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-
-
-      <!-- MODAL FOOTER -->
       <div class="edit-modal-actions">
+        <button type="button" class="btn-text" (click)="closeMembersPopup()">Done</button>
+      </div>
+    </div>
+  </div>
 
-        <button
-          type="button"
-          class="btn-text"
-          (click)="cancelCreateSpace()">
+  <!-- =========================================================
+       CREATE SPACE MODAL
+       ========================================================= -->
+<div
+  class="edit-modal-overlay"
+  *ngIf="showCreateForm"
+  (click)="cancelCreateSpace()"
+>
+  <div
+    class="edit-modal"
+    (click)="$event.stopPropagation()"
+  >
 
-          Cancel
+    <!-- MODAL HEADER -->
+    <div class="edit-modal-header">
 
-        </button>
+      <h3>
+        Create Space
+      </h3>
+
+      <button
+        type="button"
+        class="modal-close-btn"
+        (click)="cancelCreateSpace()"
+      >
+        <i class="material-icons">
+          close
+        </i>
+      </button>
+
+    </div>
 
 
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="submitCreateSpace()">
+    <!-- MODAL BODY -->
+    <div class="edit-modal-body">
 
-          <i class="material-icons">
-            add
-          </i>
+      <label>
+        Name
+      </label>
 
-          Create
+      <input
+        type="text"
+        [(ngModel)]="newSpaceName"
+        placeholder="Enter space name"
+        (keyup.enter)="submitCreateSpace()"
+      />
 
-        </button>
+
+      <label>
+        Description
+      </label>
+
+      <input
+        type="text"
+        [(ngModel)]="newSpaceDescription"
+        placeholder="What is this space for?"
+        (keyup.enter)="submitCreateSpace()"
+      />
+
+
+      <!-- ADD MEMBERS -->
+      <label class="members-label">
+        Add Members
+      </label>
+
+      <div class="create-members-container">
+
+        <!-- Loading -->
+        <div
+          class="loading-members"
+          *ngIf="loadingAllMembers"
+        >
+          Loading members...
+        </div>
+
+
+        <!-- No members -->
+        <div
+          class="no-members"
+          *ngIf="
+            !loadingAllMembers &&
+            allMembers.length === 0
+          "
+        >
+          No members available.
+        </div>
+
+
+        <!-- People and assignees -->
+        <div
+          class="create-member-columns"
+          *ngIf="
+            !loadingAllMembers &&
+            allMembers.length > 0
+          "
+        >
+          <div class="create-member-column" role="group" aria-labelledby="people-heading">
+            <h4 id="people-heading" class="create-member-heading">People</h4>
+            <div class="create-member-list">
+              <div
+                class="create-member-item"
+                *ngFor="let member of availableCreateMembers"
+                role="button"
+                tabindex="0"
+                (click)="assignCreateSpaceMember(member.userId)"
+                (keydown.enter)="assignCreateSpaceMember(member.userId)"
+                (keydown.space)="$event.preventDefault(); assignCreateSpaceMember(member.userId)"
+              >
+                <div
+                  class="member-avatar small"
+                  [style.background-color]="getMemberAvatarColor(member)"
+                >
+                  {{ getMemberInitial(member) }}
+                </div>
+                <span class="member-name">{{ getMemberDisplayName(member) }}</span>
+              </div>
+              <p class="member-list-empty" *ngIf="availableCreateMembers.length === 0">
+                Everyone is assigned
+              </p>
+            </div>
+          </div>
+
+          <div class="create-member-column" role="group" aria-labelledby="assignees-heading">
+            <h4 id="assignees-heading" class="create-member-heading">
+              Assignees <span>{{ assignedCreateMembers.length }}</span>
+            </h4>
+            <div class="create-member-list">
+              <div
+                class="assigned-member-item"
+                *ngFor="let member of assignedCreateMembers"
+              >
+                <div
+                  class="member-avatar small"
+                  [style.background-color]="getMemberAvatarColor(member)"
+                >
+                  {{ getMemberInitial(member) }}
+                </div>
+                <span class="member-name">{{ getMemberDisplayName(member) }}</span>
+                <button
+                  type="button"
+                  class="remove-member-btn"
+                  [attr.aria-label]="'Remove ' + getMemberDisplayName(member) + ' from assignees'"
+                  title="Remove from assignees"
+                  (click)="removeCreateSpaceMember(member.userId)"
+                >
+                  <i class="material-icons">close</i>
+                </button>
+              </div>
+              <p class="member-list-empty" *ngIf="assignedCreateMembers.length === 0">
+                No assignees yet
+              </p>
+            </div>
+          </div>
+        </div>
 
       </div>
 
     </div>
 
+
+    <!-- MODAL FOOTER -->
+    <div class="edit-modal-actions">
+
+      <button
+        type="button"
+        class="btn-text"
+        (click)="cancelCreateSpace()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="submitCreateSpace()"
+      >
+        <i class="material-icons">
+          add
+        </i>
+
+        Create
+      </button>
+
+    </div>
+
   </div>
+</div>
 
 
 
@@ -855,9 +1083,6 @@
           (keyup.enter)="saveEditSpace()" />
 
       </div>
-
-
-
       <!-- FOOTER -->
       <div class="edit-modal-actions">
 
