@@ -1,18 +1,10 @@
-// professional-information.component.ts (Fixed)
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormGroup, ReactiveFormsModule, Validators, FormBuilder } from '@angular/forms';
 import { Subscription, Observable } from 'rxjs';
-import { 
-  ProfessionalInformationService, 
-  WorkExperienceRequest,
-  WorkExperienceResponse,
-  EmployeeEducationRequest,
-  EmployeeEducationResponse,
-  EmployeeCardRequest
-} from 'src/app/core/services/professional-information.service';
-
+import { ProfessionalInformationService} from 'src/app/core/services/Onboarding-Hr/professional-information.service';
+import { WorkExperienceRequest,WorkExperienceResponse,EmployeeEducationRequest,EmployeeEducationResponse } from 'src/app/models/HR_Models/professional-information.model';
 @Component({
   selector: 'app-professional-information',
   standalone: true,
@@ -66,6 +58,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
       isFresher: [false],
       workExperiences: this.fb.array([]),
       education: this.fb.group({
+        college :['BJR Govt Engineering College',Validators.required],
         degree: ['B.Tech', Validators.required],
         field: ['Computer Science', Validators.required],
         year: [2026, Validators.required],
@@ -164,10 +157,6 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ============================================
-  // LOAD DATA FROM BACKEND - FIXED
-  // ============================================
-
   loadPhotoFromBackend(): void {
   const sub = this.professionalService.getPhoto(this.actualEmployeeId).subscribe({
     next: (blob) => {
@@ -178,16 +167,15 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
       reader.readAsDataURL(blob);
     },
     error: (error) => {
-      console.error('Error loading photo:', error);
       if (error.status === 404) {
         this.hasPhoto = false;
       }
     }
   });
   this.subscriptions.add(sub);
-}
+  }
 
-loadSignatureFromBackend(): void {
+  loadSignatureFromBackend(): void {
   const sub = this.professionalService.getSignature(this.actualEmployeeId).subscribe({
     next: (blob) => {
       const reader = new FileReader();
@@ -197,14 +185,13 @@ loadSignatureFromBackend(): void {
       reader.readAsDataURL(blob);
     },
     error: (error) => {
-      console.error('Error loading signature:', error);
       if (error.status === 404) {
         this.hasSignature = false;
       }
     }
   });
   this.subscriptions.add(sub);
-}
+  }
 
   loadProfessionalData(): void {
     this.isLoading = true;
@@ -236,7 +223,6 @@ loadSignatureFromBackend(): void {
         this.isLoading = false;
       },
       error: (error) => {
-        console.error('Error loading work experiences:', error);
         this.isLoading = false;
       }
     });
@@ -250,9 +236,6 @@ loadSignatureFromBackend(): void {
           this.populateEducation(education);
         }
       },
-      error: (error) => {
-        console.error('Error loading education:', error);
-      }
     });
     this.subscriptions.add(eduSub);
     const cardSub = this.professionalService.getEmployeeCard(this.actualEmployeeId).subscribe({
@@ -268,7 +251,7 @@ loadSignatureFromBackend(): void {
         }
       },
       error: (error) => {
-        console.error('Error loading employee card:', error);
+        
         if (error.status === 404) {
           this.hasPhoto = false;
           this.hasSignature = false;
@@ -323,16 +306,13 @@ loadSignatureFromBackend(): void {
 
   populateEducation(education: EmployeeEducationResponse): void {
     this.professionalForm.get('education')?.patchValue({
+      college:education.college,
       degree: education.degree,
       field: education.field,
       year: education.year,
       status: education.status || 'COMPLETED'
     });
   }
-
-  // ============================================
-  // SAVE METHODS
-  // ============================================
   
   saveProfessionalInformation(): void {
     const isFresher = this.professionalForm.get('isFresher')?.value;
@@ -404,7 +384,6 @@ loadSignatureFromBackend(): void {
 
       const sub = request$.subscribe({
         next: (response) => {
-          console.log(`✅ Work experience ${index + 1} saved:`, response);
           completed++;
           if (completed === total) {
             this.isSaving = false;
@@ -414,7 +393,6 @@ loadSignatureFromBackend(): void {
           }
         },
         error: (error) => {
-          console.error(`❌ Error saving work experience ${index + 1}:`, error);
           completed++;
           if (completed === total) {
             this.isSaving = false;
@@ -435,6 +413,7 @@ loadSignatureFromBackend(): void {
 
     const request: EmployeeEducationRequest = {
       employeeId: this.actualEmployeeId,
+      college: educationData.college,
       degree: educationData.degree,
       field: educationData.field,
       year: educationData.year,
@@ -454,15 +433,13 @@ loadSignatureFromBackend(): void {
 
     const sub = request$.subscribe({
       next: (response) => {
-        console.log('✅ Education saved:', response);
         this.existingEducation = response;
         this.isSaving = false;
         this.isEditing = false;
         this.professionalForm.disable({ emitEvent: false });
         this.loadProfessionalData();
       },
-      error: (error) => {
-        console.error('❌ Error saving education:', error);
+      error: () => {
         this.isSaving = false;
         alert('⚠️ Failed to save education');
       }
@@ -470,10 +447,6 @@ loadSignatureFromBackend(): void {
     this.subscriptions.add(sub);
   }
 
-  // ============================================
-  // WORK EXPERIENCE CRUD
-  // ============================================
-  
   addWorkExperience(): void {
     const isFresher = this.professionalForm.get('isFresher')?.value;
     if (!isFresher && this.isEditing) {
@@ -493,13 +466,11 @@ loadSignatureFromBackend(): void {
         this.isDeleting = true;
         const sub = this.professionalService.deleteWorkExperience(expId).subscribe({
           next: () => {
-            console.log('✅ Work experience deleted');
             this.workExperiences.removeAt(index);
             this.isDeleting = false;
             this.loadProfessionalData();
           },
-          error: (error) => {
-            console.error('❌ Error deleting work experience:', error);
+          error: () => {
             this.isDeleting = false;
             alert('⚠️ Failed to delete work experience');
           }
@@ -511,12 +482,7 @@ loadSignatureFromBackend(): void {
     }
   }
 
-  // ============================================
-  // TOGGLE EDIT/SAVE - FIXED
-  // ============================================
-  
   toggleEditSave(): void {
-    const isFresher = this.professionalForm.get('isFresher')?.value;
     
     if (this.professionalForm.disabled && !this.isEditing) {
       // Currently in view mode - switch to edit mode
@@ -555,13 +521,7 @@ loadSignatureFromBackend(): void {
     // Always keep isFresher enabled
     this.professionalForm.get('isFresher')?.enable({ emitEvent: false });
   }
-
-  // ============================================
-  // PHOTO AND SIGNATURE UPLOAD
-  // ============================================
-  
-  // Replace onProfilePhotoUpload with this
-onProfilePhotoUpload(event: Event): void {
+  onProfilePhotoUpload(event: Event): void {
   const input = event.target as HTMLInputElement;
   if (input.files && input.files.length > 0) {
     const file = input.files[0];
@@ -580,13 +540,11 @@ onProfilePhotoUpload(event: Event): void {
     
     const sub = this.professionalService.uploadPhoto(this.actualEmployeeId, file).subscribe({
       next: (response) => {
-        console.log('✅ Photo uploaded successfully:', response);
         this.hasPhoto = response.photo || false;
         this.loadPhotoFromBackend(); // ✅ Load from backend instead of local
         this.isSaving = false;
       },
       error: (error) => {
-        console.error('❌ Error uploading photo:', error);
         this.isSaving = false;
         alert('⚠️ Failed to upload photo');
       }
@@ -594,10 +552,8 @@ onProfilePhotoUpload(event: Event): void {
     this.subscriptions.add(sub);
   }
   input.value = '';
-}
-
-// Replace onSignatureUpload with this
-onSignatureUpload(event: Event): void {
+  }
+  onSignatureUpload(event: Event): void {
   const input = event.target as HTMLInputElement;
   if (input.files && input.files.length > 0) {
     const file = input.files[0];
@@ -616,13 +572,11 @@ onSignatureUpload(event: Event): void {
     
     const sub = this.professionalService.uploadSignature(this.actualEmployeeId, file).subscribe({
       next: (response) => {
-        console.log('✅ Signature uploaded successfully:', response);
         this.hasSignature = response.signature || false;
         this.loadSignatureFromBackend(); // ✅ Load from backend instead of local
         this.isSaving = false;
       },
       error: (error) => {
-        console.error('❌ Error uploading signature:', error);
         this.isSaving = false;
         alert('⚠️ Failed to upload signature');
       }
@@ -630,54 +584,45 @@ onSignatureUpload(event: Event): void {
     this.subscriptions.add(sub);
   }
   input.value = '';
-}
-// Replace removeProfilePhoto with this
-removeProfilePhoto(): void {
+  }
+  removeProfilePhoto(): void {
   if (!confirm('Are you sure you want to remove your profile photo?')) return;
   
   this.isDeleting = true;
   
   const sub = this.professionalService.deleteEmployeeCardPhoto(this.actualEmployeeId).subscribe({
     next: (response) => {
-      console.log('✅ Photo removed:', response);
       this.hasPhoto = false;
       this.employeeData.profilePhoto = '';
       this.isDeleting = false;
     },
     error: (error) => {
-      console.error('❌ Error removing photo:', error);
       this.isDeleting = false;
       alert('⚠️ Failed to remove photo');
     }
   });
   this.subscriptions.add(sub);
-}
+  }
 
 // Replace removeSignature with this
-removeSignature(): void {
+  removeSignature(): void {
   if (!confirm('Are you sure you want to remove your signature?')) return;
   
   this.isDeleting = true;
   
   const sub = this.professionalService.deleteEmployeeCardSignature(this.actualEmployeeId).subscribe({
     next: (response) => {
-      console.log('✅ Signature removed:', response);
       this.hasSignature = false;
       this.employeeData.signature = '';
       this.isDeleting = false;
     },
     error: (error) => {
-      console.error('❌ Error removing signature:', error);
       this.isDeleting = false;
       alert('⚠️ Failed to remove signature');
     }
   });
   this.subscriptions.add(sub);
-}
-
-  // ============================================
-  // HELPER METHODS
-  // ============================================
+  }
   
   toggleProfilePhoto(): void {
     this.employeeData.profilePhoto 
@@ -714,7 +659,6 @@ removeSignature(): void {
   }
 
   onEdit(): void {
-    console.log('✏️ Refresh button clicked');
     this.loadProfessionalData();
   }
 

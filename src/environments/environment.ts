@@ -27,10 +27,7 @@ export const environment = {
   courseModuleUrl: `${DEFAULT_BASE_URL}/api/course-modules`,
   lessonUrl: `${DEFAULT_BASE_URL}/api/lessons`,
 
-  // =========================
-  // Employee
-  // =========================
-  professionalInformationUrl: `${DEFAULT_BASE_URL}/api/employees`,
+  professionalInformationUrl : `${DEFAULT_BASE_URL}/api/professional`,
 
   // =========================
   // Onboarding
