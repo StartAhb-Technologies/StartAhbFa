@@ -24,7 +24,7 @@ import {
 } from '@angular/material/dialog';
 
 import { Router } from '@angular/router';
-
+import { firstValueFrom } from 'rxjs';
 import { UserDataService } from 'src/app/core/services/user-data.service';
 import { MeetingService } from 'src/app/core/services/meeting.service';
 import { MeetingDto } from 'src/app/models/MeetingDto.model';
@@ -198,12 +198,16 @@ export class JoinMeetingComponent
    private recordedChunks: Blob[] = [];
 
    private currentRecordingId: number | null = null;
+   private recordingStorageMode: 'DATABASE' | 'LOCAL' | null = null;
    private recordingStream: MediaStream | null = null;
 
    // Dynamic recording compositor. Supports Record->Share and Share->Record.
    private recordingCanvas: HTMLCanvasElement | null = null;
    private recordingCanvasContext: CanvasRenderingContext2D | null = null;
    private recordingAnimationFrame: number | null = null;
+   private recordingFrameRequest: number | null = null;
+   private recordingFrameVideo: HTMLVideoElement | null = null;
+   private recordingDrawTimer: number | null = null;
    private recordingCameraVideo: HTMLVideoElement | null = null;
    private recordingScreenVideo: HTMLVideoElement | null = null;
    private recordingScreenStream: MediaStream | null = null;
@@ -2221,14 +2225,21 @@ console.log(
 
   async toggleScreenShare(): Promise<void> {
 
+    /* =====================================================
+     * STOP SCREEN SHARE
+     * ===================================================== */
+
     if (this.isScreenSharing) {
 
       this.stopScreenSharing();
 
       return;
-
     }
 
+
+    /* =====================================================
+     * BROWSER SUPPORT
+     * ===================================================== */
 
     if (
       !navigator.mediaDevices ||
@@ -2240,21 +2251,89 @@ console.log(
       );
 
       return;
-
     }
 
 
     try {
 
+      /*
+       * IMPORTANT:
+       *
+       * Do not force displaySurface to "monitor".
+       *
+       * Chrome must be allowed to show all three choices:
+       *
+       * 1. Chrome Tab
+       * 2. Window
+       * 3. Entire Screen
+       *
+       * These options are Chrome-specific getDisplayMedia
+       * preferences, so the object is cast to "any" to keep
+       * TypeScript versions from rejecting the extra fields.
+       */
+      const displayMediaOptions: any = {
+
+        video: {
+          cursor: 'always',
+
+          /*
+           * Use ideal values only.
+           * Do NOT use "exact" constraints because that can
+           * prevent some Chrome sharing surfaces from working.
+           */
+          width: {
+            ideal: 1920
+          },
+
+          height: {
+            ideal: 1080
+          },
+
+          frameRate: {
+            ideal: 30,
+            max: 60
+          }
+        },
+
+        /*
+         * Ask Chrome for audio when the selected surface supports it.
+         */
+        audio: true,
+
+        /*
+         * Allow the current browser tab to appear in the
+         * Chrome Tab list.
+         */
+        selfBrowserSurface: 'include',
+
+        /*
+         * Allow Chrome's "share this tab/window instead"
+         * surface switching when supported.
+         */
+        surfaceSwitching: 'include',
+
+        /*
+         * Allow monitor/Entire Screen sources.
+         */
+        monitorTypeSurfaces: 'include',
+
+        /*
+         * Allow system/tab audio when Chrome provides it.
+         */
+        systemAudio: 'include'
+      };
+
+
+      /*
+       * Chrome now displays:
+       *
+       * Chrome Tab | Window | Entire Screen
+       */
       const stream =
         await navigator.mediaDevices
-          .getDisplayMedia({
-
-            video: true,
-
-            audio: true
-
-          });
+          .getDisplayMedia(
+            displayMediaOptions
+          );
 
 
       const videoTrack =
@@ -2268,27 +2347,110 @@ console.log(
         );
 
         return;
-
       }
 
 
+      /* =====================================================
+       * SAVE SCREEN STREAM
+       * ===================================================== */
+
       this.screenStream =
         stream;
-
 
       this.isScreenSharing =
         true;
 
 
-      setTimeout(() => {
+      /*
+       * IMPORTANT:
+       *
+       * This works for both orders:
+       *
+       * A. Recording -> Screen Share
+       * B. Screen Share -> Recording
+       *
+       * If recording has already created its hidden video
+       * element, it is updated immediately.
+       *
+       * If recording has not started yet, createDynamicRecordingStream()
+       * will attach this stream when recording starts.
+       */
+      this.syncRecordingScreenVideo();
 
-        this.attachScreenVideo();
+      this.syncRecordingScreenAudio();
 
-      }, 0);
 
+      /* =====================================================
+       * SHOW SELECTED TAB / WINDOW / SCREEN IN MEETING UI
+       * ===================================================== */
+
+      this.attachScreenVideo();
+
+
+      /* =====================================================
+       * LOG CAPTURE TYPE
+       * ===================================================== */
+
+      const settings =
+        videoTrack.getSettings();
+
+      console.log(
+        '================================='
+      );
+
+      console.log(
+        'SCREEN SHARE STARTED'
+      );
+
+      console.log(
+        'Recording active:',
+        this.isRecording
+      );
+
+      console.log(
+        'Capture surface:',
+        settings.displaySurface
+      );
+
+      console.log(
+        'Video track label:',
+        videoTrack.label
+      );
+
+      console.log(
+        'Video dimensions:',
+        {
+          width: settings.width,
+          height: settings.height,
+          frameRate: settings.frameRate
+        }
+      );
+
+      console.log(
+        'Screen stream:',
+        this.screenStream
+      );
+
+      console.log(
+        'Recording screen stream:',
+        this.recordingScreenStream
+      );
+
+      console.log(
+        '================================='
+      );
+
+
+      /* =====================================================
+       * USER STOPS SHARING FROM CHROME'S SHARE BAR
+       * ===================================================== */
 
       videoTrack.onended =
         () => {
+
+          console.log(
+            'Screen sharing ended by browser/user.'
+          );
 
           this.stopScreenSharing();
 
@@ -2303,7 +2465,6 @@ console.log(
         error
       );
 
-
       this.isScreenSharing =
         false;
 
@@ -2313,7 +2474,6 @@ console.log(
     }
 
   }
-
 
   /* ====================================================================== */
   /* ATTACH SCREEN SHARE                                                    */
@@ -2332,29 +2492,51 @@ console.log(
     ) {
 
       return;
-
     }
 
 
+    /*
+     * Use the ORIGINAL MediaStream.
+     *
+     * This means the meeting preview and the recording both
+     * receive exactly the same selected Chrome source.
+     */
     video.srcObject =
       this.screenStream;
 
     video.muted =
       true;
 
+    video.autoplay =
+      true;
+
     video.playsInline =
       true;
 
+    video.setAttribute(
+      'playsinline',
+      ''
+    );
+
+
+    video.onloadedmetadata =
+      () => {
+
+        video.play()
+          .catch(error => {
+
+            console.warn(
+              'Screen share playback failed:',
+              error
+            );
+
+          });
+
+      };
+
 
     video.play()
-      .catch(error => {
-
-        console.warn(
-          'Screen share playback failed:',
-          error
-        );
-
-      });
+      .catch(() => {});
 
   }
 
@@ -2365,19 +2547,51 @@ console.log(
 
   private stopScreenSharing(): void {
 
-    this.stopMediaTracks(
-      this.screenStream
+    console.log(
+      '===== STOPPING SCREEN SHARE ====='
     );
 
 
+    /*
+     * Stop the browser's capture tracks.
+     */
+    const currentScreenStream =
+      this.screenStream;
+
+    this.stopMediaTracks(
+      currentScreenStream
+    );
+
+
+    /*
+     * Clear the active screen stream.
+     *
+     * IMPORTANT:
+     * Do this BEFORE synchronization so the recording
+     * compositor receives null and immediately returns
+     * to the camera.
+     */
     this.screenStream =
       null;
-
 
     this.isScreenSharing =
       false;
 
 
+    /*
+     * Tell the recording compositor that screen sharing
+     * has ended.
+     *
+     * The MediaRecorder itself is NOT stopped.
+     */
+    this.syncRecordingScreenVideo();
+
+    this.syncRecordingScreenAudio();
+
+
+    /*
+     * Clear the meeting screen-share preview.
+     */
     const video =
       this.screenShareRef
         ?.nativeElement;
@@ -2387,10 +2601,18 @@ console.log(
 
       video.pause();
 
+      video.onloadedmetadata =
+        null;
+
       video.srcObject =
         null;
 
     }
+
+
+    console.log(
+      'Screen share stopped. Recording continues with camera.'
+    );
 
   }
 
@@ -2738,24 +2960,157 @@ closeRecordingPopup(): void {
 
 private async startMeetingRecording(): Promise<void> {
 
-  /*
-   * The backend remains the final authority for recording permission.
-   * We intentionally do not block this request using isHost.
-   */
+  console.log(
+    'Start recording requested.'
+  );
+
+
+  /* ============================================================
+     1. CAMERA / MICROPHONE CHECK
+     ============================================================ */
+
   if (!this.mediaStream) {
-    alert('Camera and microphone are not ready.');
+
+    alert(
+      'Camera and microphone are not ready.'
+    );
+
     return;
   }
+
+
+  /* ============================================================
+     2. PREVENT DUPLICATE RECORDING
+     ============================================================ */
 
   if (
     this.mediaRecorder &&
     this.mediaRecorder.state !== 'inactive'
   ) {
+
+    console.warn(
+      'Recording is already running.'
+    );
+
     return;
   }
 
+
+  /* ============================================================
+     3. ASK BACKEND FOR RECORDING PERMISSION
+     ============================================================ */
+
+  let permission: any;
+
+  try {
+
+    permission =
+      await firstValueFrom(
+        this.meetingService
+          .getRecordingPermission(
+            this.meetingId
+          )
+      );
+
+    console.log(
+      'Recording permission:',
+      permission
+    );
+
+  }
+
+  catch (error: any) {
+
+    console.error(
+      'Failed to get recording permission:',
+      error
+    );
+
+    if (error?.status === 401) {
+
+      alert(
+        'Your session has expired. Please log in again.'
+      );
+
+    } else {
+
+      alert(
+        'Unable to check recording permission.'
+      );
+    }
+
+    return;
+  }
+
+
+  /* ============================================================
+     4. USER MUST HAVE RECORDING PERMISSION
+     ============================================================ */
+
+  if (
+    !permission ||
+    permission.canRecord !== true
+  ) {
+
+    alert(
+      'You are not allowed to record this meeting.'
+    );
+
+    return;
+  }
+
+
+  /* ============================================================
+     5. SAVE STORAGE MODE
+
+     HOST        -> DATABASE
+     PARTICIPANT -> LOCAL
+     ============================================================ */
+
+  const storage =
+    String(
+      permission.storage || ''
+    ).toUpperCase();
+
+  if (
+    storage !== 'DATABASE' &&
+    storage !== 'LOCAL'
+  ) {
+
+    console.error(
+      'Invalid recording storage mode:',
+      permission
+    );
+
+    alert(
+      'Recording storage mode is not available.'
+    );
+
+    return;
+  }
+
+  this.recordingStorageMode =
+    storage as 'DATABASE' | 'LOCAL';
+
+
+  console.log(
+    'Recording storage mode:',
+    this.recordingStorageMode
+  );
+
+
+  /* ============================================================
+     6. RESET RECORDING STATE
+     ============================================================ */
+
   this.recordedChunks = [];
+
   this.currentRecordingId = null;
+
+
+  /* ============================================================
+     7. SELECT SUPPORTED MIME TYPE
+     ============================================================ */
 
   let mimeType = '';
 
@@ -2764,216 +3119,377 @@ private async startMeetingRecording(): Promise<void> {
       'video/webm;codecs=vp9,opus'
     )
   ) {
-    mimeType = 'video/webm;codecs=vp9,opus';
-  } else if (
+
+    mimeType =
+      'video/webm;codecs=vp9,opus';
+
+  }
+
+  else if (
     MediaRecorder.isTypeSupported(
       'video/webm;codecs=vp8,opus'
     )
   ) {
-    mimeType = 'video/webm;codecs=vp8,opus';
-  } else if (
+
+    mimeType =
+      'video/webm;codecs=vp8,opus';
+
+  }
+
+  else if (
     MediaRecorder.isTypeSupported(
       'video/webm'
     )
   ) {
-    mimeType = 'video/webm';
-  } else {
-    alert('Your browser does not support video recording.');
+
+    mimeType =
+      'video/webm';
+
+  }
+
+  else {
+
+    alert(
+      'Your browser does not support video recording.'
+    );
+
+    this.recordingStorageMode =
+      null;
+
     return;
   }
 
-  this.meetingService
-    .startRecording(this.meetingId)
-    .subscribe({
 
-      next: async (recording: any) => {
+  /* ============================================================
+     8. HOST ONLY -> CREATE DATABASE RECORD
 
-        console.log(
-          'Backend recording started:',
-          recording
+     PARTICIPANT DOES NOT CALL startRecording()
+     ============================================================ */
+
+  if (
+    this.recordingStorageMode ===
+    'DATABASE'
+  ) {
+
+    try {
+
+      const recording =
+        await firstValueFrom(
+          this.meetingService
+            .startRecording(
+              this.meetingId
+            )
         );
 
-        if (!recording?.id) {
-          alert('Could not create recording.');
-          return;
-        }
 
-        this.currentRecordingId =
-          Number(recording.id);
+      console.log(
+        'Backend recording started:',
+        recording
+      );
 
-        try {
 
-          /*
-           * ONE STABLE OUTPUT STREAM
-           *
-           * The MediaRecorder records this canvas for the whole
-           * recording. The canvas itself switches dynamically between
-           * camera and screen when screen sharing starts/stops.
-           *
-           * Therefore both orders work:
-           *
-           * 1. Record -> Share Screen
-           * 2. Share Screen -> Record
-           */
-          this.recordingStream =
-            await this.createDynamicRecordingStream();
-
-          if (
-            !this.recordingStream
-              .getVideoTracks()
-              .length
-          ) {
-            throw new Error(
-              'No video track was created for recording.'
-            );
-          }
-
-          console.log(
-            'Recording output tracks:',
-            this.recordingStream
-              .getTracks()
-              .map(track => ({
-                kind: track.kind,
-                label: track.label,
-                readyState: track.readyState
-              }))
-          );
-
-          this.mediaRecorder =
-            new MediaRecorder(
-              this.recordingStream,
-              {
-                mimeType
-              }
-            );
-
-          this.mediaRecorder.ondataavailable =
-            (event: BlobEvent) => {
-
-              if (
-                event.data &&
-                event.data.size > 0
-              ) {
-                this.recordedChunks.push(
-                  event.data
-                );
-              }
-            };
-
-          this.mediaRecorder.onstart = () => {
-
-            console.log(
-              '===== MEDIA RECORDER STARTED ====='
-            );
-
-            console.log(
-              'Screen sharing at start:',
-              this.isScreenSharing
-            );
-
-            console.log(
-              'screenStream at start:',
-              this.screenStream
-            );
-          };
-
-          this.mediaRecorder.onstop = () => {
-
-            console.log(
-              '===== MEDIA RECORDER STOPPED ====='
-            );
-
-            /*
-             * Cleanup happens after MediaRecorder has produced its
-             * final dataavailable event.
-             */
-            this.cleanupDynamicRecording();
-
-            this.uploadRecordedVideo();
-          };
-
-          this.mediaRecorder.onerror =
-            (event: Event) => {
-
-              console.error(
-                'MediaRecorder error:',
-                event
-              );
-            };
-
-          this.mediaRecorder.start(1000);
-
-          this.isRecording =
-            true;
-
-          console.log(
-            '===== RECORDING STARTED SUCCESSFULLY ====='
-          );
-        }
-
-        catch (error: any) {
-
-          console.error(
-            'Recording setup failed:',
-            error
-          );
-
-          this.isRecording = false;
-          this.mediaRecorder = null;
-          this.currentRecordingId = null;
-
-          this.cleanupDynamicRecording();
-
-          alert(
-            error?.message ||
-            'Unable to start recording.'
-          );
-        }
-      },
-
-      error: (error: any) => {
-
-        console.error(
-          'Backend start recording failed:',
-          error
-        );
-
-        this.isRecording = false;
-        this.mediaRecorder = null;
-        this.currentRecordingId = null;
-
-        const backendMessage =
-          String(
-            error?.error?.message ||
-            error?.error ||
-            error?.message ||
-            ''
-          ).trim();
-
-        const normalizedMessage =
-          backendMessage.toLowerCase();
-
-        if (
-          error?.status === 401 ||
-          error?.status === 403 ||
-          normalizedMessage.includes('only the host') ||
-          normalizedMessage.includes('host can record') ||
-          normalizedMessage.includes('not authorized') ||
-          normalizedMessage.includes('forbidden')
-        ) {
-          this.isHost = false;
-          this.showRecordingWarning();
-          return;
-        }
+      if (!recording?.id) {
 
         alert(
-          backendMessage ||
-          'Unable to start recording. Please try again.'
+          'Could not create recording.'
+        );
+
+        this.recordingStorageMode =
+          null;
+
+        return;
+      }
+
+
+      this.currentRecordingId =
+        Number(
+          recording.id
+        );
+
+    }
+
+    catch (error: any) {
+
+      console.error(
+        'Backend start recording failed:',
+        error
+      );
+
+      this.currentRecordingId =
+        null;
+
+      this.recordingStorageMode =
+        null;
+
+      if (
+        error?.status === 401
+      ) {
+
+        alert(
+          'Your session has expired. Please log in again.'
+        );
+
+      }
+
+      else if (
+        error?.status === 403
+      ) {
+
+        alert(
+          'Only the host can create a database recording.'
+        );
+
+      }
+
+      else {
+
+        alert(
+          'Unable to start backend recording.'
         );
       }
-    });
-}
 
+      return;
+    }
+
+  }
+
+  else {
+
+    /* ==========================================================
+       PARTICIPANT -> LOCAL RECORDING ONLY
+
+       No backend recording row is created.
+       ========================================================== */
+
+    this.currentRecordingId =
+      null;
+
+    console.log(
+      'Participant recording mode: LOCAL'
+    );
+  }
+
+
+  /* ============================================================
+     9. CREATE THE SAME DYNAMIC RECORDING STREAM
+
+     This keeps your existing screen-share behavior:
+
+       Record -> Screen Share
+       Screen Share -> Record
+       Stop Screen Share -> Camera
+
+     Do not change createDynamicRecordingStream().
+     ============================================================ */
+
+  try {
+
+    this.recordingStream =
+      await this.createDynamicRecordingStream();
+
+
+    if (
+      !this.recordingStream
+        .getVideoTracks()
+        .length
+    ) {
+
+      throw new Error(
+        'No video track was created for recording.'
+      );
+    }
+
+
+    console.log(
+      'Recording output tracks:',
+      this.recordingStream
+        .getTracks()
+        .map(
+          track => ({
+            kind:
+              track.kind,
+
+            label:
+              track.label,
+
+            readyState:
+              track.readyState
+          })
+        )
+    );
+
+
+    /* ==========================================================
+       10. CREATE MEDIA RECORDER
+       ========================================================== */
+
+    this.mediaRecorder =
+      new MediaRecorder(
+        this.recordingStream,
+        {
+          mimeType
+        }
+      );
+
+
+    /* ==========================================================
+       11. COLLECT RECORDING CHUNKS
+       ========================================================== */
+
+    this.mediaRecorder.ondataavailable =
+      (event: BlobEvent) => {
+
+        if (
+          event.data &&
+          event.data.size > 0
+        ) {
+
+          this.recordedChunks.push(
+            event.data
+          );
+        }
+      };
+
+
+    /* ==========================================================
+       12. RECORDING START
+       ========================================================== */
+
+    this.mediaRecorder.onstart =
+      () => {
+
+        console.log(
+          '===== MEDIA RECORDER STARTED ====='
+        );
+
+        console.log(
+          'Storage mode:',
+          this.recordingStorageMode
+        );
+
+        console.log(
+          'Screen sharing at start:',
+          this.isScreenSharing
+        );
+
+        console.log(
+          'screenStream at start:',
+          this.screenStream
+        );
+      };
+
+
+    /* ==========================================================
+       13. RECORDING STOP
+
+       HOST        -> upload to backend
+       PARTICIPANT -> download locally
+       ========================================================== */
+
+    this.mediaRecorder.onstop =
+      () => {
+
+        console.log(
+          '===== MEDIA RECORDER STOPPED ====='
+        );
+
+
+        /*
+         * Cleanup happens AFTER the final
+         * dataavailable event.
+         */
+
+        this.cleanupDynamicRecording();
+
+
+        if (
+          this.recordingStorageMode ===
+          'DATABASE'
+        ) {
+
+          console.log(
+            'HOST RECORDING -> BACKEND UPLOAD'
+          );
+
+          this.uploadRecordedVideo();
+
+        }
+
+        else if (
+          this.recordingStorageMode ===
+          'LOCAL'
+        ) {
+
+          console.log(
+            'PARTICIPANT RECORDING -> LOCAL DOWNLOAD'
+          );
+
+          this.downloadRecordedVideo();
+
+        }
+
+      };
+
+
+    /* ==========================================================
+       14. MEDIA RECORDER ERROR
+       ========================================================== */
+
+    this.mediaRecorder.onerror =
+      (event: Event) => {
+
+        console.error(
+          'MediaRecorder error:',
+          event
+        );
+      };
+
+
+    /* ==========================================================
+       15. START MEDIA RECORDER
+       ========================================================== */
+
+    this.mediaRecorder.start(
+      1000
+    );
+
+    this.isRecording =
+      true;
+
+
+    console.log(
+      '===== RECORDING STARTED SUCCESSFULLY ====='
+    );
+
+  }
+
+  catch (error: any) {
+
+    console.error(
+      'Recording setup failed:',
+      error
+    );
+
+    this.isRecording =
+      false;
+
+    this.mediaRecorder =
+      null;
+
+    this.currentRecordingId =
+      null;
+
+    this.recordingStorageMode =
+      null;
+
+    this.cleanupDynamicRecording();
+
+    alert(
+      error?.message ||
+      'Unable to start recording.'
+    );
+  }
+}
 
 /* ====================================================================== */
 /* DYNAMIC RECORDING STREAM                                               */
@@ -3100,19 +3616,25 @@ private createRecordingVideoElement(
 
 private syncRecordingScreenVideo(): void {
 
-  if (!this.recordingScreenVideo) {
+  const recordingVideo =
+    this.recordingScreenVideo;
+
+
+  /*
+   * Recording may not have started yet.
+   *
+   * That is normal for:
+   *
+   * Screen Share -> Recording
+   */
+  if (!recordingVideo) {
     return;
   }
 
 
   /*
-   * The current screenStream may change from:
-   *
-   * null -> getDisplayMedia stream
-   * getDisplayMedia stream -> null
-   *
-   * We compare object references so the recording source changes
-   * immediately when the user starts/stops sharing.
+   * If the source object has not changed, there is nothing
+   * to reattach.
    */
   if (
     this.recordingScreenStream ===
@@ -3122,53 +3644,175 @@ private syncRecordingScreenVideo(): void {
   }
 
 
-  this.recordingScreenVideo.pause();
+  /*
+   * Detach the previous source.
+   */
+  try {
 
-  this.recordingScreenVideo.srcObject =
+    recordingVideo.pause();
+
+  } catch {
+    // Ignore pause errors.
+  }
+
+
+  recordingVideo.onloadedmetadata =
+    null;
+
+  recordingVideo.srcObject =
     null;
 
 
+  /*
+   * Store the NEW source.
+   *
+   * This can be:
+   *
+   * null
+   *     -> camera-only recording
+   *
+   * getDisplayMedia() stream
+   *     -> Chrome Tab / Window / Entire Screen
+   */
   this.recordingScreenStream =
     this.screenStream;
 
 
-  if (
-    this.recordingScreenStream
-  ) {
+  if (!this.recordingScreenStream) {
 
-    const liveVideoTracks =
-      this.recordingScreenStream
-        .getVideoTracks()
-        .filter(
-          track =>
-            track.readyState === 'live'
-        );
+    console.log(
+      'RECORDING: screen source removed; camera is active.'
+    );
 
-
-    if (liveVideoTracks.length) {
-
-      /*
-       * IMPORTANT:
-       * This is the actual getDisplayMedia() video track.
-       */
-      this.recordingScreenVideo.srcObject =
-        new MediaStream(
-          liveVideoTracks
-        );
-
-      this.recordingScreenVideo.play()
-        .catch(() => {});
-
-      console.log(
-        'RECORDING: screen source attached',
-        liveVideoTracks.map(track => ({
-          label: track.label,
-          readyState: track.readyState,
-          settings: track.getSettings()
-        }))
-      );
-    }
+    return;
   }
+
+
+  /*
+   * Make sure there is a live video track.
+   */
+  const liveVideoTrack =
+    this.recordingScreenStream
+      .getVideoTracks()
+      .find(
+        track =>
+          track.readyState === 'live'
+      );
+
+
+  if (!liveVideoTrack) {
+
+    console.warn(
+      'RECORDING: no live screen video track found.'
+    );
+
+    return;
+  }
+
+
+  /*
+   * IMPORTANT:
+   *
+   * Attach the ORIGINAL MediaStream instead of creating a
+   * second MediaStream containing only the video track.
+   *
+   * This works consistently for:
+   *
+   * - Chrome Tab
+   * - Window
+   * - Entire Screen
+   */
+  recordingVideo.srcObject =
+    this.recordingScreenStream;
+
+  recordingVideo.autoplay =
+    true;
+
+  recordingVideo.muted =
+    true;
+
+  recordingVideo.playsInline =
+    true;
+
+  recordingVideo.setAttribute(
+    'playsinline',
+    ''
+  );
+
+
+  /*
+   * Wait for metadata before drawing to canvas.
+   */
+  recordingVideo.onloadedmetadata =
+    () => {
+
+      recordingVideo.play()
+        .then(() => {
+
+          console.log(
+            'RECORDING: screen video is ready.',
+            {
+              surface:
+                liveVideoTrack
+                  .getSettings()
+                  .displaySurface,
+
+              width:
+                recordingVideo.videoWidth,
+
+              height:
+                recordingVideo.videoHeight
+            }
+          );
+
+        })
+        .catch(error => {
+
+          console.warn(
+            'RECORDING: screen video play failed:',
+            error
+          );
+
+        });
+
+    };
+
+
+  /*
+   * Also attempt playback immediately.
+   *
+   * The element is muted, so autoplay is allowed.
+   */
+  recordingVideo.play()
+    .catch(() => {});
+
+
+  console.log(
+    'RECORDING: screen source attached.',
+    {
+      label:
+        liveVideoTrack.label,
+
+      readyState:
+        liveVideoTrack.readyState,
+
+      displaySurface:
+        liveVideoTrack
+          .getSettings()
+          .displaySurface,
+
+      width:
+        liveVideoTrack
+          .getSettings()
+          .width,
+
+      height:
+        liveVideoTrack
+          .getSettings()
+          .height
+    }
+  );
+
 }
 
 
@@ -3178,211 +3822,207 @@ private syncRecordingScreenVideo(): void {
 
 private startDynamicRecordingCanvasLoop(): void {
 
-  const drawFrame =
-    () => {
+  const drawFrame = () => {
 
+    if (
+      !this.recordingCanvas ||
+      !this.recordingCanvasContext
+    ) {
+      return;
+    }
+
+
+    /*
+     * Keep the recording source synchronized.
+     */
+    this.syncRecordingScreenVideo();
+    this.syncRecordingScreenAudio();
+
+
+    const canvas =
+      this.recordingCanvas;
+
+    const context =
+      this.recordingCanvasContext;
+
+    const width =
+      canvas.width;
+
+    const height =
+      canvas.height;
+
+    const screenVideo =
+      this.recordingScreenVideo;
+
+    const cameraVideo =
+      this.recordingCameraVideo;
+
+
+    /*
+     * Always paint an opaque frame.
+     * This prevents transparent/blank canvas frames.
+     */
+    context.fillStyle = '#000';
+
+    context.fillRect(
+      0,
+      0,
+      width,
+      height
+    );
+
+
+    const hasLiveScreenTrack =
+      !!this.screenStream &&
+      this.screenStream
+        .getVideoTracks()
+        .some(
+          track =>
+            track.readyState === 'live'
+        );
+
+
+    /* ================================================================
+     * SCREEN SHARE
+     * ================================================================ */
+    if (
+      hasLiveScreenTrack &&
+      screenVideo &&
+      screenVideo.readyState >= 2 &&
+      screenVideo.videoWidth > 0 &&
+      screenVideo.videoHeight > 0
+    ) {
+
+      this.drawRecordingVideoContain(
+        context,
+        screenVideo,
+        width,
+        height
+      );
+
+
+      /* ============================================================
+       * CAMERA OVERLAY
+       * ============================================================ */
       if (
-        !this.recordingCanvas ||
-        !this.recordingCanvasContext
+        cameraVideo &&
+        this.isCameraOn &&
+        cameraVideo.readyState >= 2 &&
+        cameraVideo.videoWidth > 0 &&
+        cameraVideo.videoHeight > 0
       ) {
-        return;
+
+        const cameraWidth =
+          Math.round(width * 0.20);
+
+        const cameraHeight =
+          Math.round(
+            cameraWidth *
+            cameraVideo.videoHeight /
+            cameraVideo.videoWidth
+          );
+
+        const margin = 18;
+
+
+        context.save();
+
+        context.fillStyle =
+          'rgba(0,0,0,0.45)';
+
+        context.fillRect(
+          width - cameraWidth - margin - 4,
+          height - cameraHeight - margin - 4,
+          cameraWidth + 8,
+          cameraHeight + 8
+        );
+
+
+        context.translate(
+          width - margin - cameraWidth,
+          height - margin
+        );
+
+        context.scale(-1, 1);
+
+        context.drawImage(
+          cameraVideo,
+          0,
+          -cameraHeight,
+          cameraWidth,
+          cameraHeight
+        );
+
+        context.restore();
       }
 
-
-      /*
-       * THIS LINE MAKES BOTH ORDERS WORK.
-       *
-       * If recording started first, screenStream changes from null
-       * to a real MediaStream when Share Screen is clicked.
-       *
-       * If screen sharing started first, the stream is already here.
-       */
-      this.syncRecordingScreenVideo();
+    }
 
 
-      const canvas =
-        this.recordingCanvas;
+    /* ================================================================
+     * CAMERA ONLY
+     * ================================================================ */
+    else if (
+      cameraVideo &&
+      cameraVideo.readyState >= 2 &&
+      cameraVideo.videoWidth > 0 &&
+      cameraVideo.videoHeight > 0
+    ) {
 
-      const context =
-        this.recordingCanvasContext;
+      context.save();
 
-      const width =
-        canvas.width;
+      context.translate(width, 0);
+      context.scale(-1, 1);
 
-      const height =
-        canvas.height;
-
-      const screenVideo =
-        this.recordingScreenVideo;
-
-      const cameraVideo =
-        this.recordingCameraVideo;
-
-
-      context.clearRect(
+      context.drawImage(
+        cameraVideo,
         0,
         0,
         width,
         height
       );
 
-
-      /*
-       * ================================================================
-       * SCREEN SHARING ACTIVE
-       * ================================================================
-       */
-      if (
-        this.screenStream &&
-        screenVideo &&
-        screenVideo.readyState >= 2 &&
-        screenVideo.videoWidth > 0 &&
-        screenVideo.videoHeight > 0
-      ) {
-
-        /*
-         * Keep the COMPLETE selected screen/window/tab.
-         * No cropping.
-         */
-        this.drawRecordingVideoContain(
-          context,
-          screenVideo,
-          width,
-          height
-        );
+      context.restore();
+    }
 
 
-        /*
-         * Camera overlay.
-         */
-        if (
-          cameraVideo &&
-          this.isCameraOn &&
-          cameraVideo.readyState >= 2 &&
-          cameraVideo.videoWidth > 0 &&
-          cameraVideo.videoHeight > 0
-        ) {
+    /*
+     * ================================================================
+     * IMPORTANT FIX
+     * ================================================================
+     *
+     * Do NOT use requestAnimationFrame() here.
+     *
+     * When the user shares another window/tab, this Angular page can
+     * become a background page. Chrome can throttle requestAnimationFrame
+     * in background pages, which causes the canvas recording to stop
+     * updating after the first second.
+     *
+     * Prefer requestVideoFrameCallback(), which follows the actual video
+     * frames. Fall back to a short timer for browsers that do not support
+     * it yet.
+     */
 
-          const cameraWidth =
-            Math.round(
-              width * 0.20
-            );
-
-          const cameraHeight =
-            Math.round(
-              cameraWidth *
-              cameraVideo.videoHeight /
-              cameraVideo.videoWidth
-            );
-
-          const margin =
-            18;
-
-
-          context.save();
-
-          context.fillStyle =
-            'rgba(0,0,0,0.45)';
-
-          context.fillRect(
-            width -
-              cameraWidth -
-              margin -
-              4,
-            height -
-              cameraHeight -
-              margin -
-              4,
-            cameraWidth + 8,
-            cameraHeight + 8
-          );
-
-
-          /*
-           * Mirror camera overlay.
-           */
-          context.translate(
-            width -
-              margin -
-              cameraWidth,
-            height -
-              margin
-          );
-
-          context.scale(
-            -1,
-            1
-          );
-
-          context.drawImage(
-            cameraVideo,
-            0,
-            -cameraHeight,
-            cameraWidth,
-            cameraHeight
-          );
-
-          context.restore();
-        }
-
-      }
-
-
-      /*
-       * ================================================================
-       * NO SCREEN SHARING
-       * ================================================================
-       *
-       * This is also the state used when:
-       *
-       * Record -> later Share Screen
-       *
-       * Before Share Screen begins, camera is recorded.
-       */
-      else if (
-        cameraVideo &&
-        cameraVideo.readyState >= 2 &&
-        cameraVideo.videoWidth > 0 &&
-        cameraVideo.videoHeight > 0
-      ) {
-
-        context.save();
-
-        context.translate(
-          width,
-          0
-        );
-
-        context.scale(
-          -1,
-          1
-        );
-
-        context.drawImage(
-          cameraVideo,
-          0,
-          0,
-          width,
-          height
-        );
-
-        context.restore();
-      }
-
-
-      /*
-       * Continue forever until recording is stopped.
-       */
-      this.recordingAnimationFrame =
-        requestAnimationFrame(
-          drawFrame
-        );
-    };
+    /*
+     * IMPORTANT: use an independent timer for the compositor.
+     *
+     * Do NOT depend on requestAnimationFrame() or
+     * requestVideoFrameCallback(). When Chrome shares a tab/window or
+     * the entire screen, the meeting page can be backgrounded and those
+     * callbacks can be throttled/stopped. The timer keeps the canvas
+     * producing frames for MediaRecorder regardless of which capture
+     * surface Chrome selected.
+     */
+    this.recordingDrawTimer =
+      window.setTimeout(
+        () => drawFrame(),
+        33
+      );
+  };
 
 
   drawFrame();
 }
-
 
 /* ====================================================================== */
 /* DRAW COMPLETE VIDEO WITHOUT CROPPING                                   */
@@ -3633,6 +4273,38 @@ private cleanupDynamicRecording(): void {
 
 
   if (
+    this.recordingFrameRequest !== null &&
+    this.recordingFrameVideo
+  ) {
+
+    try {
+      (this.recordingFrameVideo as any).cancelVideoFrameCallback(
+        this.recordingFrameRequest
+      );
+    } catch {
+      // Ignore callback cancellation errors.
+    }
+
+    this.recordingFrameRequest =
+      null;
+
+    this.recordingFrameVideo =
+      null;
+  }
+
+
+  if (this.recordingDrawTimer !== null) {
+
+    clearTimeout(
+      this.recordingDrawTimer
+    );
+
+    this.recordingDrawTimer =
+      null;
+  }
+
+
+  if (
     this.recordingScreenAudioSource
   ) {
 
@@ -3733,17 +4405,6 @@ private async stopMeetingRecording(): Promise<void> {
   );
 
 
-  /*
-   * IMPORTANT:
-   * Do NOT check this.isHost here.
-   *
-   * The recording was already successfully started by the backend.
-   * Therefore the same recording should be allowed to stop.
-   *
-   * Backend remains responsible for authorization.
-   */
-
-
   if (!this.mediaRecorder) {
 
     console.warn(
@@ -3759,18 +4420,32 @@ private async stopMeetingRecording(): Promise<void> {
 
   /*
    * Save the recording ID before stopping.
-   * MediaRecorder.onstop() will use this ID for upload.
+   *
+   * HOST:
+   *   recording ID exists.
+   *
+   * PARTICIPANT:
+   *   recording ID is null.
    */
   const recordingId =
     this.currentRecordingId;
 
 
   /*
-   * Stop browser recording.
+   * Save storage mode before MediaRecorder.onstop()
+   * runs asynchronously.
+   */
+  const storageMode =
+    this.recordingStorageMode;
+
+
+  /*
+   * Stop ONLY the MediaRecorder.
    *
-   * IMPORTANT:
-   * Do not stop camera/microphone tracks here.
-   * MediaRecorder needs to fire the final dataavailable event.
+   * Do NOT stop camera/microphone here.
+   * Do NOT stop screen sharing here.
+   *
+   * The final dataavailable event must be produced first.
    */
   if (
     this.mediaRecorder.state === 'recording' ||
@@ -3783,7 +4458,9 @@ private async stopMeetingRecording(): Promise<void> {
 
     this.mediaRecorder.stop();
 
-  } else {
+  }
+
+  else {
 
     console.log(
       'MediaRecorder already inactive.'
@@ -3797,9 +4474,15 @@ private async stopMeetingRecording(): Promise<void> {
 
 
   /*
-   * Tell backend that the recording has stopped.
+   * IMPORTANT:
+   *
+   * Only HOST/DATABASE recording has a backend recording ID.
+   *
+   * Participant/LOCAL recording NEVER calls backend stop.
    */
+
   if (
+    storageMode === 'DATABASE' &&
     recordingId !== null
   ) {
 
@@ -3829,16 +4512,27 @@ private async stopMeetingRecording(): Promise<void> {
 
       });
 
-  } else {
+  }
+
+  else if (
+    storageMode === 'LOCAL'
+  ) {
+
+    console.log(
+      'Participant local recording stopped. No backend stop API called.'
+    );
+
+  }
+
+  else {
 
     console.warn(
-      'No recording ID available while stopping recording.'
+      'Recording stopped without a valid storage mode.'
     );
 
   }
 
 }
-
 
 
 /* ====================================================================== */
@@ -3980,6 +4674,166 @@ private uploadRecordedVideo(): void {
     });
 
 }
+
+/* ====================================================================== */
+/* DOWNLOAD LOCAL PARTICIPANT RECORDING                                  */
+/* ====================================================================== */
+
+private downloadRecordedVideo(): void {
+
+  console.log(
+    'Preparing local participant recording...'
+  );
+
+
+  if (
+    this.recordedChunks.length === 0
+  ) {
+
+    console.error(
+      'No recorded chunks available.'
+    );
+
+    alert(
+      'No recording data was captured.'
+    );
+
+    this.mediaRecorder =
+      null;
+
+    this.recordingStorageMode =
+      null;
+
+    return;
+  }
+
+
+  const videoBlob =
+    new Blob(
+      this.recordedChunks,
+      {
+        type:
+          'video/webm'
+      }
+    );
+
+
+  console.log(
+    'LOCAL RECORDING',
+    {
+      chunks:
+        this.recordedChunks.length,
+
+      size:
+        videoBlob.size,
+
+      type:
+        videoBlob.type
+    }
+  );
+
+
+  if (
+    videoBlob.size === 0
+  ) {
+
+    console.error(
+      'Recording Blob is empty.'
+    );
+
+    alert(
+      'Recording is empty.'
+    );
+
+    return;
+  }
+
+
+  /*
+   * Create a temporary browser URL.
+   */
+
+  const url =
+    URL.createObjectURL(
+      videoBlob
+    );
+
+
+  /*
+   * Create a temporary download link.
+   */
+
+  const link =
+    document.createElement(
+      'a'
+    );
+
+
+  link.href =
+    url;
+
+
+  link.download =
+    `meeting-recording-${Date.now()}.webm`;
+
+
+  document.body.appendChild(
+    link
+  );
+
+
+  /*
+   * Browser downloads the recording
+   * to the user's normal Downloads folder.
+   */
+
+  link.click();
+
+
+  document.body.removeChild(
+    link
+  );
+
+
+  /*
+   * Release the temporary object URL.
+   */
+
+  setTimeout(() => {
+
+    URL.revokeObjectURL(
+      url
+    );
+
+  }, 1000);
+
+
+  console.log(
+    'Participant recording downloaded locally.'
+  );
+
+
+  /*
+   * Reset local recording state.
+   */
+
+  this.recordedChunks =
+    [];
+
+  this.mediaRecorder =
+    null;
+
+  this.currentRecordingId =
+    null;
+
+  this.recordingStorageMode =
+    null;
+
+
+  this.showRecordingSuccess();
+
+}
+
 
 
 /* EMOJI PICKER                                                           */

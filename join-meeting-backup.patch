@@ -1,0 +1,36 @@
+diff --git a/src/app/modules/meeting/components/join-meeting/join-meeting.component.ts b/src/app/modules/meeting/components/join-meeting/join-meeting.component.ts
+index ef73bf8..da9f7fa 100644
+--- a/src/app/modules/meeting/components/join-meeting/join-meeting.component.ts
++++ b/src/app/modules/meeting/components/join-meeting/join-meeting.component.ts
+@@ -4797,8 +4797,13 @@ getNameInitials(name: string): string {
+   /* ====================================================================== */
+ 
+   private cleanupStreams(): void {
++<<<<<<< HEAD
+ 
+     this.cleanupDynamicRecording();
++=======
++this.chatService.disconnectMeeting();
++    if (this.timerInterval) {
++>>>>>>> 35f43095f9d95fa7a34efad8f4bc6265ca8a7f97
+ 
+   /* ============================================================ */
+   /* STOP RECORDING FIRST                                         */
+@@ -4809,8 +4814,17 @@ getNameInitials(name: string): string {
+     this.mediaRecorder.state !== 'inactive'
+   ) {
+ 
++<<<<<<< HEAD
+     console.log(
+       'Cleanup: stopping active recording...'
++=======
++      this.timerInterval =
++        null;
++
++    }
++    this.stopMediaTracks(
++      this.mediaStream
++>>>>>>> 35f43095f9d95fa7a34efad8f4bc6265ca8a7f97
+     );
+ 
+     this.mediaRecorder.stop();
