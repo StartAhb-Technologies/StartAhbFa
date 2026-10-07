@@ -768,553 +768,187 @@
 
 // }
 
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
+import { SpaceService } from 'src/app/core/services/Ticket/space.service';
+import { TicketService, UserListItem } from 'src/app/core/services/Ticket/ticket.service';
+import { SpaceResponse, SpaceMemberResponse } from 'src/app/models/Space.model';
+import { BoardResponse } from 'src/app/models/Board.model';
 
-import {
-  Component,
-  HostListener,
-  OnInit
-} from '@angular/core';
-
-import {
-  CommonModule
-} from '@angular/common';
-
-import {
-  FormsModule
-} from '@angular/forms';
-
-import { SpaceService } from '../../../../core/services/Ticket/space.service';
-
-import {
-  SpaceResponse,
-  CreateSpaceRequest,
-  SpaceMember
-} from 'src/app/models/Space.model';
+const COLOR_PALETTE = ['#2563eb', '#7c3aed', '#15803d', '#ea580c', '#dc2626', '#0891b2', '#c026d3'];
 
 @Component({
   selector: 'app-spaces',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule
-  ],
+  imports: [CommonModule, FormsModule],
   templateUrl: './spaces.component.html',
   styleUrl: './spaces.component.scss'
 })
 export class SpacesComponent implements OnInit {
 
-  /* ================================================= */
-  /* SPACE DATA                                        */
-  /* ================================================= */
-
   spaces: SpaceResponse[] = [];
-
   loading = false;
 
-  /* ================================================= */
-  /* CONTEXT MENU                                      */
-  /* ================================================= */
+  // ---- create space form ----
+  showCreateForm = false;
+  newSpaceName = '';
+  newSpaceDescription = '';
 
-  openMenuId: number | null = null;
+  // ---- detail panel (opened by clicking a space card) ----
+  selectedSpace: SpaceResponse | null = null;
+  detailTab: 'boards' | 'members' = 'boards';
 
-  /* ================================================= */
-  /* CREATE MODAL                                      */
-  /* ================================================= */
+  spaceBoards: BoardResponse[] = [];
+  loadingBoards = false;
 
-  showCreateModal = false;
+  spaceMembers: SpaceMemberResponse[] = [];
+  loadingMembers = false;
 
-  /* ================================================= */
-  /* ERROR MESSAGE                                     */
-  /* ================================================= */
-
-  errorMessage = '';
-
-  /* ================================================= */
-  /* NEW SPACE FORM                                    */
-  /* ================================================= */
-
-  newSpace: CreateSpaceRequest = {
-    name: '',
-    description: '',
-    icon: '',
-    color: '#0052CC'
-  };
-
-  /* ================================================= */
-  /* CONSTRUCTOR                                       */
-  /* ================================================= */
+  allUsers: UserListItem[] = [];
+  showAddMemberDropdown = false;
 
   constructor(
-    private spaceService: SpaceService
+    private spaceService: SpaceService,
+    private ticketService: TicketService
   ) {}
-
-  /* ================================================= */
-  /* ON INIT                                           */
-  /* ================================================= */
 
   ngOnInit(): void {
     this.loadSpaces();
-  }
-
-  /* ================================================= */
-  /* LOAD SPACES                                       */
-  /* ================================================= */
-
-  loadSpaces(): void {
-
-    this.loading = true;
-    this.errorMessage = '';
-
-    this.spaceService.getAllSpaces().subscribe({
-
-      next: (data: SpaceResponse[]) => {
-
-        this.spaces = data || [];
-
-        this.loading = false;
-      },
-
-      error: (error) => {
-
-        console.error(
-          'Failed to load spaces:',
-          error
-        );
-
-        this.spaces = [];
-
-        this.loading = false;
-
-        this.errorMessage =
-          'Unable to load spaces from server.';
-      }
-
+    this.ticketService.getAllUsers().subscribe({
+      next: (users) => (this.allUsers = users || []),
+      error: () => (this.allUsers = [])
     });
   }
 
-  /* ================================================= */
-  /* OPEN CREATE MODAL                                 */
-  /* ================================================= */
-
-  openCreateSpace(): void {
-
-    this.openMenuId = null;
-
-    this.errorMessage = '';
-
-    this.newSpace = {
-      name: '',
-      description: '',
-      icon: '',
-      color: '#0052CC'
-    };
-
-    this.showCreateModal = true;
-  }
-
-  /* ================================================= */
-  /* CLOSE CREATE MODAL                                */
-  /* ================================================= */
-
-  closeCreateSpace(): void {
-
-    this.showCreateModal = false;
-
-    this.errorMessage = '';
-
-    this.newSpace = {
-      name: '',
-      description: '',
-      icon: '',
-      color: '#0052CC'
-    };
-  }
-
-  /* ================================================= */
-  /* CREATE SPACE                                      */
-  /* ================================================= */
-
-  createSpace(): void {
-
-    const name =
-      (this.newSpace.name || '').trim();
-
-    const description =
-      (this.newSpace.description || '').trim();
-
-    /* ----------------------------------------------- */
-    /* VALIDATION                                      */
-    /* ----------------------------------------------- */
-
-    if (!name) {
-
-      this.errorMessage =
-        'Please enter a space name.';
-
-      return;
-    }
-
-    /* ----------------------------------------------- */
-    /* AUTO GENERATE ICON                              */
-    /* ----------------------------------------------- */
-
-    const icon =
-      this.newSpace.icon &&
-      this.newSpace.icon.trim()
-        ? this.newSpace.icon
-            .trim()
-            .charAt(0)
-            .toUpperCase()
-        : name
-            .charAt(0)
-            .toUpperCase();
-
-    /* ----------------------------------------------- */
-    /* CREATE REQUEST                                  */
-    /* ----------------------------------------------- */
-
-    const request: CreateSpaceRequest = {
-
-      name: name,
-
-      description: description,
-
-      icon: icon,
-
-      color:
-        this.newSpace.color || '#0052CC'
-    };
-
-    /* ----------------------------------------------- */
-    /* CALL BACKEND                                    */
-    /* ----------------------------------------------- */
-
+  loadSpaces(): void {
     this.loading = true;
-
-    this.errorMessage = '';
-
-    this.spaceService
-      .createSpace(request)
-      .subscribe({
-
-        next: (createdSpace: SpaceResponse) => {
-
-          /*
-           * Add only the object returned
-           * by backend.
-           */
-
-          this.spaces = [
-            ...this.spaces,
-            createdSpace
-          ];
-
-          this.loading = false;
-
-          this.closeCreateSpace();
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Failed to create space:',
-            error
-          );
-
-          this.loading = false;
-
-          this.errorMessage =
-            'Failed to create space. Please try again.';
-        }
-
-      });
+    this.spaceService.getAllSpaces().subscribe({
+      next: (spaces) => {
+        this.spaces = spaces || [];
+        this.loading = false;
+      },
+      error: () => (this.loading = false)
+    });
   }
 
-  /* ================================================= */
-  /* TOGGLE CONTEXT MENU                               */
-  /* ================================================= */
+  // ===================== CREATE SPACE =====================
 
-  toggleContextMenu(
-    event: MouseEvent,
-    spaceId: number
-  ): void {
+  submitCreateSpace(): void {
+    if (!this.newSpaceName.trim()) return;
 
-    event.stopPropagation();
-
-    if (this.openMenuId === spaceId) {
-
-      this.openMenuId = null;
-
-      return;
-    }
-
-    this.openMenuId = spaceId;
+    this.spaceService.createSpace({
+      name: this.newSpaceName.trim(),
+      description: this.newSpaceDescription.trim() || undefined,
+      icon: this.newSpaceName.trim()[0].toUpperCase(),
+      color: COLOR_PALETTE[this.spaces.length % COLOR_PALETTE.length]
+    }).subscribe({
+      next: (created) => {
+        this.spaces = [...this.spaces, created];
+        this.cancelCreateSpace();
+      },
+      error: (err) => alert(err?.error?.message || 'Could not create space')
+    });
   }
 
-  /* ================================================= */
-  /* EDIT SPACE                                        */
-  /* ================================================= */
-
-  editSpace(
-    event: MouseEvent,
-    space: SpaceResponse
-  ): void {
-
-    event.stopPropagation();
-
-    this.openMenuId = null;
-
-    const newName =
-      window.prompt(
-        'Enter new space name:',
-        space.name
-      );
-
-    if (newName === null) {
-      return;
-    }
-
-    const trimmedName =
-      newName.trim();
-
-    if (!trimmedName) {
-      return;
-    }
-
-    /*
-     * UI update only.
-     *
-     * There is no update API in the current
-     * SpaceService.
-     *
-     * So this does NOT save to database.
-     */
-
-    space.name = trimmedName;
-
-    space.icon =
-      trimmedName
-        .charAt(0)
-        .toUpperCase();
+  cancelCreateSpace(): void {
+    this.showCreateForm = false;
+    this.newSpaceName = '';
+    this.newSpaceDescription = '';
   }
 
-  /* ================================================= */
-  /* MANAGE MEMBERS                                    */
-  /* ================================================= */
+  // ===================== SPACE DETAIL PANEL =====================
 
-  manageMembers(
-    event: MouseEvent,
-    space: SpaceResponse
-  ): void {
+  openSpace(space: SpaceResponse): void {
+    this.selectedSpace = space;
+    this.detailTab = 'boards';
+    this.showAddMemberDropdown = false;
+    this.loadSpaceBoards(space.id);
+    this.loadSpaceMembers(space.id);
+  }
 
-    event.stopPropagation();
+  closeDetail(): void {
+    this.selectedSpace = null;
+    this.spaceBoards = [];
+    this.spaceMembers = [];
+  }
 
-    this.openMenuId = null;
+  private loadSpaceBoards(spaceId: number): void {
+    this.loadingBoards = true;
+    this.spaceService.getBoardsInSpace(spaceId).subscribe({
+      next: (boards) => {
+        this.spaceBoards = boards || [];
+        this.loadingBoards = false;
+      },
+      error: () => (this.loadingBoards = false)
+    });
+  }
 
-    window.alert(
-      `Manage members for ${space.name}\n\n` +
-      `Current members: ${space.memberCount || 0}`
+  private loadSpaceMembers(spaceId: number): void {
+    this.loadingMembers = true;
+    this.spaceService.getMembers(spaceId).subscribe({
+      next: (members) => {
+        this.spaceMembers = members || [];
+        this.loadingMembers = false;
+      },
+      error: () => (this.loadingMembers = false)
+    });
+  }
+
+  // ===================== MEMBER MANAGEMENT (NEW) =====================
+
+  /** Users not already in this space — the only ones offered in the "add member" list. */
+  get addableUsers(): UserListItem[] {
+    const memberIds = new Set(this.spaceMembers.map(m => m.userId));
+    return this.allUsers.filter(u => !memberIds.has(u.id));
+  }
+
+  addMember(userId: number): void {
+    if (!this.selectedSpace) return;
+
+    this.spaceService.addMember(this.selectedSpace.id, userId).subscribe({
+      next: (member) => {
+        this.spaceMembers = [...this.spaceMembers, member];
+        this.showAddMemberDropdown = false;
+        // keep the card's memberCount in sync without a full reload
+        this.bumpMemberCount(this.selectedSpace!.id, 1);
+      },
+      error: (err) => alert(err?.error?.message || 'Could not add member')
+    });
+  }
+
+  removeMember(userId: number): void {
+    if (!this.selectedSpace) return;
+    if (!confirm('Remove this member from the space?')) return;
+
+    this.spaceService.removeMember(this.selectedSpace.id, userId).subscribe({
+      next: () => {
+        this.spaceMembers = this.spaceMembers.filter(m => m.userId !== userId);
+        this.bumpMemberCount(this.selectedSpace!.id, -1);
+      },
+      error: (err) => alert(err?.error?.message || 'Could not remove member')
+    });
+  }
+
+  private bumpMemberCount(spaceId: number, delta: number): void {
+    this.spaces = this.spaces.map(s =>
+      s.id === spaceId ? { ...s, memberCount: s.memberCount + delta } : s
     );
+    if (this.selectedSpace?.id === spaceId) {
+      this.selectedSpace = { ...this.selectedSpace, memberCount: this.selectedSpace.memberCount + delta };
+    }
   }
 
-  /* ================================================= */
-  /* DELETE / ARCHIVE SPACE                            */
-  /* ================================================= */
-
-  archiveSpace(
-    event: MouseEvent,
-    space: SpaceResponse
-  ): void {
-
-    event.stopPropagation();
-
-    this.openMenuId = null;
-
-    if (space.id == null) {
-      return;
+  memberDisplayName(member: SpaceMemberResponse): string {
+    if (member.firstName || member.lastName) {
+      return `${member.firstName || ''} ${member.lastName || ''}`.trim();
     }
-
-    const confirmed =
-      window.confirm(
-        `Are you sure you want to delete "${space.name}"?`
-      );
-
-    if (!confirmed) {
-      return;
-    }
-
-    this.loading = true;
-
-    this.errorMessage = '';
-
-    this.spaceService
-      .deleteSpace(space.id)
-      .subscribe({
-
-        next: () => {
-
-          /*
-           * Remove from UI only after
-           * backend delete succeeds.
-           */
-
-          this.spaces =
-            this.spaces.filter(
-              item => item.id !== space.id
-            );
-
-          this.loading = false;
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Failed to delete space:',
-            error
-          );
-
-          this.loading = false;
-
-          this.errorMessage =
-            'Failed to delete space. Please try again.';
-        }
-
-      });
+    return member.email || `User #${member.userId}`;
   }
 
-  /* ================================================= */
-  /* OPEN SPACE                                        */
-  /* ================================================= */
-
-  openSpace(
-    space: SpaceResponse
-  ): void {
-
-    if (this.openMenuId !== null) {
-
-      this.openMenuId = null;
-
-      return;
-    }
-
-    console.log(
-      'Opening space:',
-      space.id,
-      space.name
-    );
-
-    /*
-     * Add Router navigation later if required.
-     *
-     * Example:
-     *
-     * this.router.navigate([
-     *   '/ticket/space',
-     *   space.id
-     * ]);
-     */
-  }
-
-  /* ================================================= */
-  /* GET INITIALS                                      */
-  /* ================================================= */
-
-  getInitials(
-    name: string
-  ): string {
-
-    if (!name) {
-      return '';
-    }
-
-    const parts =
-      name
-        .trim()
-        .split(/\s+/);
-
-    if (parts.length === 1) {
-
-      return parts[0]
-        .substring(0, 2)
-        .toUpperCase();
-    }
-
-    return (
-      parts[0].charAt(0) +
-      parts[parts.length - 1].charAt(0)
-    ).toUpperCase();
-  }
-
-  /* ================================================= */
-  /* AVATAR COLOR                                      */
-  /* ================================================= */
-
-  getAvatarColor(
-    member: SpaceMember
-  ): string {
-
-    return member.color || '#0052CC';
-  }
-
-  /* ================================================= */
-  /* VISIBLE MEMBERS                                   */
-  /* ================================================= */
-
-  visibleMembers(
-    space: SpaceResponse
-  ): SpaceMember[] {
-
-    if (
-      !space.members ||
-      !Array.isArray(space.members)
-    ) {
-      return [];
-    }
-
-    return space.members.slice(0, 4);
-  }
-
-  /* ================================================= */
-  /* EXTRA MEMBERS COUNT                               */
-  /* ================================================= */
-
-  overflowCount(
-    space: SpaceResponse
-  ): number {
-
-    const total =
-      space.memberCount || 0;
-
-    const visible =
-      this.visibleMembers(space).length;
-
-    return total > visible
-      ? total - visible
-      : 0;
-  }
-
-  /* ================================================= */
-  /* CLOSE CONTEXT MENU                                */
-  /* ================================================= */
-
-  @HostListener(
-    'document:click',
-    ['$event']
-  )
-  closeContextMenu(
-    event: MouseEvent
-  ): void {
-
-    const target =
-      event.target as HTMLElement;
-
-    if (
-      !target.closest('.context-menu') &&
-      !target.closest('.btn-more')
-    ) {
-
-      this.openMenuId = null;
-    }
+  memberInitials(member: SpaceMemberResponse): string {
+    const name = this.memberDisplayName(member);
+    return name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase() || '?';
   }
 }

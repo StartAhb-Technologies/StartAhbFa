@@ -5,7 +5,7 @@
     <i class="material-icons empty-icon">view_kanban</i>
     <h2>No boards yet</h2>
     <p>Create your first board to start planning sprints and tracking work.</p>
-    <button class="btn-primary" (click)="showCreateBoard = true">
+    <button class="btn-primary" (click)="openCreateBoard()">
       <i class="material-icons">add</i> Create Board
     </button>
   </div>
@@ -13,6 +13,7 @@
   <!-- ===================== CREATE BOARD FORM ===================== -->
   <div class="create-panel" *ngIf="showCreateBoard">
     <h3>Create a Board</h3>
+
     <label>Board name</label>
     <input type="text" [(ngModel)]="newBoardName" placeholder="e.g. Team Board - Trifacta classic" />
 
@@ -20,9 +21,26 @@
     <input type="text" [(ngModel)]="newBoardKeyPrefix" placeholder="e.g. INA" maxlength="10" />
     <span class="hint">Used to build ticket keys like {{ newBoardKeyPrefix || 'INA' }}-1, {{ newBoardKeyPrefix || 'INA' }}-2 ...</span>
 
+    <!-- NEW: Select Space — mandatory, this is the actual Board <-> Space link -->
+    <label>Space</label>
+    <select [(ngModel)]="newBoardSpaceId" class="space-select">
+      <option [ngValue]="null" disabled>Select a space…</option>
+      <option *ngFor="let space of availableSpaces" [ngValue]="space.id">
+        {{ space.icon }}  {{ space.name }}
+      </option>
+    </select>
+    <span class="hint" *ngIf="!loadingSpaces && availableSpaces.length === 0">
+      You're not a member of any space yet. Create or join a space first from the Spaces tab.
+    </span>
+    <span class="hint" *ngIf="loadingSpaces">Loading your spaces…</span>
+
     <div class="create-panel-actions">
-      <button class="btn-text" (click)="showCreateBoard = false">Cancel</button>
-      <button class="btn-primary" (click)="submitCreateBoard()">Create</button>
+      <button class="btn-text" (click)="cancelCreateBoard()">Cancel</button>
+      <button
+        class="btn-primary"
+        (click)="submitCreateBoard()"
+        [disabled]="!newBoardName.trim() || !newBoardKeyPrefix.trim() || !newBoardSpaceId"
+      >Create</button>
     </div>
   </div>
 
@@ -43,7 +61,7 @@
         <button class="icon-btn-plain" title="Board settings">
           <i class="material-icons">more_horiz</i>
         </button>
-        <button class="btn-secondary-sm" (click)="showCreateBoard = true">
+        <button class="btn-secondary-sm" (click)="openCreateBoard()">
           <i class="material-icons">add</i> New board
         </button>
       </div>

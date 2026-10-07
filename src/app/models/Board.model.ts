@@ -4,6 +4,7 @@ export interface BoardResponse {
   id: number;
   name: string;
   keyPrefix: string;
+  spaceId?: number;   // NEW — which space this board belongs to
   createdBy?: number;
   createdAt?: string;
 }
@@ -11,6 +12,7 @@ export interface BoardResponse {
 export interface CreateBoardRequest {
   name: string;
   keyPrefix: string;
+  spaceId: number;    // NEW — mandatory now, matches the backend requirement
 }
 
 export type SprintStatus = 'FUTURE' | 'ACTIVE' | 'COMPLETED';
