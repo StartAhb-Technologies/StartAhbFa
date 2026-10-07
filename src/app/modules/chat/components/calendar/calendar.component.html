@@ -1,5 +1,4 @@
 <div class="calendar-page" [class.sidebar-collapsed]="sidebarCollapsed">
-
   <header class="calendar-toolbar">
     <div class="toolbar-left">
       <button
@@ -14,7 +13,6 @@
           <line x1="9" y1="4" x2="9" y2="20"></line>
         </svg>
       </button>
-
       <button type="button" class="btn-today" (click)="goToday()">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
           <rect x="3" y="5" width="18" height="16" rx="2"></rect>
@@ -24,18 +22,15 @@
         </svg>
         <span>Today</span>
       </button>
-
       <div class="period-nav">
         <button type="button" class="icon-btn" (click)="prevPeriod()" aria-label="Previous">‹</button>
         <button type="button" class="icon-btn" (click)="nextPeriod()" aria-label="Next">›</button>
       </div>
-
       <div class="date-range-label" (click)="toggleViewMenu()">
         <span>{{ dateRangeLabel }}</span>
         <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
-
         <div class="view-menu" *ngIf="showViewMenu" (click)="$event.stopPropagation()">
           <button
             type="button"
@@ -49,7 +44,6 @@
         </div>
       </div>
     </div>
-
     <div class="toolbar-right">
       <button type="button" class="btn-more" title="More options" aria-label="More options">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -60,11 +54,8 @@
       </button>
     </div>
   </header>
-
   <div class="calendar-body">
-
     <aside class="calendar-sidebar" *ngIf="!sidebarCollapsed">
-
       <div class="mini-calendar">
         <div class="mini-cal-header">
           <span class="mini-cal-title">{{ monthNames[miniCursorDate.getMonth()] }} {{ miniCursorDate.getFullYear() }}</span>
@@ -73,11 +64,9 @@
             <button type="button" class="icon-btn small" (click)="nextMonth()" aria-label="Next month">↓</button>
           </div>
         </div>
-
         <div class="mini-cal-weekdays">
           <span *ngFor="let d of weekdayShort">{{ d }}</span>
         </div>
-
         <div class="mini-cal-grid">
           <button
             type="button"
@@ -92,7 +81,6 @@
           </button>
         </div>
       </div>
-
       <div class="calendar-list-section">
         <button type="button" class="add-calendar-btn" (click)="toggleAddCalendarForm()">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -103,7 +91,6 @@
           </svg>
           Add Calendar
         </button>
-
         <div class="add-calendar-form" *ngIf="showAddCalendarForm">
           <input
             type="text"
@@ -128,7 +115,6 @@
             <button type="button" class="btn-primary" (click)="addCalendar()" [disabled]="!newCalendarName.trim()">Add</button>
           </div>
         </div>
-
         <div class="my-calendars">
           <button type="button" class="section-toggle" (click)="myCalendarsOpen = !myCalendarsOpen">
             <svg class="caret" [class.open]="myCalendarsOpen" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
@@ -136,7 +122,6 @@
             </svg>
             My Calendars
           </button>
-
           <ul class="calendar-items" *ngIf="myCalendarsOpen">
             <li *ngFor="let cal of calendars; trackBy: trackById" class="calendar-item">
               <label>
@@ -161,9 +146,7 @@
         </div>
       </div>
     </aside>
-
     <section class="calendar-main">
-
       <div class="month-view" *ngIf="viewMode === 'Month'">
         <div class="month-weekdays">
           <span *ngFor="let d of weekdayShort">{{ d }}</span>
@@ -181,14 +164,18 @@
             <div class="month-cell-events">
               <span
                 class="month-event-chip"
-                *ngFor="let ev of getEventsForDay(day)"
+                *ngFor="let ev of getEventsForDay(day); trackBy: trackById"
                 [style.background]="eventColor(ev)"
-              >{{ ev.title }}</span>
+                (mouseenter)="showMeetingHover(ev, $event)"
+                (mouseleave)="hideMeetingHover()"
+                (click)="openMeetingDetails(ev)"
+              >
+                {{ ev.title }}
+              </span>
             </div>
           </div>
         </div>
       </div>
-
       <ng-container *ngIf="viewMode !== 'Month'">
         <div class="week-view-header">
           <div class="time-gutter"></div>
@@ -205,14 +192,12 @@
             </span>
           </div>
         </div>
-
         <div class="week-view-body" #scheduleBody>
           <div class="time-column">
             <div class="time-slot" *ngFor="let h of hours">
               <span *ngIf="h !== 0">{{ formatHour(h) }}</span>
             </div>
           </div>
-
           <div
             class="day-column"
             *ngFor="let day of scheduleDays; trackBy: trackByTime"
@@ -223,18 +208,20 @@
               *ngFor="let h of hours"
               (dblclick)="quickAddEvent(day, h)"
             ></div>
-
             <div
               class="event-block"
               *ngFor="let ev of getEventsForDay(day); trackBy: trackById"
               [style.top.px]="eventTop(ev)"
               [style.height.px]="eventHeight(ev)"
               [style.background]="eventColor(ev)"
-              [title]="ev.title"
+              (mouseenter)="showMeetingHover(ev, $event)"
+              (mouseleave)="hideMeetingHover()"
+              (click)="openMeetingDetails(ev)"
             >
-              <span class="event-title">{{ ev.title }}</span>
+              <span class="event-title">
+                {{ ev.title }}
+              </span>
             </div>
-
             <div
               class="current-time-line"
               *ngIf="isToday(day)"
@@ -243,6 +230,171 @@
           </div>
         </div>
       </ng-container>
+
+      <!-- MEETING HOVER PREVIEW -->
+      <div
+        class="meeting-hover-card"
+        *ngIf="showMeetingPreview && hoveredMeeting"
+        [style.left.px]="previewX"
+        [style.top.px]="previewY"
+      >
+        <div class="hover-meeting-title">
+          {{ hoveredMeeting.title || 'Meeting' }}
+        </div>
+        <div class="hover-detail">
+          <span class="hover-detail-icon">◷</span>
+          <div>
+            <div>{{ formatMeetingDate(hoveredMeeting.date) }}</div>
+            <div>
+              {{ formatMeetingTime(hoveredMeeting.startTime) }}
+              -
+              {{ formatMeetingTime(hoveredMeeting.endTime) }}
+            </div>
+          </div>
+        </div>
+        <div class="hover-detail" *ngIf="hoveredMeeting.description">
+          <span class="hover-detail-icon">☰</span>
+          <span>{{ hoveredMeeting.description }}</span>
+        </div>
+        <div
+          class="hover-detail"
+          *ngIf="hoveredMeeting.hostEmail || hoveredMeeting.hostName"
+        >
+          <span class="hover-detail-icon">👤</span>
+          <span>
+            {{ hoveredMeeting.hostName || hoveredMeeting.hostEmail }}
+          </span>
+        </div>
+        <div class="hover-detail" *ngIf="hoveredMeeting.participantEmail">
+          <span class="hover-detail-icon">👥</span>
+          <span>{{ hoveredMeeting.participantEmail }}</span>
+        </div>
+        <div class="hover-status">
+          {{ getMeetingStatus(hoveredMeeting) }}
+        </div>
+      </div>
+
+      <!-- MEETING DETAILS SIDE PANEL -->
+      <aside class="meeting-details-panel" *ngIf="selectedMeeting">
+        <div class="meeting-details-header">
+          <div class="meeting-details-heading">
+            <h2>{{ selectedMeeting.title || 'Meeting' }}</h2>
+            <span class="meeting-status">
+              {{ getMeetingStatus(selectedMeeting) }}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="meeting-close-btn"
+            (click)="closeMeetingDetails()"
+            aria-label="Close meeting details"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="meeting-details-body">
+          <div class="meeting-detail-row">
+            <div class="meeting-detail-icon">◷</div>
+            <div class="meeting-detail-content">
+              <div class="meeting-detail-label">Date & Time</div>
+              <div class="meeting-detail-value">
+                {{ formatMeetingDate(selectedMeeting.date) }}
+              </div>
+              <div class="meeting-detail-value">
+                {{ formatMeetingTime(selectedMeeting.startTime) }}
+                -
+                {{ formatMeetingTime(selectedMeeting.endTime) }}
+              </div>
+              <div class="meeting-duration" *ngIf="selectedMeeting.duration">
+                {{ selectedMeeting.duration }} minutes
+              </div>
+            </div>
+          </div>
+
+          <div class="meeting-detail-row" *ngIf="selectedMeeting.description">
+            <div class="meeting-detail-icon">☰</div>
+            <div class="meeting-detail-content">
+              <div class="meeting-detail-label">Description</div>
+              <div class="meeting-detail-value description">
+                {{ selectedMeeting.description }}
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="meeting-detail-row"
+            *ngIf="selectedMeeting.hostEmail || selectedMeeting.hostName"
+          >
+            <div class="meeting-detail-icon">👤</div>
+            <div class="meeting-detail-content">
+              <div class="meeting-detail-label">Organizer</div>
+              <div class="meeting-detail-value">
+                {{ selectedMeeting.hostName || selectedMeeting.hostEmail }}
+              </div>
+            </div>
+          </div>
+
+          <div class="meeting-detail-row" *ngIf="selectedMeeting.participantEmail">
+            <div class="meeting-detail-icon">👥</div>
+            <div class="meeting-detail-content">
+              <div class="meeting-detail-label">Participant</div>
+              <div class="meeting-detail-value">
+                {{ selectedMeeting.participantEmail }}
+              </div>
+            </div>
+          </div>
+
+          <div class="meeting-detail-row" *ngIf="selectedMeeting.joinUrl">
+            <div class="meeting-detail-icon">🔗</div>
+            <div class="meeting-detail-content">
+              <div class="meeting-detail-label">Meeting Link</div>
+              <a
+                class="meeting-link"
+                [href]="selectedMeeting.joinUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Join meeting
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCEPT / DECLINE FEEDBACK -->
+        <p
+          *ngIf="meetingActionMessage"
+          class="meeting-action-message"
+          role="status"
+        >
+          {{ meetingActionMessage }}
+        </p>
+
+        <div class="meeting-actions">
+          <button
+            type="button"
+            class="meeting-action decline"
+            (click)="declineMeeting()"
+            [disabled]="isMeetingActionInProgress ||
+                        !selectedMeeting ||
+                        getMeetingStatus(selectedMeeting) === 'DECLINED'"
+          >
+            <span>✕</span>
+            Decline
+          </button>
+          <button
+            type="button"
+            class="meeting-action accept"
+            (click)="acceptMeeting()"
+            [disabled]="isMeetingActionInProgress ||
+                        !selectedMeeting ||
+                        getMeetingStatus(selectedMeeting) === 'ACCEPTED'"
+          >
+            <span>✓</span>
+            Accept
+          </button>
+        </div>
+      </aside>
     </section>
   </div>
 </div>
