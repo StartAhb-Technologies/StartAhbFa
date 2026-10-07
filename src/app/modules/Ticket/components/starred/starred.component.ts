@@ -1,6 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+import {
+  StarredService,
+  StarredItemResponse
+} from '../../../../services/starred.service';
+import { Router } from '@angular/router';
+
 interface StarredItem {
   title: string;
   type: string;
@@ -9,358 +16,584 @@ interface StarredItem {
   icon: string;
   iconClass: string;
   isStarred: boolean;
+  taskId: number;
 }
+
+
 @Component({
   selector: 'app-starred',
+
   standalone: true,
+
   imports: [
     CommonModule,
     FormsModule
   ],
+
   templateUrl: './starred.component.html',
+
   styleUrl: './starred.component.scss'
 })
-export class StarredComponent {
-  // ================================
+
+
+export class StarredComponent implements OnInit {
+
+  // =====================================================
   // SEARCH
-  // ================================
+  // =====================================================
+
   searchText: string = '';
-  // ================================
+
+
+  // =====================================================
   // PROJECT FILTER
-  // ================================
+  // =====================================================
+
   selectedProject: string = 'All Projects';
+
   showProjectMenu: boolean = false;
-  // ================================
+
+
+  // =====================================================
   // SORT
-  // ================================
+  // =====================================================
+
   selectedSort: string = 'Newest first';
+
   showSortMenu: boolean = false;
-  // ================================
+
+
+  // =====================================================
   // THREE DOT MENU
-  // ================================
+  // =====================================================
+
   openMenuId: string | null = null;
-  // ================================
+
+
+  // =====================================================
   // VIEW ALL STARRED
-  // ================================
+  // =====================================================
+
   viewAllStarred: boolean = false;
-  // ================================
+
+
+  // =====================================================
   // STARRED ITEMS
-  // ================================
-  starredItems: StarredItem[] = [
-    // 1
-    {
-      title:
-        'Error on template/question summary building stage on LKG8',
-      type: 'Task',
-      id: 'INA-4217',
-      project: 'Platform Assessments',
-      icon: 'task_alt',
-      iconClass: 'blue-icon',
-      isStarred: true
-    },
-    // 2
-    {
-      title:
-        'Testing and debugging task for question intelligence building',
-      type: 'Story',
-      id: 'INA-4321',
-      project: 'Platform Assessments',
-      // Green Story icon
-      icon: 'bookmark',
-      iconClass: 'green-icon',
-      isStarred: true
-    },
-    // 3
-    {
-      title:
-        'API on template MS to return the map of question name with the section',
-      type: 'Story',
-      id: 'INA-4152',
-      project: 'Platform Assessments',
-      icon: 'description',
-      iconClass: 'blue-icon',
-      isStarred: true
-    },
-    // 4
-    {
-      title:
-        'Modify the get next unanswered question API to include the flagged question',
-      type: 'Task',
-      id: 'INA-4152',
-      project: 'Platform Assessments',
-      icon: 'description',
-      iconClass: 'blue-icon',
-      isStarred: true
-    },
-    // 5
-    {
-      title:
-        'Notify respondent on teams on a new assessment',
-      type: 'Story',
-      id: 'INA-3669',
-      project: 'Platform Assessments',
-      // Green Story icon
-      icon: 'bookmark',
-      iconClass: 'green-icon',
-      isStarred: true
-    },
-    // 6
-    {
-      title:
-        'AI drafts review flow',
-      type: 'Task',
-      id: 'INA-4189',
-      project: 'Platform Assessments',
-      icon: 'groups',
-      iconClass: 'purple-icon',
-      isStarred: true
-    },
-    // 7
-    {
-      title:
-        'Response Insights API need to include the suggestions',
-      type: 'Task',
-      id: 'INA-4190',
-      project: 'Platform Assessments',
-      icon: 'description',
-      iconClass: 'blue-icon',
-      isStarred: true
-    },
-    // 8
-    {
-      title:
-        'Clear the flag when answer is submitted from CONVERSATIONAL_AGENT',
-      type: 'Story',
-      id: 'INA-4140',
-      project: 'Platform Assessments',
-      // Green Story icon
-      icon: 'bookmark',
-      iconClass: 'green-icon',
-      isStarred: true
-    },
-    // 9
-    {
-      title:
-        'Map dynamic_options_type to the particular inventory type',
-      type: 'Task',
-      id: 'INA-4187',
-      project: 'Platform Assessments',
-      icon: 'description',
-      iconClass: 'blue-icon',
-      isStarred: true
-    },
-    // 10
-    {
-      title:
-     'Agent should leverage inbuilt knowledge and docs',
-      type: 'Story',
-      id: 'INA-3680',
-      project: 'Platform Assessments',
-      // Green Story icon
-      icon: 'bookmark',
-      iconClass: 'green-icon',
-      isStarred: true
-    }
-  ];
-  // ================================
+  // =====================================================
+
+  starredItems: StarredItem[] = [];
+
+
+  // =====================================================
   // CONSTRUCTOR
-  // ================================
-  constructor(
-    private location: Location
-  ) {}
-  // ================================
+  // =====================================================
+
+ constructor(
+  private location: Location,
+  private starredService: StarredService,
+  private router: Router
+) {}
+
+  // =====================================================
+  // INIT
+  // =====================================================
+
+  ngOnInit(): void {
+    this.loadStarredItems();
+  }
+
+
+  // =====================================================
+  // LOAD STARRED ITEMS FROM BACKEND
+  // =====================================================
+
+  loadStarredItems(): void {
+
+  console.log('Calling starred API...');
+
+  this.starredService.getStarredItems().subscribe({
+
+    next: (items: StarredItemResponse[]) => {
+
+      console.log('========== STARRED DEBUG ==========');
+console.log('API RESPONSE:', items);
+console.log('API RESPONSE LENGTH:', items.length);
+
+this.starredItems = items.map((item) => {
+
+  return {
+    title: item.title,
+    type: item.type,
+    id: String(item.taskId),
+    project: 'Platform Assessments',
+    icon: this.getIcon(item.type),
+    iconClass: this.getIconClass(item.type),
+    isStarred: item.starred,
+    taskId: item.taskId
+  };
+
+});
+
+console.log('FINAL STARRED ITEMS:', this.starredItems);
+console.log('FINAL LENGTH:', this.starredItems.length);
+console.log('===================================');
+    },
+
+    error: (error) => {
+
+      console.error('STARRED API ERROR:', error);
+      console.error('STATUS:', error.status);
+      console.error('ERROR:', error.error);
+
+    }
+
+  });
+
+}
+
+  // =====================================================
+  // ICON
+  // =====================================================
+
+  getIcon(type: string): string {
+
+    if (type === 'TICKET') {
+      return 'task_alt';
+    }
+
+    if (type === 'SUBTASK') {
+      return 'description';
+    }
+
+    return 'bookmark';
+  }
+
+
+  // =====================================================
+  // ICON CLASS
+  // =====================================================
+
+  getIconClass(type: string): string {
+
+    if (type === 'TICKET') {
+      return 'blue-icon';
+    }
+
+    if (type === 'SUBTASK') {
+      return 'blue-icon';
+    }
+
+    return 'green-icon';
+  }
+
+
+  // =====================================================
   // FILTERED ITEMS
-  // ================================
-  get filteredItems(): StarredItem[] {
-    let items = [...this.starredItems];
+  // =====================================================
+
+  get filteredItems(): StarredItem[] { 
+
+  console.log('FILTERED ITEMS GETTER:', this.starredItems);
+ 
+  let items = [...this.starredItems];
+
+
+    // ===================================================
     // SEARCH
+    // ===================================================
+
     if (this.searchText.trim()) {
+
       const search =
         this.searchText
           .toLowerCase()
           .trim();
+
       items = items.filter(item =>
+
         item.title
           .toLowerCase()
           .includes(search)
+
         ||
+
         item.id
           .toLowerCase()
           .includes(search)
+
         ||
+
         item.type
           .toLowerCase()
           .includes(search)
+
         ||
+
         item.project
           .toLowerCase()
           .includes(search)
+
       );
+
     }
+
+
+    // ===================================================
     // PROJECT FILTER
+    // ===================================================
+
     if (
       this.selectedProject !==
       'All Projects'
     ) {
+
       items = items.filter(
         item =>
           item.project ===
           this.selectedProject
       );
+
     }
+
+
+    // ===================================================
     // VIEW ONLY STARRED
+    // ===================================================
+
     if (this.viewAllStarred) {
+
       items = items.filter(
-        item => item.isStarred
+        item =>
+          item.isStarred
       );
+
     }
+
+
+    // ===================================================
     // SORT
+    // ===================================================
+
     if (
       this.selectedSort ===
       'Newest first'
     ) {
+
       items.reverse();
+
     }
+
+    else if (
+      this.selectedSort ===
+      'Oldest first'
+    ) {
+
+      // Keep original backend order
+
+    }
+
     else if (
       this.selectedSort ===
       'A - Z'
     ) {
+
       items.sort(
         (a, b) =>
-          a.title.localeCompare(b.title)
+          a.title.localeCompare(
+            b.title
+          )
       );
+
     }
+
     else if (
       this.selectedSort ===
       'Z - A'
     ) {
+
       items.sort(
         (a, b) =>
-          b.title.localeCompare(a.title)
+          b.title.localeCompare(
+            a.title
+          )
       );
+
     }
+
+
     return items;
+
   }
-  // ================================
+
+
+  // =====================================================
   // STAR CLICK
-  // ================================
+  // =====================================================
+
   toggleStar(
     item: StarredItem
   ): void {
-    item.isStarred =
-      !item.isStarred;
-    console.log(
-      'Star changed:',
-      item.id,
-      item.isStarred
-    );
-    /*
-      FUTURE BACKEND:
 
-      API call can be added here.
+    // ===================================================
+    // REMOVE STAR
+    // ===================================================
 
-      Example:
+    if (item.isStarred) {
+
       this.starredService
-        .updateStar(
-          item.id,
-          item.isStarred
-        )
-        .subscribe();
-    */
+        .removeStar(item.taskId)
+        .subscribe({
+
+          next: (response) => {
+
+            console.log(
+              'Star removed successfully:',
+              response
+            );
+
+            item.isStarred = false;
+
+            // Remove from starred page
+            this.starredItems =
+              this.starredItems.filter(
+                currentItem =>
+                  currentItem.taskId !==
+                  item.taskId
+              );
+
+          },
+
+          error: (error) => {
+
+            console.error(
+              'Failed to remove star:',
+              error
+            );
+
+          }
+
+        });
+
+    }
+
+
+    // ===================================================
+    // ADD STAR
+    // ===================================================
+
+    else {
+
+      this.starredService
+        .addStar(item.taskId)
+        .subscribe({
+
+          next: (response) => {
+
+            console.log(
+              'Star added successfully:',
+              response
+            );
+
+            item.isStarred = true;
+
+          },
+
+          error: (error) => {
+
+            console.error(
+              'Failed to add star:',
+              error
+            );
+
+          }
+
+        });
+
+    }
+
   }
-  // ================================
+
+
+  // =====================================================
   // PROJECT MENU
-  // ================================
+  // =====================================================
+
   toggleProjectMenu(): void {
+
     this.showProjectMenu =
       !this.showProjectMenu;
+
     this.showSortMenu = false;
+
     this.openMenuId = null;
+
   }
-  // ================================
+
+
+  // =====================================================
   // SELECT PROJECT
-  // ================================
-  selectProject(
-    project: string
-  ): void {
-    this.selectedProject =
-      project;
-    this.showProjectMenu =
-      false;
-  }
-  // ================================
+  // =====================================================
+
+ selectProject(project: string): void {
+
+  console.log('PROJECT SELECTED:', project);
+
+  this.selectedProject = project;
+
+  this.showProjectMenu = false;
+
+  this.showSortMenu = false;
+
+  this.openMenuId = null;
+
+}
+
+  // =====================================================
   // SORT MENU
-  // ================================
-  toggleSortMenu(): void {
-    this.showSortMenu =
-      !this.showSortMenu;
-    this.showProjectMenu =
-      false;
-    this.openMenuId = null;
-  }
-  // ================================
+  // =====================================================
+
+ toggleSortMenu(): void {
+
+  console.log('SORT BUTTON CLICKED');
+
+  this.showSortMenu = !this.showSortMenu;
+
+  console.log('showSortMenu:', this.showSortMenu);
+
+  this.showProjectMenu = false;
+  this.openMenuId = null;
+
+}
+
+
+  // =====================================================
   // SELECT SORT
-  // ================================
-  selectSort(
-    sort: string
-  ): void {
-    this.selectedSort =
-      sort;
-    this.showSortMenu =
-      false;
-  }
-  // ================================
+  // =====================================================
+
+   selectSort(sort: string): void {
+
+  console.log('SORT SELECTED:', sort);
+
+  this.selectedSort = sort;
+
+  this.showSortMenu = false;
+
+  this.showProjectMenu = false;
+
+  this.openMenuId = null;
+}
+
+  // =====================================================
   // MORE MENU
-  // ================================
+  // =====================================================
+
   toggleMoreMenu(
     id: string
   ): void {
-    if (this.openMenuId === id) {
+
+    if (
+      this.openMenuId === id
+    ) {
+
       this.openMenuId = null;
-    } else {
-      this.openMenuId = id;
+
     }
+
+    else {
+
+      this.openMenuId = id;
+
+    }
+
   }
-  // ================================
+
+
+  // =====================================================
   // VIEW ITEM
-  // ================================
-  viewItem(
-    item: StarredItem
-  ): void {
-    console.log(
-      'View item:',
-      item
-    );
-    this.openMenuId = null;
-    /*
-      Future backend/navigation
-      can be added here.
-    */
-  }
-  // ================================
-  // REMOVE STAR
-  // ================================
+  // =====================================================
+
+ viewItem(item: StarredItem): void {
+
+  console.log('View item:', item);
+
+  this.openMenuId = null;
+
+  this.router.navigate(
+    ['/layout/ticket/taskcard'],
+    {
+      queryParams: {
+        taskId: item.taskId
+      }
+    }
+  );
+
+}
+
+
+  // =====================================================
+  // REMOVE STAR FROM THREE DOT MENU
+  // =====================================================
+
   removeStar(
     item: StarredItem
   ): void {
-    item.isStarred = false;
-    this.openMenuId = null;
-    console.log(
-      'Removed star:',
-      item.id
-    );
+
+    this.starredService
+      .removeStar(item.taskId)
+      .subscribe({
+
+        next: (response) => {
+
+          console.log(
+            'Removed star:',
+            response
+          );
+
+          this.starredItems =
+            this.starredItems.filter(
+              currentItem =>
+                currentItem.taskId !==
+                item.taskId
+            );
+
+          this.openMenuId = null;
+
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Failed to remove star:',
+            error
+          );
+
+        }
+
+      });
+
   }
-  // ================================
+
+
+  // =====================================================
   // VIEW ALL STARRED
-  // ================================
+  // =====================================================
+
   toggleViewAllStarred(): void {
+
     this.viewAllStarred =
       !this.viewAllStarred;
+
   }
-  // ================================
+
+
+  // =====================================================
   // CLOSE
-  // ================================
+  // =====================================================
+
   closeStarred(): void {
+
     this.location.back();
+
   }
+
 }

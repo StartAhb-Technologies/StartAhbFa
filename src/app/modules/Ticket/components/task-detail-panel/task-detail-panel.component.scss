@@ -109,6 +109,29 @@
   &:hover { background: var(--border-light); color: var(--text-primary); }
   &.close-btn:hover { background: #fee2e2; color: #dc2626; }
 }
+.star-btn {
+
+  color: var(--text-muted);
+
+  .material-icons {
+    font-size: 22px;
+  }
+
+  &:hover {
+    background: #fff7d6;
+    color: #f59e0b;
+  }
+
+  &.starred {
+    color: #f59e0b;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+}
 
 // ---- BODY SPLIT ----
 .panel-body { display: flex; flex: 1; overflow: hidden; }

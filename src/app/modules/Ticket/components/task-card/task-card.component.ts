@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { TaskDetailPanelComponent } from "../task-detail-panel/task-detail-panel.component";
 import { TaskResponse } from 'src/app/models/Ticket.model';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TicketService } from 'src/app/core/services/Ticket/ticket.service';
 
 @Component({
@@ -33,20 +33,55 @@ export class TaskCardComponent {
     TO_DO: []
   };
   constructor(
-    private userService: UserService,
-    private ticketService: TicketService
-  ) { }
+  private userService: UserService,
+  private ticketService: TicketService,
+  private route: ActivatedRoute
+) { }
 
-  ngOnInit() {
+ ngOnInit() {
+  this.updateGreeting();
+
+  setInterval(() => {
     this.updateGreeting();
+  }, 60000);
 
-    setInterval(() => {
-      this.updateGreeting();
-    }, 60000); // every 1 min
+  this.loadUserProfile();
+  this.loadRecents();
 
-    this.loadUserProfile();
-    this.loadRecents();
-  }
+  // Open task when coming from Starred -> View item
+  this.route.queryParams.subscribe(params => {
+
+    const taskId = params['taskId'];
+
+    if (taskId) {
+
+      console.log('Task ID received from Starred:', taskId);
+
+      this.ticketService.getTaskById(Number(taskId)).subscribe({
+
+        next: (task) => {
+
+          console.log('Task loaded:', task);
+
+          this.selectedTask = task;
+
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Failed to load task:',
+            error
+          );
+
+        }
+
+      });
+
+    }
+
+  });
+}
 
   @ViewChild(StatusCardComponent) statusCard!: StatusCardComponent;
 
