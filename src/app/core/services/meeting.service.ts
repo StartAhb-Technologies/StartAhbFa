@@ -10,7 +10,8 @@ import { environment } from 'src/environments/environment';
 })
 export class MeetingService {
 
-  private apiUrl = environment.baseUrl + '/api/meetings';
+  private apiUrl = '/api/meetings';
+  private calendarApiUrl = environment.baseUrl + '/api/meetings';
 
   constructor(private http: HttpClient) {}
 
@@ -98,4 +99,18 @@ export class MeetingService {
       `${this.apiUrl}/${meetingId}/participants`
     );
   }
+
+  acceptCalendarMeeting(meetingId: string): Observable<MeetingDto> {
+  return this.http.post<MeetingDto>(
+    `${this.apiUrl}/accept/${encodeURIComponent(meetingId)}`,
+    null
+  );
+}
+
+declineCalendarMeeting(meetingId: string): Observable<MeetingDto> {
+  return this.http.post<MeetingDto>(
+    `${this.apiUrl}/decline/${encodeURIComponent(meetingId)}`,
+    null
+  );
+}
 }
