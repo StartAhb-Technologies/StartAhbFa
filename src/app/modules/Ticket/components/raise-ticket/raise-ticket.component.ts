@@ -22,9 +22,18 @@ import { CommonModule } from '@angular/common';
 import { TicketService } from 'src/app/core/services/Ticket/ticket.service';
 import { ActivatedRoute } from '@angular/router';
 import Quill from 'quill';
+
 import { QuillStorageService } from 'src/app/core/services/Ticket/quill-storage.service';
 import { UserService } from 'src/app/core/services/userservice/user.service';
 import { AuthService } from 'src/app/core/services/authservice/auth.service';
+
+import { forkJoin } from 'rxjs';
+
+import { SpaceService } from 'src/app/core/services/Ticket/space.service';
+
+import { BoardResponse } from 'src/app/models/Board.model';
+import { SprintResponse } from 'src/app/models/Space.model';
+
 
 @Component({
   selector: 'app-raise-ticket',
@@ -42,6 +51,7 @@ import { AuthService } from 'src/app/core/services/authservice/auth.service';
   styleUrls: ['./raise-ticket.component.scss']
 })
 export class RaiseTicketComponent implements OnInit, AfterViewInit {
+
 
   // ============================================================
   // MODAL
@@ -101,10 +111,14 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
 
   // ============================================================
-  // PROJECT
+  // BOARD
   // ============================================================
 
-  selectedProject: string = 'TechWave Platform';
+  boards: BoardResponse[] = [];
+
+  selectedBoardId: number | null = null;
+
+  loadingBoards: boolean = false;
 
 
   // ============================================================
@@ -132,7 +146,11 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
   // SPRINT
   // ============================================================
 
-  selectedSprint: string = 'Sprint 12';
+  sprints: SprintResponse[] = [];
+
+  selectedSprintId: number | null = null;
+
+  loadingSprints: boolean = false;
 
 
   // ============================================================
@@ -161,7 +179,8 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
     private route: ActivatedRoute,
     private quillStorage: QuillStorageService,
     private userService: UserService,
-    private authService: AuthService
+    private authService: AuthService,
+    private spaceService: SpaceService
   ) {}
 
 
@@ -295,6 +314,13 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
     this.loadUsers();
 
+
+    // ----------------------------------------------------------
+    // Load boards
+    // ----------------------------------------------------------
+
+    this.loadBoards();
+
   }
 
 
@@ -364,6 +390,211 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
       }
 
     });
+
+  }
+
+
+  // ============================================================
+  // LOAD BOARDS FROM ALL EXISTING SPACES
+  // ============================================================
+
+  loadBoards(): void {
+
+    this.loadingBoards = true;
+
+    this.spaceService.getAllSpaces().subscribe({
+
+      next: (spaces: any[]) => {
+
+        if (!spaces || spaces.length === 0) {
+
+          this.boards = [];
+
+          this.loadingBoards = false;
+
+          return;
+        }
+
+
+        // ------------------------------------------------------
+        // Get boards from every existing space
+        // ------------------------------------------------------
+
+        const boardRequests = spaces.map(
+          (space: any) =>
+            this.spaceService.getBoardsInSpace(space.id)
+        );
+
+
+        forkJoin(boardRequests).subscribe({
+
+          next: (boardResponses: any[]) => {
+
+            const allBoards: BoardResponse[] = [];
+
+
+            // --------------------------------------------------
+            // Flatten board responses
+            // --------------------------------------------------
+
+            boardResponses.forEach(
+              (response: any) => {
+
+                if (Array.isArray(response)) {
+
+                  allBoards.push(...response);
+
+                }
+                else if (response?.data) {
+
+                  allBoards.push(...response.data);
+
+                }
+
+              }
+            );
+
+
+            // --------------------------------------------------
+            // Remove duplicate boards
+            // --------------------------------------------------
+
+            const uniqueBoards = Array.from(
+              new Map(
+                allBoards.map(
+                  board => [board.id, board]
+                )
+              ).values()
+            );
+
+
+            this.boards = uniqueBoards;
+
+            this.loadingBoards = false;
+
+          },
+
+          error: (error) => {
+
+            console.error(
+              'Error loading boards:',
+              error
+            );
+
+            this.boards = [];
+
+            this.loadingBoards = false;
+
+          }
+
+        });
+
+      },
+
+      error: (error) => {
+
+        console.error(
+          'Error loading spaces:',
+          error
+        );
+
+        this.boards = [];
+
+        this.loadingBoards = false;
+
+      }
+
+    });
+
+  }
+
+
+  // ============================================================
+  // BOARD CHANGE
+  // ============================================================
+
+  onBoardChange(): void {
+
+    console.log(
+      'Selected Board ID:',
+      this.selectedBoardId
+    );
+
+
+    // ----------------------------------------------------------
+    // Clear previous sprint
+    // ----------------------------------------------------------
+
+    this.selectedSprintId = null;
+
+    this.sprints = [];
+
+
+    // ----------------------------------------------------------
+    // No board selected
+    // ----------------------------------------------------------
+
+    if (!this.selectedBoardId) {
+
+      return;
+
+    }
+
+
+    // ----------------------------------------------------------
+    // Load sprints for selected board
+    // ----------------------------------------------------------
+
+    this.loadingSprints = true;
+
+
+    this.spaceService
+      .getSprintsByBoard(this.selectedBoardId)
+      .subscribe({
+
+        next: (response: any) => {
+
+          if (Array.isArray(response)) {
+
+            this.sprints = response;
+
+          }
+          else if (response?.data) {
+
+            this.sprints = response.data;
+
+          }
+          else {
+
+            this.sprints = [];
+
+          }
+
+
+          console.log(
+            'Sprints for selected board:',
+            this.sprints
+          );
+
+
+          this.loadingSprints = false;
+
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Error loading sprints:',
+            error
+          );
+
+          this.sprints = [];
+
+          this.loadingSprints = false;
+
+        }
+
+      });
 
   }
 
@@ -469,13 +700,18 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
     if (type === 'Sub-task') {
 
       this.ticketForm.patchValue({
+
         type: 'SUBTASK'
+
       });
 
-    } else {
+    }
+    else {
 
       this.ticketForm.patchValue({
+
         type: 'TICKET'
+
       });
 
     }
@@ -666,15 +902,6 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
   // ============================================================
   // CLOSE MODAL
   // ============================================================
-  //
-  // This function is used by:
-  //
-  // 1. X button
-  // 2. Cancel button
-  // 3. Backdrop click
-  // 4. Successful ticket creation
-  //
-  // ============================================================
 
   closeModal(): void {
 
@@ -699,6 +926,7 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
     'document:click',
     ['$event']
   )
+
   handleClickOutside(event: MouseEvent): void {
 
     this.showDropdown = false;
@@ -767,7 +995,15 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
           ? Number(formValue.assignedTo)
           : null,
 
-      description: description
+      description: description,
+
+      // --------------------------------------------------------
+      // Board and Sprint
+      // --------------------------------------------------------
+
+      boardId: this.selectedBoardId,
+
+      sprintId: this.selectedSprintId
 
     };
 
@@ -818,7 +1054,8 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
                 delta
               );
 
-            } catch (error) {
+            }
+            catch (error) {
 
               console.error(
                 'Error saving Quill content:',
@@ -856,7 +1093,7 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
             dueDate: null,
 
             assignedTo:
-            this.currentUserId
+              this.currentUserId
 
           });
 
@@ -873,12 +1110,23 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
             'Low';
 
 
-          this.selectedProject =
-            'TechWave Platform';
+          // ----------------------------------------------------
+          // Reset Board
+          // ----------------------------------------------------
+
+          this.selectedBoardId =
+            null;
 
 
-          this.selectedSprint =
-            'Sprint 12';
+          // ----------------------------------------------------
+          // Reset Sprint
+          // ----------------------------------------------------
+
+          this.selectedSprintId =
+            null;
+
+          this.sprints =
+            [];
 
 
           this.selectedReporter =
