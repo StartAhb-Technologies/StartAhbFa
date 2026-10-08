@@ -1,57 +1,21 @@
 export interface SocialProfileRequest {
-  employeeId: number;
-  employeeCode: string;
-  employeeName: string;
-
-  company: string;
-  department: string;
-
-  about: string;
-
-  prefix: string;
-  firstName: string;
-  middleName: string;
-  lastName: string;
-
-  signature: string;
-
-  workCompany: string;
-  designation: string;
-  experience: string;
-
-  education: string;
-  qualification: string;
-  passingYear: string;
-
-  hobbies: string;
+  userId ? : number,
+  about ? : string
 }
 
 export interface SocialProfileResponse {
-  id: number;
+  id ? : number,
+  userId ? : number,
+  about ? : string
+}
 
-  employeeId: number;
-  employeeCode: string;
-  employeeName: string;
+export interface HobbiesRequest{
+  userId ? : number,
+  hobby ? : string
+}
 
-  company: string;
-  department: string;
-
-  about: string;
-
-  prefix: string;
-  firstName: string;
-  middleName: string;
-  lastName: string;
-
-  signature: string;
-
-  workCompany: string;
-  designation: string;
-  experience: string;
-
-  education: string;
-  qualification: string;
-  passingYear: string;
-
-  hobbies: string;
+export interface HobbiesResponse{
+  id ? : number,
+  userId ? : number,
+  hobby ? : string
 }

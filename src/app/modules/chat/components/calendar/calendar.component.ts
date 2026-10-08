@@ -3,12 +3,15 @@ import {
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
   OnInit,
   ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CalendarEvent, CalendarViewMode, UserCalendar } from 'src/app/models/calendar.model';
+import { MeetingService } from 'src/app/core/services/meeting.service';
+import { MeetingDto } from 'src/app/models/MeetingDto.model';
 
 const HOUR_ROW_HEIGHT = 48; // px per hour in the schedule grid
 
@@ -19,7 +22,7 @@ const HOUR_ROW_HEIGHT = 48; // px per hour in the schedule grid
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss'],
 })
-export class CalendarComponent implements OnInit, AfterViewInit {
+export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('scheduleBody') scheduleBody?: ElementRef<HTMLDivElement>;
 
   readonly monthNames = [
@@ -46,38 +49,401 @@ export class CalendarComponent implements OnInit, AfterViewInit {
   newCalendarName = '';
   newCalendarColor = this.colorPalette[0];
 
+  // Meeting hover preview
+showMeetingPreview = false;
+hoveredMeeting: MeetingDto | null = null;
+previewX = 0;
+previewY = 0;
+
+// Selected meeting for the details panel
+selectedMeeting: MeetingDto | null = null;
+
+// Accept/Decline action state
+isMeetingActionInProgress = false;
+meetingActionMessage = '';
+
+private actionMessageTimer?: ReturnType<typeof setTimeout>;
+
   calendars: UserCalendar[] = [
     { id: 'primary', name: 'Calendar', color: '#5B8DEF', visible: true },
   ];
 
   events: CalendarEvent[] = [];
 
-  constructor() {
-    this.today.setHours(0, 0, 0, 0);
-    this.selectedDate = new Date(this.today);
-    this.miniCursorDate = new Date(this.today);
-  }
+  calendarMeetings: MeetingDto[] = [];
+
+  constructor(
+  private meetingService: MeetingService
+) {
+  this.today.setHours(0, 0, 0, 0);
+  this.selectedDate = new Date(this.today);
+  this.miniCursorDate = new Date(this.today);
+}
 
   ngOnInit(): void {
-    this.events = [
-      {
-        id: 'evt-1',
-        calendarId: 'primary',
-        title: 'Team Sync',
-        date: this.toIsoDate(this.today),
-        startHour: 15,
-        endHour: 16,
-      },
-    ];
+  console.log('CalendarComponent initialized');
+  this.loadMeetings();
+}
+
+loadMeetings(): void {
+
+  console.log('loadMeetings() called');
+
+  this.meetingService.getMyCalendarMeetings().subscribe({
+
+    next: (meetings: MeetingDto[]) => {
+
+      console.log('Calendar meetings:', meetings);
+
+      /*
+       * Keep original backend meetings.
+       * These will be used when the user hovers/clicks.
+       */
+      this.calendarMeetings = meetings;
+
+      /*
+       * Convert backend meetings into calendar events.
+       */
+      this.events = meetings
+        .map(meeting => this.mapMeetingToCalendarEvent(meeting))
+        .filter(event => event.date !== '');
+
+      console.log('Calendar events:', this.events);
+    },
+
+    error: (error) => {
+
+      console.error(
+        'Calendar meetings API error:',
+        error
+      );
+
+    }
+
+  });
+}
+
+
+private mapMeetingToCalendarEvent(
+  meeting: MeetingDto
+): CalendarEvent {
+
+  return {
+    id: String(
+      meeting.id ??
+      meeting.meetingId ??
+      Date.now()
+    ),
+
+    calendarId: 'primary',
+
+    title: meeting.title ?? 'Meeting',
+
+    date: meeting.date ?? '',
+
+    startHour: this.timeToDecimal(
+      meeting.startTime
+    ),
+
+    endHour: this.timeToDecimal(
+      meeting.endTime
+    )
+  };
+}
+
+/**
+ * Find the original MeetingDto using
+ * the CalendarEvent ID.
+ */
+private findMeetingByEvent(
+  event: CalendarEvent
+): MeetingDto | null {
+
+  const eventId = String(event.id);
+
+  const meeting = this.calendarMeetings.find(
+    meeting =>
+      String(
+        meeting.id ??
+        meeting.meetingId
+      ) === eventId
+  );
+
+  return meeting ?? null;
+}
+
+
+/**
+ * Show Teams-style meeting preview when
+ * the mouse enters a calendar event.
+ */
+showMeetingHover(event: CalendarEvent, mouseEvent: MouseEvent): void {
+  const meeting = this.findMeetingByEvent(event);
+
+  if (!meeting || this.selectedMeeting) {
+    return;
   }
 
-  ngAfterViewInit(): void {
-    setTimeout(() => {
-      if (this.scheduleBody) {
-        this.scheduleBody.nativeElement.scrollTop = 8 * HOUR_ROW_HEIGHT;
-      }
-    });
+  this.hoveredMeeting = meeting;
+
+  const cardWidth = 320;
+  const cardHeight = 240;
+
+  this.previewX = Math.min(
+    mouseEvent.clientX + 15,
+    Math.max(8, window.innerWidth - cardWidth - 8)
+  );
+
+  this.previewY = Math.min(
+    mouseEvent.clientY + 15,
+    Math.max(8, window.innerHeight - cardHeight - 8)
+  );
+
+  this.showMeetingPreview = true;
+}
+
+hideMeetingHover(): void {
+  this.showMeetingPreview = false;
+  this.hoveredMeeting = null;
+}
+
+openMeetingDetails(event: CalendarEvent): void {
+  const meeting = this.findMeetingByEvent(event);
+
+  if (!meeting) {
+    return;
   }
+
+  this.selectedMeeting = meeting;
+  this.hideMeetingHover();
+}
+
+closeMeetingDetails(): void {
+  this.selectedMeeting = null;
+}
+
+
+/**
+ * Get a readable meeting status.
+ */
+getMeetingStatus(
+  meeting: MeetingDto
+): string {
+
+  return meeting.status || 'PENDING';
+}
+
+
+/**
+ * Format the meeting date.
+ */
+formatMeetingDate(
+  date?: string
+): string {
+
+  if (!date) {
+    return '';
+  }
+
+  const parsedDate = new Date(`${date}T00:00:00`);
+
+  if (isNaN(parsedDate.getTime())) {
+    return date;
+  }
+
+  return parsedDate.toLocaleDateString(
+    'en-US',
+    {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    }
+  );
+}
+
+
+/**
+ * Format time such as:
+ *
+ * 14:00 -> 2:00 PM
+ * 17:00 -> 5:00 PM
+ */
+formatMeetingTime(
+  time?: Date | string
+): string {
+
+  if (!time) {
+    return '';
+  }
+
+  if (time instanceof Date) {
+
+    return time.toLocaleTimeString(
+      'en-US',
+      {
+        hour: 'numeric',
+        minute: '2-digit'
+      }
+    );
+  }
+
+  const parts = time.split(':');
+
+  if (parts.length < 2) {
+    return time;
+  }
+
+  const hours = Number(parts[0]);
+  const minutes = Number(parts[1]);
+
+  if (isNaN(hours) || isNaN(minutes)) {
+    return time;
+  }
+
+  const period = hours >= 12 ? 'PM' : 'AM';
+
+  const displayHour =
+    hours % 12 === 0
+      ? 12
+      : hours % 12;
+
+  return `${displayHour}:${minutes
+    .toString()
+    .padStart(2, '0')} ${period}`;
+}
+
+
+/**
+ * Accept button.
+ *
+ * For this UI ticket we update the UI status only.
+ * The actual backend Accept API can be connected
+ * when that backend endpoint is available.
+ */
+acceptMeeting(): void {
+  this.updateMeetingResponse('ACCEPTED');
+}
+
+declineMeeting(): void {
+  this.updateMeetingResponse('DECLINED');
+}
+
+private updateMeetingResponse(
+  action: 'ACCEPTED' | 'DECLINED'
+): void {
+  const meeting = this.selectedMeeting;
+
+  if (!meeting || this.isMeetingActionInProgress) {
+    return;
+  }
+
+  const meetingId = String(meeting.id ?? meeting.meetingId ?? '');
+
+  if (!meetingId) {
+    this.showMeetingActionMessage('Meeting ID is missing.');
+    return;
+  }
+
+  this.isMeetingActionInProgress = true;
+  this.meetingActionMessage = '';
+
+  const request$ =
+    action === 'ACCEPTED'
+      ? this.meetingService.acceptCalendarMeeting(meetingId)
+      : this.meetingService.declineCalendarMeeting(meetingId);
+
+  request$.subscribe({
+    next: (response: MeetingDto) => {
+      const updatedMeeting: MeetingDto = {
+        ...meeting,
+        ...response,
+        status: response.status ?? action
+      };
+
+      this.updateMeetingStatus(updatedMeeting);
+      this.selectedMeeting = updatedMeeting;
+
+      this.showMeetingActionMessage(
+        action === 'ACCEPTED'
+          ? 'Meeting accepted successfully.'
+          : 'Meeting declined successfully.'
+      );
+
+      this.isMeetingActionInProgress = false;
+    },
+
+    error: (error: unknown) => {
+      console.error(`Failed to ${action.toLowerCase()} meeting:`, error);
+
+      this.showMeetingActionMessage(
+        `Unable to ${action.toLowerCase()} the meeting. Please try again.`
+      );
+
+      this.isMeetingActionInProgress = false;
+    }
+  });
+}
+
+private updateMeetingStatus(updatedMeeting: MeetingDto): void {
+  const meetingId = String(
+    updatedMeeting.id ?? updatedMeeting.meetingId ?? ''
+  );
+
+  this.calendarMeetings = this.calendarMeetings.map(meeting => {
+    const id = String(meeting.id ?? meeting.meetingId ?? '');
+
+    return id === meetingId ? updatedMeeting : meeting;
+  });
+}
+
+private showMeetingActionMessage(message: string): void {
+  this.meetingActionMessage = message;
+
+  if (this.actionMessageTimer) {
+    clearTimeout(this.actionMessageTimer);
+  }
+
+  this.actionMessageTimer = setTimeout(() => {
+    this.meetingActionMessage = '';
+  }, 4000);
+}
+
+ngOnDestroy(): void {
+  if (this.actionMessageTimer) {
+    clearTimeout(this.actionMessageTimer);
+  }
+}
+
+private timeToDecimal(
+  time?: Date | string
+): number {
+
+  if (!time) {
+    return 0;
+  }
+
+  if (time instanceof Date) {
+    return time.getHours() +
+           time.getMinutes() / 60;
+  }
+
+  const [hours, minutes] = time
+    .split(':')
+    .map(Number);
+
+  return hours + minutes / 60;
+}
+
+  ngAfterViewInit(): void {
+  setTimeout(() => {
+    const body = this.scheduleBody?.nativeElement;
+
+    if (body) {
+      body.scrollTop = 8 * HOUR_ROW_HEIGHT;
+    }
+  }, 100);
+}
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {

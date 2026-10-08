@@ -72,7 +72,6 @@ import { FileSidebarComponent } from './modules/file/components/layout/file-side
 
 import { UploadComponent } from './modules/file/components/upload/upload.component';
 import { ReceivedComponent } from './modules/file/components/received/received.component';
-import { LandingPageComponent } from './modules/meeting/components/landing-page/landing-page.component';
 import { ChatSidebarComponent } from './modules/chat/components/chat-sidebar/chat-sidebar.component';
 import { DirectmessagesComponent } from './modules/chat/components/directmessages/directmessages.component';
 import { ReminderSidebarComponent } from './modules/reminders/reminder-sidebar/reminder-sidebar.component';
@@ -108,8 +107,7 @@ import { HrEmailComponent } from './modules/employee-hr/hr-email/hr-email.compon
 import { OnboardingComponent } from './modules/employee-hr/pages/onboarding/onboarding.component';
 import { BasicInformationComponent } from './modules/employee-hr/pages/onboarding/basic-information/basic-information.component';
 import { AddUserProfileComponent } from './modules/employee-hr/pages/add-user-profile/add-user-profile.component';
-import { UserDetailsComponent } from './modules/employee-hr/pages/user-details/user-details.component';
-import { EmployeeHrLeavesComponent } from './modules/employee-hr/pages/leaves/employee-hr-leaves.component';
+import { UserDetailsComponent } from './modules/employee-hr/pages/user-details/user-details.component';import { EmployeeHrLeavesComponent } from './modules/employee-hr/pages/leaves/employee-hr-leaves.component';
 import { EmployeeHrPayrollComponent } from './modules/employee-hr/pages/payroll/employee-hr-payroll.component';
 import { EmployeeHrPoliciesComponent } from './modules/employee-hr/pages/policies/employee-hr-policies.component';
 import { EmployeeHrHelpdeskComponent } from './modules/employee-hr/pages/helpdesk/employee-hr-helpdesk.component';
@@ -117,8 +115,8 @@ import { BankInformationComponent } from './modules/employee-hr/pages/onboarding
 import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
 import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
 import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
-import { EmployeeOtherDetailsComponent } from './modules/employee-hr/pages/onboarding/employee-other-details/employee-other-details.component';
 import { DocumentsComponent } from './modules/employee-hr/pages/onboarding/documents/documents.component';
+import { ProfessionalInformationComponent } from './modules/employee-hr/pages/onboarding/professional-information/professional-information.component';
 import { ChatWorkspaceComponent } from './modules/chat/components/chat-workspace/chat-workspace.component';
 export const routes: Routes = [
 
@@ -204,9 +202,6 @@ export const routes: Routes = [
             './modules/meeting/components/schedule-meeting/schedule-meeting.component'
           ).then((m) => m.ScheduleMeetingComponent),
       },
-
-
-
       {
         path: 'timesheet',
         component: TimesheetNavbarComponent,
@@ -389,15 +384,14 @@ export const routes: Routes = [
     { path: 'basic-information', component: BasicInformationComponent },
     { path: 'add-user-profile', component: AddUserProfileComponent },
     { path: 'user-details', component: UserDetailsComponent },
-    { path: 'leaves', component: EmployeeHrLeavesComponent },
     { path: 'payroll', component: EmployeeHrPayrollComponent },
     { path: 'policies', component: EmployeeHrPoliciesComponent },
     { path: 'helpdesk', component: EmployeeHrHelpdeskComponent },
     { path: 'bank', component: BankInformationComponent },
+    {path : 'professional-information', component : ProfessionalInformationComponent},
     { path: 'social-profile', component: SocialProfileComponent },
     { path: 'personal-information', component: PersonalInformationComponent },
     { path: 'family-info',component: FamilyInfoComponent },
-    { path: 'employee-other-details',component: EmployeeOtherDetailsComponent},
     { path: 'documents',component: DocumentsComponent},
    
     

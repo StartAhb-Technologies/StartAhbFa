@@ -6,7 +6,7 @@ import {
   EmployeeOtherDetailsRequest,
   EmployeeOtherDetailsResponse
 } from 'src/app/models/HR_Models/employee-other-details.model';
-import { EmployeeAssetsResponse } from 'src/app/models/HR_Models/EmployeeAssetsResponse.model';
+import { EmployeeAssetsResponse } from 'src/app/models/HR_Models/employee-assets-response.model';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -18,6 +18,8 @@ export class EmployeeOtherDetailsService {
 
   constructor(private readonly http: HttpClient) {}
 
+  getEmployeeOtherDetails(): Observable<EmployeeAssetsResponse> {
+    return this.http.get<EmployeeAssetsResponse>(this.baseUrl);
   getEmployeeOtherDetails(): Observable<EmployeeAssetsResponse> {
     return this.http.get<EmployeeAssetsResponse>(this.baseUrl);
   }
