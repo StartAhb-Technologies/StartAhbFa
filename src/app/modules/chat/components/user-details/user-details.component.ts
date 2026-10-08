@@ -9,18 +9,21 @@ import {
   Output,
   EventEmitter,
   OnInit,
+  OnDestroy,
   ChangeDetectorRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ChatService } from '../chat.service';
-import { ChatHistoryService } from '../chat-history.service';
+import { Subject, takeUntil } from 'rxjs';
+import { ChatMessageResponseDTO, ChatService } from '../chat.service';
 import { UserDto } from '../directmessages/directmessages.component';
 
 export interface Message {
+  id?: number;
   senderId: string;
   receiverId: string;
   content: string;
   timestamp: string;
+  status?: string;
   isDateLabel?: boolean;
   displayDate?: string;
 }
@@ -32,14 +35,13 @@ export interface Message {
   templateUrl: './user-details.component.html',
   styleUrls: ['./user-details.component.scss'],
 })
-export class UserDetailsComponent implements OnInit, OnChanges {
+export class UserDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('chatContent') chatContentRef!: ElementRef;
   @ViewChild('messageArea') messageArea!: ElementRef;
   @ViewChild('messageInput') messageInputRef!: ElementRef;
-
   @ViewChild('chatWrapper') chatWrapper!: ElementRef;
 
-  @Input() user: any; // Receiver
+  @Input() user: any; // Receiver (UserDto)
   @Input() loggedInUserId!: number; // Sender
 
   @Output() messageSent = new EventEmitter<Message>();
@@ -47,53 +49,47 @@ export class UserDetailsComponent implements OnInit, OnChanges {
   messages: Message[] = [];
   newMessage: string = '';
 
+  private destroy$ = new Subject<void>();
+  private chatRoomId: number | null = null;
+
   private connected = false;
   loadingMessages = false;
   autoScrollEnabled = true;
 
   constructor(
     private chatService: ChatService,
-    private chatHistoryService: ChatHistoryService,
     private cdRef: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    // Make sure the user is selected
     if (this.user && this.loggedInUserId) {
-      this.loadMessages(); // Load chat messages between logged-in user and selected user
+      this.loadMessages();
     }
 
-    this.chatService.connect(() => {
-      console.log('✅ WebSocket Connected!');
+    this.chatService.connect();
 
-      this.chatService
-        .subscribeToMessages(this.loggedInUserId.toString())
-        .subscribe((message) => {
-          console.log('📥 Incoming message:', message);
-          this.messages.push(message); // ✅ should show in chat panel
-          // this.scrollToBottom(); // Ensure scroll is at the bottom
-          // setTimeout(() => this.scrollToBottom(), 100);
-          const displayDate = this.getDisplayDate(message.timestamp);
-          const lastDisplayDate = this.messages
-            .filter((m) => m.isDateLabel)
-            .slice(-1)[0]?.displayDate;
-          if (lastDisplayDate !== displayDate) {
-            this.messages.push({
-              isDateLabel: true,
-              content: '',
-              senderId: '',
-              receiverId: '',
-              timestamp: '',
-              displayDate,
-            });
-          }
-          this.messages.push(message);
-          this.cdRef.detectChanges();
-          if (this.autoScrollEnabled) {
-            setTimeout(() => this.scrollToBottom(), 100);
-          }
-        });
-    });
+    this.chatService.isConnected$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((state) => (this.connected = state));
+
+    // messages$ fires for 1:1 AND every subscribed group room — filter to
+    // this open direct conversation only.
+    this.chatService.messages$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((dto: ChatMessageResponseDTO) => {
+        if (!this.user || dto.senderId !== Number(this.user.id)) return;
+
+        this.chatRoomId = dto.chatRoomId;
+        this.appendIncoming(dto);
+        this.chatService.markRead(dto.id).pipe(takeUntil(this.destroy$)).subscribe();
+      });
+
+    this.chatService.statusUpdates$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((dto: ChatMessageResponseDTO) => {
+        const target = this.messages.find((m) => m.id === dto.id);
+        if (target) target.status = dto.status;
+      });
   }
 
   ngAfterViewInit(): void {
@@ -104,51 +100,36 @@ export class UserDetailsComponent implements OnInit, OnChanges {
     if (changes['user'] && this.user) {
       this.user.initials =
         (this.user.firstName?.[0] || '') + (this.user.lastName?.[0] || '');
+      this.chatRoomId = null;
       this.loadMessages();
     }
   }
 
-  loadMessages(): void {
-    this.chatHistoryService
-      .getChatHistory(this.loggedInUserId.toString(), this.user.id.toString())
-      .subscribe((messages) => {
-        this.messages = [];
-        let lastDate = '';
-        messages.forEach((msg) => {
-          const displayDate = this.getDisplayDate(msg.timestamp);
-          if (lastDate !== displayDate) {
-            this.messages.push({
-              isDateLabel: true,
-              content: '',
-              senderId: '',
-              receiverId: '',
-              timestamp: '',
-              displayDate,
-            });
-            lastDate = displayDate;
-          }
-          this.messages.push({
-            ...msg,
-            senderId: msg.senderId.toString(),
-            receiverId: msg.receiverId.toString(),
-            timestamp: msg.timestamp,
-          });
-        });
-        setTimeout(() => this.scrollToBottom(), 100);
-      });
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  sendMessage(): void {
-    const trimmed = this.newMessage.trim();
-    if (!trimmed || !this.user || !this.loggedInUserId) return;
+  private appendIncoming(dto: ChatMessageResponseDTO): void {
+    this.pushWithDateLabel(this.toLocalMessage(dto));
+    this.cdRef.detectChanges();
+    if (this.autoScrollEnabled) {
+      setTimeout(() => this.scrollToBottom(), 100);
+    }
+  }
 
-    const message: Message = {
-      senderId: this.loggedInUserId.toString(),
-      receiverId: this.user.id.toString(),
-      content: trimmed,
-      timestamp: new Date().toISOString(),
+  private toLocalMessage(dto: ChatMessageResponseDTO): Message {
+    return {
+      id: dto.id,
+      senderId: dto.senderId.toString(),
+      receiverId: this.loggedInUserId?.toString() ?? '',
+      content: dto.message,
+      timestamp: dto.createdAt,
+      status: dto.status,
     };
+  }
 
+  private pushWithDateLabel(message: Message): void {
     const displayDate = this.getDisplayDate(message.timestamp);
     const lastDisplayDate = this.messages
       .filter((m) => m.isDateLabel)
@@ -163,12 +144,96 @@ export class UserDetailsComponent implements OnInit, OnChanges {
         displayDate,
       });
     }
-
     this.messages.push(message);
+  }
+
+  loadMessages(): void {
+    if (!this.user || !this.loggedInUserId) return;
+    this.loadingMessages = true;
+
+    this.chatService.getMyRooms()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (rooms) => {
+          const otherUserId = Number(this.user.id);
+          const room = rooms.find(
+            (r) => r.type === 'DIRECT' && r.members.some((m) => m.userId === otherUserId)
+          );
+
+          if (!room) {
+            this.chatRoomId = null;
+            this.messages = [];
+            this.loadingMessages = false;
+            return;
+          }
+
+          this.chatRoomId = room.id;
+          this.chatService.getMessages(room.id)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: (history) => {
+                this.messages = [];
+                let lastDate = '';
+                history.forEach((dto) => {
+                  const displayDate = this.getDisplayDate(dto.createdAt);
+                  if (lastDate !== displayDate) {
+                    this.messages.push({
+                      isDateLabel: true,
+                      content: '',
+                      senderId: '',
+                      receiverId: '',
+                      timestamp: '',
+                      displayDate,
+                    });
+                    lastDate = displayDate;
+                  }
+                  this.messages.push(this.toLocalMessage(dto));
+                });
+
+                history
+                  .filter((dto) => dto.senderId === otherUserId && dto.status !== 'READ')
+                  .forEach((dto) =>
+                    this.chatService.markRead(dto.id).pipe(takeUntil(this.destroy$)).subscribe()
+                  );
+
+                this.loadingMessages = false;
+                setTimeout(() => this.scrollToBottom(), 100);
+              },
+              error: (err) => {
+                console.error('Failed to load chat history:', err);
+                this.loadingMessages = false;
+              },
+            });
+        },
+        error: (err) => {
+          console.error('Failed to load chat rooms:', err);
+          this.loadingMessages = false;
+        },
+      });
+  }
+
+  sendMessage(): void {
+    const trimmed = this.newMessage.trim();
+    if (!trimmed || !this.user || !this.loggedInUserId) return;
+
     this.newMessage = '';
-    this.cdRef.detectChanges();
-    setTimeout(() => this.scrollToBottom(), 100);
-    this.chatService.sendMessage(message.senderId, message.receiverId, trimmed);
+
+    this.chatService.sendMessage({ receiverId: Number(this.user.id), message: trimmed })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (dto) => {
+          this.chatRoomId = dto.chatRoomId;
+          const localMessage = this.toLocalMessage(dto);
+          this.pushWithDateLabel(localMessage);
+          this.messageSent.emit(localMessage);
+          this.cdRef.detectChanges();
+          setTimeout(() => this.scrollToBottom(), 100);
+        },
+        error: (err) => {
+          console.error('Failed to send message:', err);
+          this.newMessage = trimmed;
+        },
+      });
   }
 
   scrollToBottom(): void {
@@ -226,14 +291,7 @@ export class UserDetailsComponent implements OnInit, OnChanges {
   }
 
   getAvatarColor(user: UserDto): string {
-    const colors = [
-      '#5A67D8',
-      '#48BB78',
-      '#ED8936',
-      '#E53E3E',
-      '#319795',
-      '#805AD5',
-    ];
+    const colors = ['#5A67D8', '#48BB78', '#ED8936', '#E53E3E', '#319795', '#805AD5'];
     const hash = (user.firstName + user.lastName)
       .split('')
       .reduce((acc, char) => acc + char.charCodeAt(0), 0);

@@ -94,11 +94,44 @@
 
     <!-- MR PROFILE -->
 
-    <div class="chat-module-profile">
+    <!-- MR PROFILE / STATUS PICKER -->
 
-      {{ getLoggedInInitials() }}
+<div class="status-picker-wrapper">
 
-    </div>
+  <button
+    type="button"
+    class="chat-module-profile"
+    (click)="toggleStatusMenu()"
+    [title]="currentStatusOption.label">
+
+    {{ getLoggedInInitials() }}
+
+    <span class="presence-dot" [ngClass]="currentStatusOption.cssClass"></span>
+
+  </button>
+
+  <!-- Backdrop to close the menu on outside click -->
+  <div class="status-menu-backdrop" *ngIf="statusMenuOpen" (click)="closeStatusMenu()"></div>
+
+  <div class="status-menu" *ngIf="statusMenuOpen">
+
+    <div class="status-menu-header">Set status</div>
+
+    <button
+      type="button"
+      class="status-menu-item"
+      *ngFor="let option of statusOptions"
+      [class.selected]="option.value === currentStatus"
+      (click)="selectStatus(option.value)">
+
+      <span class="presence-dot static" [ngClass]="option.cssClass"></span>
+      <span class="status-menu-label">{{ option.label }}</span>
+
+    </button>
+
+  </div>
+
+</div>
 
 
     <!-- SEPARATOR -->

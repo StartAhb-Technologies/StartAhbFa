@@ -145,7 +145,8 @@ export class AuthService {
         if (userId) {
           localStorage.setItem('userId', userId);
         }
-
+        localStorage.setItem('loggedInId', userId ?? '');
+        localStorage.setItem('loggedInUsername', credentials.username);
         this.setCurrentUser({ username: credentials.username, role });
         return response;
       }),
