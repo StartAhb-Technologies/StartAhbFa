@@ -768,11 +768,199 @@
 
 // }
 
+
+
+// import { Component, OnInit } from '@angular/core';
+// import { CommonModule } from '@angular/common';
+// import { FormsModule } from '@angular/forms';
+
+// import { SpaceService } from 'src/app/core/services/Ticket/space.service';
+// import { TicketService, UserListItem } from 'src/app/core/services/Ticket/ticket.service';
+// import { SpaceResponse, SpaceMemberResponse } from 'src/app/models/Space.model';
+// import { BoardResponse } from 'src/app/models/Board.model';
+
+// const COLOR_PALETTE = ['#2563eb', '#7c3aed', '#15803d', '#ea580c', '#dc2626', '#0891b2', '#c026d3'];
+
+// @Component({
+//   selector: 'app-spaces',
+//   standalone: true,
+//   imports: [CommonModule, FormsModule],
+//   templateUrl: './spaces.component.html',
+//   styleUrl: './spaces.component.scss'
+// })
+// export class SpacesComponent implements OnInit {
+
+//   spaces: SpaceResponse[] = [];
+//   loading = false;
+
+  // ---- create space form ----
+  // showCreateForm = false;
+  // newSpaceName = '';
+  // newSpaceDescription = '';
+
+  // ---- detail panel (opened by clicking a space card) ----
+  // selectedSpace: SpaceResponse | null = null;
+  // detailTab: 'boards' | 'members' = 'boards';
+
+  // spaceBoards: BoardResponse[] = [];
+  // loadingBoards = false;
+
+  // spaceMembers: SpaceMemberResponse[] = [];
+  // loadingMembers = false;
+
+  // allUsers: UserListItem[] = [];
+  // showAddMemberDropdown = false;
+
+  // constructor(
+  //   private spaceService: SpaceService,
+  //   private ticketService: TicketService
+  // ) {}
+
+  // ngOnInit(): void {
+  //   this.loadSpaces();
+  //   this.ticketService.getAllUsers().subscribe({
+  //     next: (users) => (this.allUsers = users || []),
+  //     error: () => (this.allUsers = [])
+  //   });
+  // }
+
+  // loadSpaces(): void {
+  //   this.loading = true;
+  //   this.spaceService.getAllSpaces().subscribe({
+  //     next: (spaces) => {
+  //       this.spaces = spaces || [];
+  //       this.loading = false;
+  //     },
+  //     error: () => (this.loading = false)
+  //   });
+  // }
+
+  // ===================== CREATE SPACE =====================
+
+  // submitCreateSpace(): void {
+  //   if (!this.newSpaceName.trim()) return;
+
+  //   this.spaceService.createSpace({
+  //     name: this.newSpaceName.trim(),
+  //     description: this.newSpaceDescription.trim() || undefined,
+  //     icon: this.newSpaceName.trim()[0].toUpperCase(),
+  //     color: COLOR_PALETTE[this.spaces.length % COLOR_PALETTE.length]
+  //   }).subscribe({
+  //     next: (created) => {
+  //       this.spaces = [...this.spaces, created];
+  //       this.cancelCreateSpace();
+  //     },
+  //     error: (err) => alert(err?.error?.message || 'Could not create space')
+  //   });
+  // }
+
+  // cancelCreateSpace(): void {
+  //   this.showCreateForm = false;
+  //   this.newSpaceName = '';
+  //   this.newSpaceDescription = '';
+  // }
+
+  // ===================== SPACE DETAIL PANEL =====================
+
+  // openSpace(space: SpaceResponse): void {
+  //   this.selectedSpace = space;
+  //   this.detailTab = 'boards';
+  //   this.showAddMemberDropdown = false;
+  //   this.loadSpaceBoards(space.id);
+  //   this.loadSpaceMembers(space.id);
+  // }
+
+  // closeDetail(): void {
+  //   this.selectedSpace = null;
+  //   this.spaceBoards = [];
+  //   this.spaceMembers = [];
+  // }
+
+  // private loadSpaceBoards(spaceId: number): void {
+  //   this.loadingBoards = true;
+  //   this.spaceService.getBoardsInSpace(spaceId).subscribe({
+  //     next: (boards) => {
+  //       this.spaceBoards = boards || [];
+  //       this.loadingBoards = false;
+  //     },
+  //     error: () => (this.loadingBoards = false)
+  //   });
+  // }
+
+  // private loadSpaceMembers(spaceId: number): void {
+  //   this.loadingMembers = true;
+  //   this.spaceService.getMembers(spaceId).subscribe({
+  //     next: (members) => {
+  //       this.spaceMembers = members || [];
+  //       this.loadingMembers = false;
+  //     },
+  //     error: () => (this.loadingMembers = false)
+  //   });
+  // }
+
+  // ===================== MEMBER MANAGEMENT (NEW) =====================
+
+  /** Users not already in this space — the only ones offered in the "add member" list. */
+  // get addableUsers(): UserListItem[] {
+  //   const memberIds = new Set(this.spaceMembers.map(m => m.userId));
+  //   return this.allUsers.filter(u => !memberIds.has(u.id));
+  // }
+
+  // addMember(userId: number): void {
+  //   if (!this.selectedSpace) return;
+
+  //   this.spaceService.addMember(this.selectedSpace.id, userId).subscribe({
+  //     next: (member) => {
+  //       this.spaceMembers = [...this.spaceMembers, member];
+  //       this.showAddMemberDropdown = false;
+        // keep the card's memberCount in sync without a full reload
+  //       this.bumpMemberCount(this.selectedSpace!.id, 1);
+  //     },
+  //     error: (err) => alert(err?.error?.message || 'Could not add member')
+  //   });
+  // }
+
+//   removeMember(userId: number): void {
+//     if (!this.selectedSpace) return;
+//     if (!confirm('Remove this member from the space?')) return;
+
+//     this.spaceService.removeMember(this.selectedSpace.id, userId).subscribe({
+//       next: () => {
+//         this.spaceMembers = this.spaceMembers.filter(m => m.userId !== userId);
+//         this.bumpMemberCount(this.selectedSpace!.id, -1);
+//       },
+//       error: (err) => alert(err?.error?.message || 'Could not remove member')
+//     });
+//   }
+
+//   private bumpMemberCount(spaceId: number, delta: number): void {
+//     this.spaces = this.spaces.map(s =>
+//       s.id === spaceId ? { ...s, memberCount: s.memberCount + delta } : s
+//     );
+//     if (this.selectedSpace?.id === spaceId) {
+//       this.selectedSpace = { ...this.selectedSpace, memberCount: this.selectedSpace.memberCount + delta };
+//     }
+//   }
+
+//   memberDisplayName(member: SpaceMemberResponse): string {
+//     if (member.firstName || member.lastName) {
+//       return `${member.firstName || ''} ${member.lastName || ''}`.trim();
+//     }
+//     return member.email || `User #${member.userId}`;
+//   }
+
+//   memberInitials(member: SpaceMemberResponse): string {
+//     const name = this.memberDisplayName(member);
+//     return name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase() || '?';
+//   }
+// }
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { SpaceService } from 'src/app/core/services/Ticket/space.service';
+import { RecentService } from 'src/app/core/services/Ticket/recent.service';
 import { TicketService, UserListItem } from 'src/app/core/services/Ticket/ticket.service';
 import { SpaceResponse, SpaceMemberResponse } from 'src/app/models/Space.model';
 import { BoardResponse } from 'src/app/models/Board.model';
@@ -811,7 +999,8 @@ export class SpacesComponent implements OnInit {
 
   constructor(
     private spaceService: SpaceService,
-    private ticketService: TicketService
+    private ticketService: TicketService,
+    private recentService: RecentService
   ) {}
 
   ngOnInit(): void {
@@ -862,6 +1051,8 @@ export class SpacesComponent implements OnInit {
 
   openSpace(space: SpaceResponse): void {
     this.selectedSpace = space;
+    // add / refresh this space in the user's Recent list (non-critical)
+    this.recentService.recordRecent({ itemType: 'SPACE', itemId: space.id }).subscribe({ error: () => {} });
     this.detailTab = 'boards';
     this.showAddMemberDropdown = false;
     this.loadSpaceBoards(space.id);

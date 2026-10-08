@@ -1,10 +1,10 @@
-<div
+<!-- <div
   class="recent-page"
   *ngIf="showRecent"
->
+> -->
 
   <!-- HEADER -->
-
+<!-- 
   <div class="recent-header">
 
     <h2>Recent</h2>
@@ -20,12 +20,12 @@
       </span>
     </button>
 
-  </div>
+  </div> -->
 
 
   <!-- SEARCH -->
 
-  <div class="search-box">
+  <!-- <div class="search-box">
 
     <span class="material-icons search-icon">
       search
@@ -38,12 +38,12 @@
       autocomplete="off"
     />
 
-  </div>
+  </div> -->
 
 
   <!-- ================= YESTERDAY ================= -->
 
-  <section
+  <!-- <section
     class="recent-section"
     *ngIf="yesterdayItems.length > 0"
   >
@@ -54,22 +54,22 @@
     <div
       class="recent-item"
       *ngFor="let item of yesterdayItems"
-    >
+    > -->
 
       <!-- ICON -->
-
+<!-- 
       <div class="item-icon">
 
         <span class="material-icons">
           {{ getIcon(item.type) }}
         </span>
 
-      </div>
+      </div> -->
 
 
       <!-- DETAILS -->
 
-      <div
+      <!-- <div
         class="item-details"
         (click)="openItem(item)"
       >
@@ -82,12 +82,12 @@
           {{ item.time }}
         </div>
 
-      </div>
+      </div> -->
 
 
       <!-- WORKSPACE -->
 
-      <button
+      <!-- <button
         type="button"
         class="workspace"
         (click)="openWorkspace(item)"
@@ -101,12 +101,12 @@
           {{ item.workspace }}
         </span>
 
-      </button>
+      </button> -->
 
 
       <!-- MORE -->
 
-      <button
+      <!-- <button
         type="button"
         class="more-button"
         (click)="toggleMenu(item.id)"
@@ -118,11 +118,11 @@
         </span>
 
       </button>
-
+ -->
 
       <!-- MENU -->
 
-      <div
+      <!-- <div
         class="context-menu"
         *ngIf="openedMenuId === item.id"
       >
@@ -153,12 +153,12 @@
 
     </div>
 
-  </section>
+  </section> -->
 
 
   <!-- ================= THIS WEEK ================= -->
 
-  <section
+  <!-- <section
     class="recent-section"
     *ngIf="weekItems.length > 0"
   >
@@ -255,12 +255,12 @@
 
     </div>
 
-  </section>
+  </section> -->
 
 
   <!-- ================= THIS MONTH ================= -->
 
-  <section
+  <!-- <section
     class="recent-section"
     *ngIf="monthItems.length > 0"
   >
@@ -357,12 +357,12 @@
 
     </div>
 
-  </section>
+  </section> -->
 
 
   <!-- ================= NO RESULTS ================= -->
 
-  <div
+  <!-- <div
     class="no-results"
     *ngIf="filteredItems.length === 0"
   >
@@ -377,12 +377,12 @@
 
   </div>
 
-</div>
+</div> -->
 
 
 <!-- ================= CLOSED ================= -->
 
-<div
+<!-- <div
   class="recent-closed"
   *ngIf="!showRecent"
 >
@@ -394,4 +394,84 @@
     Open Recent
   </button>
 
+</div> -->
+
+<div class="recent-page" *ngIf="showRecent">
+
+  <!-- HEADER -->
+  <div class="recent-header">
+    <h2>Recent</h2>
+    <button class="close-button" type="button" (click)="closeRecent()" title="Close" aria-label="Close">
+      <span class="material-icons">close</span>
+    </button>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-box">
+    <span class="material-icons search-icon">search</span>
+    <input
+  type="text"
+  [(ngModel)]="searchText"
+  (ngModelChange)="onSearchChange($event)"
+  placeholder="Search recent items"
+  aria-label="Search recent items"
+  autocomplete="off"
+/>
+  </div>
+
+  <!-- SECTIONS -->
+  <section class="recent-section" *ngFor="let group of groups">
+    <h3>{{ group.label }}</h3>
+
+    <ul class="recent-list">
+      <li class="recent-item" *ngFor="let item of group.items; trackBy: trackById">
+
+        <!-- ICON -->
+        <span class="item-icon" [ngClass]="'item-icon--' + item.type">
+          <span class="material-icons" *ngIf="item.type === 'board'">view_kanban</span>
+          <span class="material-icons" *ngIf="item.type === 'space'">work</span>
+          <span class="check-box" *ngIf="item.type === 'ticket'">
+            <span class="material-icons">done</span>
+          </span>
+        </span>
+
+        <!-- DETAILS -->
+        <div class="item-details" (click)="openItem(item)">
+          <div class="item-title" [title]="item.title">{{ item.title }}</div>
+          <div class="item-time">{{ item.time }}</div>
+        </div>
+
+        <!-- CATEGORY BADGE -->
+        <button class="workspace" type="button" (click)="openWorkspace(item)" [title]="item.category">
+          <span class="workspace-icon"><span class="material-icons">work</span></span>
+          <span class="workspace-label">{{ item.category }}</span>
+        </button>
+
+        <!-- MORE -->
+        <button class="more-button" type="button" (click)="toggleMenu(item.id, $event)" aria-label="More actions">
+          <span class="material-icons">more_horiz</span>
+        </button>
+
+        <!-- MENU -->
+        <div class="context-menu" *ngIf="openedMenuId === item.id" (click)="$event.stopPropagation()">
+          <button type="button" (click)="openNewTab(item)">Open in new tab</button>
+          <button type="button" (click)="copyLink(item)">Copy link</button>
+          <button type="button" class="remove-action" (click)="removeFromRecent(item.id)">Remove from recent</button>
+        </div>
+
+      </li>
+    </ul>
+  </section>
+
+  <!-- NO RESULTS -->
+  <div class="no-results" *ngIf="groups.length === 0">
+    <span class="material-icons">history</span>
+    <p>No recent items found</p>
+  </div>
+
+</div>
+
+<!-- CLOSED -->
+<div class="recent-closed" *ngIf="!showRecent">
+  <button type="button" (click)="openRecent()">Open Recent</button>
 </div>

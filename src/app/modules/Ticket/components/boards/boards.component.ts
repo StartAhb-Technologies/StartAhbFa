@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 
 import { BoardContextService } from 'src/app/core/services/Ticket/board-context.service';
 import { SpaceService } from 'src/app/core/services/Ticket/space.service';
+import { RecentService } from 'src/app/core/services/Ticket/recent.service';
 import { SpaceResponse } from 'src/app/models/Space.model';
 
 @Component({
@@ -27,7 +28,8 @@ export class BoardsComponent implements OnInit {
 
   constructor(
     public boardContext: BoardContextService,
-    private spaceService: SpaceService
+    private spaceService: SpaceService,
+    private recentService: RecentService
   ) {}
 
   ngOnInit(): void {
@@ -53,6 +55,8 @@ export class BoardsComponent implements OnInit {
 
   onBoardSwitch(boardId: number): void {
     this.boardContext.selectBoard(boardId);
+    // add / refresh this board in the user's Recent list (non-critical)
+    this.recentService.recordRecent({ itemType: 'BOARD', itemId: boardId }).subscribe({ error: () => {} });
   }
 
   openCreateBoard(): void {
