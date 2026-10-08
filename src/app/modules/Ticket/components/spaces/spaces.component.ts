@@ -637,26 +637,322 @@ cancelEditSpace(): void {
   this.editSpaceDescription = '';
 }
 
-  deleteSpace(event: MouseEvent, space: SpaceResponse): void {
-    event.stopPropagation();
-    this.openMenuId = null;
+deleteSpace(event: MouseEvent, space: SpaceResponse): void {
+  event.stopPropagation();
+  this.openMenuId = null;
 
-    const confirmed = window.confirm(`Are you sure you want to delete "${space.updatedName}"?`);
-    if (!confirmed) return;
+  const spaceName = space.updatedName || space.name || 'this space';
 
-    this.spaceService.deleteSpace(space.id).subscribe({
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${spaceName}"?\n\n` +
+    `This will delete all boards, sprints, and members inside the space.`
+  );
+
+  if (!confirmed) return;
+
+  // Get all boards belonging to this space
+  this.spaceService.getBoardsInSpace(space.id).subscribe({
+    next: (boards: BoardResponse[]) => {
+
+      const boardList = boards || [];
+
+      // No boards → remove members → delete space
+      if (boardList.length === 0) {
+        this.removeAllSpaceMembersAndDeleteSpace(space);
+        return;
+      }
+
+      // Delete boards one by one
+      this.deleteBoardsWithSprints(
+        space,
+        boardList,
+        0
+      );
+    },
+
+    error: (err: any) => {
+      console.error('Error loading boards for space deletion:', err);
+
+      alert(
+        err?.error?.message ||
+        'Could not load boards for this space.'
+      );
+    }
+  });
+}
+private deleteBoardsWithSprints(
+  space: SpaceResponse,
+  boards: BoardResponse[],
+  index: number
+): void {
+
+  // All boards have been deleted
+  if (index >= boards.length) {
+    this.removeAllSpaceMembersAndDeleteSpace(space);
+    return;
+  }
+
+  const board = boards[index];
+
+  // Get all sprints belonging to this board
+  this.spaceService.getSprintsByBoard(board.id).subscribe({
+    next: (sprints: SprintResponse[]) => {
+
+      const sprintList = sprints || [];
+
+      // No sprints → delete board
+      if (sprintList.length === 0) {
+        this.deleteBoardThenContinue(
+          space,
+          boards,
+          index,
+          board.id
+        );
+
+        return;
+      }
+
+      // Delete all sprints first
+      this.deleteSprintsForBoard(
+        space,
+        boards,
+        index,
+        board.id,
+        sprintList,
+        0
+      );
+    },
+
+    error: (err: any) => {
+      console.error(
+        `Error loading sprints for board ${board.id}:`,
+        err
+      );
+
+      alert(
+        err?.error?.message ||
+        `Could not load sprints for board "${board.name}".`
+      );
+    }
+  });
+}
+private deleteSprintsForBoard(
+  space: SpaceResponse,
+  boards: BoardResponse[],
+  boardIndex: number,
+  boardId: number,
+  sprints: SprintResponse[],
+  sprintIndex: number
+): void {
+
+  // All sprints for this board are deleted
+  if (sprintIndex >= sprints.length) {
+
+    this.deleteBoardThenContinue(
+      space,
+      boards,
+      boardIndex,
+      boardId
+    );
+
+    return;
+  }
+
+  const sprint = sprints[sprintIndex];
+
+  this.spaceService.deleteSprint(sprint.id).subscribe({
+    next: () => {
+
+      console.log(
+        `Sprint ${sprint.id} deleted successfully`
+      );
+
+      // Delete next sprint
+      this.deleteSprintsForBoard(
+        space,
+        boards,
+        boardIndex,
+        boardId,
+        sprints,
+        sprintIndex + 1
+      );
+    },
+
+    error: (err: any) => {
+      console.error(
+        `Error deleting sprint ${sprint.id}:`,
+        err
+      );
+
+      alert(
+        err?.error?.message ||
+        `Could not delete sprint "${sprint.name}".`
+      );
+    }
+  });
+}
+private deleteBoardThenContinue(
+  space: SpaceResponse,
+  boards: BoardResponse[],
+  boardIndex: number,
+  boardId: number
+): void {
+
+  this.spaceService.deleteBoard(
+    space.id,
+    boardId
+  ).subscribe({
+    next: () => {
+
+      console.log(
+        `Board ${boardId} deleted successfully`
+      );
+
+      // Delete next board
+      this.deleteBoardsWithSprints(
+        space,
+        boards,
+        boardIndex + 1
+      );
+    },
+
+    error: (err: any) => {
+      console.error(
+        `Error deleting board ${boardId}:`,
+        err
+      );
+
+      alert(
+        err?.error?.message ||
+        `Could not delete board.`
+      );
+    }
+  });
+}
+private removeAllSpaceMembersAndDeleteSpace(
+  space: SpaceResponse
+): void {
+
+  this.spaceService.getSpaceMembers(space.id).subscribe({
+    next: (members: SpaceMemberResponse[]) => {
+
+      const memberList = members || [];
+
+      // No members → delete space directly
+      if (memberList.length === 0) {
+        this.deleteSpaceFinally(space);
+        return;
+      }
+
+      this.removeSpaceMembersSequentially(
+        space,
+        memberList,
+        0
+      );
+    },
+
+    error: (err: any) => {
+      console.error(
+        'Error loading space members:',
+        err
+      );
+
+      alert(
+        err?.error?.message ||
+        'Could not load space members.'
+      );
+    }
+  });
+}
+private removeSpaceMembersSequentially(
+  space: SpaceResponse,
+  members: SpaceMemberResponse[],
+  index: number
+): void {
+
+  if (index >= members.length) {
+    this.deleteSpaceFinally(space);
+    return;
+  }
+
+  const member = members[index];
+
+  this.spaceService
+    .removeSpaceMember(
+      space.id,
+      member.userId
+    )
+    .subscribe({
       next: () => {
-        this.spaces = this.spaces.filter((item: SpaceResponse) => item.id !== space.id);
-        if (this.selectedSpace && this.selectedSpace.id === space.id) {
-          this.closeDetail();
-        }
+
+        console.log(
+          `Member ${member.userId} removed from space`
+        );
+
+        this.removeSpaceMembersSequentially(
+          space,
+          members,
+          index + 1
+        );
       },
+
       error: (err: any) => {
-        console.error('Delete space error:', err);
-        alert(err?.error?.message || 'Could not delete space');
+        console.error(
+          `Error removing member ${member.userId}:`,
+          err
+        );
+
+        alert(
+          err?.error?.message ||
+          `Could not remove member.`
+        );
       }
     });
-  }
+}
+private deleteSpaceFinally(
+  space: SpaceResponse
+): void {
+
+  this.spaceService.deleteSpace(space.id).subscribe({
+    next: () => {
+
+      // Remove from UI
+      this.spaces = this.spaces.filter(
+        (item: SpaceResponse) =>
+          item.id !== space.id
+      );
+
+      // Clear cached members
+      delete this.spaceMembers[space.id];
+      delete this.loadingMembers[space.id];
+
+      // If currently opened, close it
+      if (
+        this.selectedSpace &&
+        this.selectedSpace.id === space.id
+      ) {
+        this.closeDetail();
+      }
+
+      this.showSpaceMessageBox(
+        'Space deleted successfully.',
+        'success'
+      );
+    },
+
+    error: (err: any) => {
+      console.error(
+        'Delete space error:',
+        err
+      );
+
+      alert(
+        err?.error?.message ||
+        'Could not delete space.'
+      );
+    }
+  });
+}
 
   openSpace(space: SpaceResponse): void {
     this.selectedSpace = space;
