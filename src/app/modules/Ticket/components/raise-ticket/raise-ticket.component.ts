@@ -32,7 +32,10 @@ import { forkJoin } from 'rxjs';
 import { SpaceService } from 'src/app/core/services/Ticket/space.service';
 
 import { BoardResponse } from 'src/app/models/Board.model';
-import { SprintResponse } from 'src/app/models/Space.model';
+import {
+  SprintResponse,
+  SpaceMemberResponse
+} from 'src/app/models/Space.model';
 
 
 @Component({
@@ -68,6 +71,9 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
   usersList: any[] = [];
 
   filteredUsers: any[] = [];
+
+  // Members belonging to the Space of the selected Board
+  spaceMembers: SpaceMemberResponse[] = [];
 
   usersMap: any = {};
 
@@ -258,7 +264,10 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
       assignedTo: [
         this.currentUserId,
         Validators.required
-      ]
+      ],
+
+      // Added because Version exists in the form
+      version: ['']
 
     });
 
@@ -522,12 +531,20 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
 
     // ----------------------------------------------------------
-    // Clear previous sprint
+    // Clear previous Board-dependent data
     // ----------------------------------------------------------
 
     this.selectedSprintId = null;
 
     this.sprints = [];
+
+    this.spaceMembers = [];
+
+    this.filteredUsers = [];
+
+    this.searchText = '';
+
+    this.showDropdown = false;
 
 
     // ----------------------------------------------------------
@@ -542,11 +559,125 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
 
     // ----------------------------------------------------------
-    // Load sprints for selected board
+    // Find selected board
+    // ----------------------------------------------------------
+
+    const selectedBoard = this.boards.find(
+      board =>
+        Number(board.id) === Number(this.selectedBoardId)
+    );
+
+
+    if (!selectedBoard) {
+
+      console.error(
+        'Selected board not found:',
+        this.selectedBoardId
+      );
+
+      return;
+
+    }
+
+
+    // ----------------------------------------------------------
+    // Get Space ID from selected Board
+    // ----------------------------------------------------------
+
+    const spaceId = Number(
+      (selectedBoard as any).spaceId
+    );
+
+
+    if (!spaceId) {
+
+      console.error(
+        'Space ID not found in selected board:',
+        selectedBoard
+      );
+
+      return;
+
+    }
+
+
+    console.log(
+      'Selected Space ID:',
+      spaceId
+    );
+
+
+    // ----------------------------------------------------------
+    // Load members of selected Space
+    // ----------------------------------------------------------
+
+    this.spaceService
+      .getSpaceMembers(spaceId)
+      .subscribe({
+
+        next: (members: SpaceMemberResponse[]) => {
+
+          this.spaceMembers = (members || [])
+            .map(
+              (member: SpaceMemberResponse) => {
+
+                const memberWithId =
+                  member as SpaceMemberResponse & {
+                    id?: number
+                  };
+
+                return {
+                  ...member,
+
+                  userId: Number(
+                    member.userId ??
+                    memberWithId.id
+                  )
+                };
+
+              }
+            )
+            .filter(
+              member =>
+                Number.isFinite(member.userId)
+            );
+
+
+          // Only selected Space members
+          // will appear in Assignee dropdown.
+          this.filteredUsers = [
+            ...this.spaceMembers
+          ];
+
+
+          console.log(
+            'Members of selected Space:',
+            this.spaceMembers
+          );
+
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Error loading Space members:',
+            error
+          );
+
+          this.spaceMembers = [];
+
+          this.filteredUsers = [];
+
+        }
+
+      });
+
+
+    // ----------------------------------------------------------
+    // Load sprints for selected Board
     // ----------------------------------------------------------
 
     this.loadingSprints = true;
-
 
     this.spaceService
       .getSprintsByBoard(this.selectedBoardId)
@@ -627,22 +758,32 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
       .trim();
 
 
+    // Search ONLY inside members of selected Space.
     this.filteredUsers =
-      this.usersList.filter((user: any) => {
+      this.spaceMembers.filter(
+        (member: any) => {
 
-        const fullName =
-          `${user.firstName || ''} ${user.lastName || ''}`
-            .toLowerCase();
+          const fullName =
+            `${member.firstName || ''} ${member.lastName || ''}`
+              .toLowerCase();
 
-        return fullName.includes(text);
+          const email =
+            `${member.email || ''}`
+              .toLowerCase();
 
-      });
+          return (
+            fullName.includes(text) ||
+            email.includes(text)
+          );
+
+        }
+      );
 
 
     if (!text) {
 
       this.filteredUsers = [
-        ...this.usersList
+        ...this.spaceMembers
       ];
 
     }
@@ -664,7 +805,10 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
 
     this.ticketForm.patchValue({
 
-      assignedTo: Number(user.id)
+      assignedTo:
+        Number(
+          user.userId ?? user.id
+        )
 
     });
 
@@ -743,10 +887,8 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
     switch (priority) {
 
       case 'Critical':
-
-        backendPriority = 'URGENT';
-
-        break;
+      backendPriority = 'CRITICAL';
+      break;
 
 
       case 'High':
@@ -1001,9 +1143,15 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
       // Board and Sprint
       // --------------------------------------------------------
 
-      boardId: this.selectedBoardId,
+      boardId:
+        this.selectedBoardId,
 
-      sprintId: this.selectedSprintId
+      sprintId:
+        this.selectedSprintId,
+
+      // Story Points is standalone ngModel
+      storyPoints:
+        this.storyPoints
 
     };
 
@@ -1093,7 +1241,9 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
             dueDate: null,
 
             assignedTo:
-              this.currentUserId
+              this.currentUserId,
+
+            version: ''
 
           });
 
@@ -1126,6 +1276,17 @@ export class RaiseTicketComponent implements OnInit, AfterViewInit {
             null;
 
           this.sprints =
+            [];
+
+
+          // ----------------------------------------------------
+          // Reset Space Members
+          // ----------------------------------------------------
+
+          this.spaceMembers =
+            [];
+
+          this.filteredUsers =
             [];
 
 
