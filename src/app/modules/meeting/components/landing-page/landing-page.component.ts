@@ -18,6 +18,7 @@ import {
 import { JoinMeetingComponent } from '../join-meeting/join-meeting.component';
 import { Notification } from 'src/app/models/Notification.model';
 import { UserDataService } from 'src/app/core/services/user-data.service';
+import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 import { AttendanceComponent } from '../attendance/attendance.component';
 import { CalendarComponent } from '../calender/calender.component';
 import { RecordingsComponent } from '../recordings/recordings.component';
@@ -185,6 +186,7 @@ private loadNotifications(): void {
     private meetingService: MeetingService,
     private dialog: MatDialog,
     private userDataService: UserDataService,
+    private tokenService: TokenService,
     private router: Router
   ) {}
 
@@ -271,105 +273,408 @@ private loadNotifications(): void {
   // LOAD BACKEND MEETINGS
   // =========================================================
 
-  private loadUpcomingMeetings(): void {
+private loadUpcomingMeetings(): void {
 
-  this.meetingService.getUpcomingMeetings().subscribe({
+  this.meetingService
+    .getUpcomingMeetings()
+    .subscribe({
 
-    next: (res: any) => {
+      next: (res) => {
 
-      console.log('========== RAW BACKEND RESPONSE ==========');
-      console.log(res);
+        // Get the REAL email first.
+        // Do not prefer getUsername(), because it may return "chanikya".
+        const currentUserEmail = String(
+          this.userDataService.getCurrentUserData()?.email ||
+          this.userDataService.getCurrentUserData()?.userEmail ||
+          this.tokenService.getUsername() ||
+          ''
+        )
+          .trim()
+          .toLowerCase();
 
-      // Make sure response is always an array
-      const meetings = Array.isArray(res)
-        ? res
-        : (res?.data ? res.data : []);
+        const localHostMeetingIds = new Set<string>();
+        const localHostMeetingKeys = new Set<string>();
 
-      console.log('MEETINGS ARRAY:', meetings);
+        const normalize = (value: any): string =>
+          String(value ?? '')
+            .trim()
+            .toLowerCase();
 
-      this.upcomingMeetings = meetings
-        .map((meeting: any) => {
+        const makeMeetingKey = (
+          title: any,
+          date: any,
+          startTime: any
+        ): string =>
+          [
+            normalize(title),
+            normalize(date),
+            normalize(startTime)
+          ].join('|');
 
-          console.log('-----------------------------------');
-          console.log('RAW MEETING:', meeting);
-          console.log('RAW DATE:', meeting.date);
-          console.log('RAW START TIME:', meeting.startTime);
+        // =====================================================
+        // LOCAL HOST MEETINGS
+        // =====================================================
 
-          const rawDate = meeting.date;
-          const rawStartTime = meeting.startTime;
-          const rawEndTime = meeting.endTime;
+        try {
 
-          const startDateTime = this.combineDateAndTime(rawDate, rawStartTime);
-          const endDateTime = this.combineDateAndTime(rawDate, rawEndTime);
+          const storedData =
+            localStorage.getItem('scheduledMeetings');
 
+          if (storedData) {
 
-          console.log(
-            'CONVERTED START DATE TIME:',
-            startDateTime
+            const storedMeetings =
+              JSON.parse(storedData);
+
+            if (Array.isArray(storedMeetings)) {
+
+              storedMeetings.forEach(
+                (meeting: any) => {
+
+                  if (meeting?.meetingId) {
+
+                    localHostMeetingIds.add(
+                      normalize(
+                        meeting.meetingId
+                      )
+                    );
+
+                  }
+
+                  if (
+                    meeting?.title &&
+                    meeting?.date &&
+                    meeting?.startTime
+                  ) {
+
+                    localHostMeetingKeys.add(
+                      makeMeetingKey(
+                        meeting.title,
+                        meeting.date,
+                        meeting.startTime
+                      )
+                    );
+
+                  }
+
+                }
+              );
+
+            }
+
+          }
+
+        } catch (error) {
+
+          console.warn(
+            'Could not read local scheduled meetings.',
+            error
           );
 
-          return {
-            ...meeting,
+        }
 
-           displayDate:
-           rawDate,
-           displayStartTime:
-           rawStartTime,
-           displayEndTime:
-           rawEndTime,
-           startDateTime:
-           startDateTime,
-           endTime:
-           endDateTime
-          } as MeetingDto;
-        })
+        // =====================================================
+        // CONVERT BACKEND MEETINGS
+        // =====================================================
 
-        // Remove invalid meetings
-        .filter(
-          (meeting: MeetingDto) =>
-            meeting.startDateTime !== undefined
+        const backendMeetings: MeetingDto[] =
+          (Array.isArray(res) ? res : [])
+            .map((meeting: any) => {
+
+              const startTime =
+                this.combineDateAndTime(
+                  meeting.date,
+                  meeting.startTime
+                );
+
+              const endTime =
+                this.combineDateAndTime(
+                  meeting.date,
+                  meeting.endTime
+                );
+
+              const meetingId =
+                normalize(
+                  meeting?.meetingId ||
+                  meeting?.id
+                );
+
+              // Check backend host information.
+              const backendSaysHost =
+                this.isCurrentUserHost(
+                  meeting
+                );
+
+              // Check locally scheduled meetings.
+              const localSaysHost =
+                (!!meetingId &&
+                  localHostMeetingIds.has(
+                    meetingId
+                  )) ||
+                localHostMeetingKeys.has(
+                  makeMeetingKey(
+                    meeting?.title,
+                    meeting?.date,
+                    meeting?.startTime
+                  )
+                );
+
+              const isHost =
+                backendSaysHost ||
+                localSaysHost;
+
+              // =================================================
+              // RESOLVE HOST EMAIL
+              // =================================================
+
+              const backendHostEmail =
+                String(
+                  meeting?.hostEmail ||
+                  meeting?.host?.email ||
+                  meeting?.host?.userEmail ||
+                  meeting?.createdByEmail ||
+                  meeting?.organizerEmail ||
+                  ''
+                )
+                  .trim()
+                  .toLowerCase();
+
+              // Example:
+              //
+              // backendHostEmail = "chanikya"
+              // currentUserEmail = "chanikya@gmail.com"
+              //
+              // emailUsername = "chanikya"
+              //
+              // Therefore:
+              // resolvedHostEmail = "chanikya@gmail.com"
+
+              const emailUsername =
+                currentUserEmail.includes('@')
+                  ? currentUserEmail.split('@')[0]
+                  : '';
+
+              const resolvedHostEmail =
+                backendHostEmail === emailUsername &&
+                currentUserEmail.includes('@')
+                  ? currentUserEmail
+                  : backendHostEmail;
+
+              // =================================================
+              // DEBUG
+              // =================================================
+
+              console.log(
+                '========== UPCOMING MEETING HOST CHECK =========='
+              );
+
+              console.log(
+                'Current User Email:',
+                currentUserEmail
+              );
+
+              console.log(
+                'Meeting ID:',
+                meetingId
+              );
+
+              console.log(
+                'Backend Host:',
+                backendSaysHost
+              );
+
+              console.log(
+                'Local Host:',
+                localSaysHost
+              );
+
+              console.log(
+                'FINAL IS HOST:',
+                isHost
+              );
+
+              console.log(
+                'Backend Host Email:',
+                backendHostEmail
+              );
+
+              console.log(
+                'Resolved Host Email:',
+                resolvedHostEmail
+              );
+
+              console.log(
+                'Backend Host Name:',
+                meeting?.hostName
+              );
+
+              console.log(
+                'Full Meeting:',
+                meeting
+              );
+
+              console.log(
+                '================================================='
+              );
+
+              // =================================================
+              // RETURN MEETING
+              // =================================================
+
+              return {
+
+                ...meeting,
+
+                hostEmail:
+                  resolvedHostEmail,
+
+                hostName:
+                  meeting?.hostName ||
+                  meeting?.host?.name ||
+                  meeting?.host?.fullName ||
+                  meeting?.host?.displayName ||
+                  undefined,
+
+                startTime,
+
+                endTime,
+
+                isHost
+
+              } as MeetingDto;
+
+            });
+
+        // =====================================================
+        // UPDATE UPCOMING MEETINGS
+        // =====================================================
+
+        this.upcomingMeetings =
+          backendMeetings;
+
+        this.loadLocalScheduledMeetings();
+
+      },
+
+      // =======================================================
+      // ERROR
+      // =======================================================
+
+      error: (err: any) => {
+
+        console.error(
+          'Error loading backend meetings:',
+          err
         );
 
-      // Sort meetings
-      this.upcomingMeetings.sort(
-        (a, b) => {
+        this.loadLocalScheduledMeetings();
 
-          const timeA = 
-          a.startDateTime
-          ? a.startDateTime.getTime(): 0;
-          
-          const timeB = b.startDateTime
-          ? b.startDateTime.getTime(): 0;
+      }
 
-          return timeA - timeB;
-
-        }
-      );
-
-      console.log(
-        '========== FINAL MEETINGS DISPLAYED =========='
-      );
-
-      console.log(
-        this.upcomingMeetings
-      );
-
-    },
-
-    error: (err) => {
-
-      console.error(
-        'Error loading backend meetings:',
-        err
-      );
-
-      this.upcomingMeetings = [];
-
-    }
-
-  });
+    });
 
 }
+
+
+  // =========================================================
+  // CHECK WHETHER CURRENT USER IS THE HOST
+  // =========================================================
+
+
+  private isCurrentUserHost(meeting: any): boolean {
+
+    const user = this.userDataService.getCurrentUserData();
+
+    const normalize = (value: any): string =>
+      String(value ?? '').trim().toLowerCase();
+
+    const currentUserEmails = [
+      this.tokenService.getUsername(),
+      user?.email,
+      user?.userEmail
+    ].map(normalize).filter(Boolean);
+
+    const currentUserNames = [
+      user?.name,
+      user?.fullName,
+      user?.displayName,
+      user?.username,
+      user?.firstName,
+      user?.lastName,
+      [user?.firstName, user?.lastName].filter(Boolean).join(' ')
+    ].map(normalize).filter(Boolean);
+
+    currentUserEmails.forEach(email => {
+      if (email.includes('@')) {
+        const username = email.split('@')[0];
+        if (username) currentUserNames.push(normalize(username));
+      }
+    });
+
+    const hostEmails = [
+      meeting?.hostEmail,
+      meeting?.host?.email,
+      meeting?.host?.userEmail,
+      meeting?.host?.username,
+      meeting?.createdByEmail,
+      meeting?.createdBy?.email,
+      meeting?.createdBy?.userEmail,
+      meeting?.organizerEmail,
+      meeting?.organizer?.email,
+      meeting?.organizer?.userEmail,
+      meeting?.creatorEmail,
+      meeting?.creator?.email,
+      meeting?.creator?.userEmail
+    ].map(normalize).filter(Boolean);
+
+    const emailMatch = currentUserEmails.some(email => hostEmails.includes(email));
+
+    if (emailMatch) {
+      console.log('CURRENT USER IS HOST - EMAIL MATCH', { currentUserEmails, hostEmails });
+      return true;
+    }
+
+    const hostNames = [
+      meeting?.hostName,
+      meeting?.host?.name,
+      meeting?.host?.fullName,
+      meeting?.host?.displayName,
+      meeting?.host?.username,
+      meeting?.host?.firstName,
+      meeting?.host?.lastName,
+      meeting?.createdByName,
+      meeting?.createdBy?.name,
+      meeting?.createdBy?.fullName,
+      meeting?.createdBy?.displayName,
+      meeting?.createdBy?.username,
+      meeting?.organizerName,
+      meeting?.organizer?.name,
+      meeting?.organizer?.fullName,
+      meeting?.organizer?.displayName,
+      meeting?.creatorName,
+      meeting?.creator?.name,
+      meeting?.creator?.fullName,
+      meeting?.creator?.displayName
+    ].map(normalize).filter(Boolean);
+
+    if (meeting?.hostEmail && !String(meeting.hostEmail).includes('@')) {
+      hostNames.push(normalize(meeting.hostEmail));
+    }
+
+    // -------------------------------------------------------
+    // 2. EXACT NAME / USERNAME MATCH
+    // -------------------------------------------------------
+
+    const nameMatch =
+      currentUserNames.some(name =>
+        hostNames.includes(name)
+      );
+
+    if (nameMatch) {
+      return true;
+    }
+
+    return false;
+  }
 
   toggleMeetingMenu(meeting: MeetingDto, event: Event): void {
 
@@ -392,231 +697,84 @@ private loadNotifications(): void {
 
   isMeetingHost(meeting: MeetingDto): boolean {
 
-    const user = this.userDataService.getCurrentUserData();
-
-    const hostEmail = (meeting as any).hostEmail;
-
-    console.log('CURRENT USER:', user);
-    console.log('HOST EMAIL:', hostEmail);
-
-    if (!user || !hostEmail) {
-      return false;
+    if (
+      (meeting as any)?.isHost === true ||
+      (meeting as any)?.isHost === 'true'
+    ) {
+      return true;
     }
 
-    return (
-      hostEmail.trim().toLowerCase() ===
-      user.email.trim().toLowerCase());
-  }
-
-viewParticipants(meeting: MeetingDto): void {
-
-  this.openMeetingMenuId = null;
-
-  console.log(
-    'View participants:',
-    meeting.meetingId
-  );
-
-}
-
-addParticipants(meeting: MeetingDto): void {
-
-  this.openMeetingMenuId = null;
-
-  console.log(
-    'Add participants:',
-    meeting.meetingId
-  );
-
-}
-
-removeParticipant(meeting: MeetingDto): void {
-
-  this.openMeetingMenuId = null;
-
-  console.log(
-    'Remove participant:',
-    meeting.meetingId
-  );
-
-}
-
-deleteMeeting(meeting: MeetingDto): void {
-
-  this.openMeetingMenuId = null;
-
-  const confirmed =
-    confirm(
-      `Are you sure you want to delete "${meeting.title}"?`
-    );
-
-  if (!confirmed) {
-    return;
-  }
-
-  console.log(
-    'Delete meeting:',
-    meeting.meetingId
-  );
-
-}
-
-
-combineDateAndTime(
-  date: string,
-  time: string
-): Date {
-
-  // =====================================
-  // VALIDATION
-  // =====================================
-
-  if (
-    !date ||
-    !time
-  ) {
-
-    return new Date(
-      0
-    );
-
+    return this.isCurrentUserHost(meeting);
   }
 
 
-  // =====================================
-  // BACKEND DATE FORMAT
-  //
-  // dd-MM-yyyy
-  //
-  // Example:
-  // 05-09-2026
-  // =====================================
+getHostName(meeting: MeetingDto): string {
 
-  const dateParts =
-    date.split(
-      '-'
-    );
+  const user =
+    this.userDataService.getCurrentUserData();
 
+  /*
+   * Host email already resolved in loadUpcomingMeetings().
+   * Example:
+   *
+   * backend hostEmail = "chanikya"
+   * logged-in email   = "chanikya@gmail.com"
+   *
+   * resolved hostEmail = "chanikya@gmail.com"
+   */
 
-  if (
-    dateParts.length !== 3
-  ) {
-
-    return new Date(
-      0
-    );
-
-  }
-
-
-  const day =
-    Number(
-      dateParts[0]
-    );
-
-
-  const month =
-    Number(
-      dateParts[1]
-    ) - 1;
-
-
-  const year =
-    Number(
-      dateParts[2]
-    );
-
-
-  // =====================================
-  // TIME FORMAT
-  //
-  // Example:
-  // 08:00 PM
-  // =====================================
-
-  const timeParts =
-    time
+  const hostEmail =
+    String(
+      (meeting as any)?.hostEmail || ''
+    )
       .trim()
-      .split(
-        ' '
-      );
+      .toLowerCase();
 
-
-  const clock =
-    timeParts[0];
-
-
-  const period =
-    timeParts[1];
-
-
-  const clockParts =
-    clock.split(
-      ':'
-    );
-
-
-  let hours =
-    Number(
-      clockParts[0]
-    );
-
-
-  const minutes =
-    Number(
-      clockParts[1]
-    );
-
-
-  // =====================================
-  // AM / PM CONVERSION
-  // =====================================
-
-  if (
-    period === 'PM' &&
-    hours !== 12
-  ) {
-
-    hours += 12;
-
+  if (hostEmail.includes('@')) {
+    return hostEmail;
   }
 
+  /*
+   * If the backend still gives only "chanikya",
+   * use the logged-in user's actual email.
+   */
+
+  const currentUserEmail =
+    String(
+      user?.email ||
+      user?.userEmail ||
+      ''
+    )
+      .trim()
+      .toLowerCase();
+
+  const hostUsername =
+    hostEmail;
+
+  const currentUsername =
+    currentUserEmail.includes('@')
+      ? currentUserEmail.split('@')[0]
+      : '';
 
   if (
-    period === 'AM' &&
-    hours === 12
+    hostUsername &&
+    currentUsername &&
+    hostUsername === currentUsername
   ) {
-
-    hours = 0;
-
+    return currentUserEmail;
   }
 
+  /*
+   * Final fallback.
+   */
 
-  // =====================================
-  // CREATE LOCAL DATE
-  //
-  // IMPORTANT:
-  // Do NOT use:
-  //
-  // new Date("2026-09-05")
-  //
-  // Do NOT use:
-  //
-  // toISOString()
-  //
-  // =====================================
-
-  return new Date(
-    year,
-    month,
-    day,
-    hours,
-    minutes,
-    0,
-    0
+  return (
+    hostEmail ||
+    currentUserEmail ||
+    'Unknown'
   );
-
 }
+
 
 formatMeetingDate(
   meeting: MeetingDto
@@ -764,6 +922,44 @@ formatMeetingEndTime(
   // CONVERT STRING | DATE TO DATE
   // =========================================================
 
+  private combineDateAndTime(
+    dateValue: string | Date | undefined,
+    timeValue: string | undefined
+  ): string | undefined {
+    if (!dateValue || !timeValue) {
+      return undefined;
+    }
+
+    const date = this.toDate(dateValue);
+    if (!date) {
+      return undefined;
+    }
+
+    const normalizedTime = String(timeValue).trim();
+    const timeMatch = normalizedTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+
+    if (!timeMatch) {
+      return `${date.toISOString().split('T')[0]}T${normalizedTime}`;
+    }
+
+    let hours = Number(timeMatch[1]);
+    const minutes = Number(timeMatch[2]);
+    const meridiem = timeMatch[3]?.toUpperCase();
+
+    if (meridiem === 'AM' && hours === 12) {
+      hours = 0;
+    }
+
+    if (meridiem === 'PM' && hours !== 12) {
+      hours += 12;
+    }
+
+    const localDate = new Date(date);
+    localDate.setHours(hours, minutes, 0, 0);
+
+    return localDate.toISOString();
+  }
+
   private toDate(
   value: string | Date | undefined
 ): Date | undefined {
@@ -889,6 +1085,22 @@ formatMeetingEndTime(
     this.currentDate =
       now.toDateString();
 
+  }
+
+  viewParticipants(meeting: MeetingDto): void {
+    console.log('View participants', meeting);
+  }
+
+  addParticipants(meeting: MeetingDto): void {
+    console.log('Add participants', meeting);
+  }
+
+  removeParticipant(meeting: MeetingDto): void {
+    console.log('Remove participant', meeting);
+  }
+
+  deleteMeeting(meeting: MeetingDto): void {
+    console.log('Delete meeting', meeting);
   }
 
 

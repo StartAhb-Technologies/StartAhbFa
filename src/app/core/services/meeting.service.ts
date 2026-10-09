@@ -646,9 +646,10 @@ getPastMeetings(): Observable<MeetingDto[]> {
 
   }
 
+  deleteUpcomingMeeting( meetingId: string): Observable<void> {
 
-
-
+  return this.http.delete<void>(`${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/deleteMeeting`);
+}
 
   // ===================================================
 
