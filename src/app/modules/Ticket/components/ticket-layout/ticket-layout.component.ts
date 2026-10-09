@@ -6,23 +6,29 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { TicketService, SearchResult } from 'src/app/core/services/Ticket/ticket.service';
 import { TaskDetailPanelComponent } from '../task-detail-panel/task-detail-panel.component';
+import { SideNavbarComponent } from '../sideNavbar/sideNavbar.component';
+import { RaiseTicketComponent } from '../raise-ticket/raise-ticket.component';
 import { TaskResponse } from 'src/app/models/Ticket.model';
 
 @Component({
   selector: 'app-ticket-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, RouterOutlet, FormsModule, TaskDetailPanelComponent],
+  imports: [CommonModule, RouterModule, RouterOutlet, FormsModule, TaskDetailPanelComponent, SideNavbarComponent, RaiseTicketComponent],
   templateUrl: './ticket-layout.component.html',
   styleUrls: ['./ticket-layout.component.scss']
 })
 export class TicketLayoutComponent {
 
-  showMyTasks   = false;
-  searchQuery   = '';
+  showMyTasks    = false;
+  searchQuery    = '';
   searchResults: SearchResult[] = [];
-  showDropdown  = false;
-  isSearching   = false;
+  showDropdown   = false;
+  isSearching    = false;
   selectedTask: TaskResponse | null = null;
+
+  // NEW — controls the collapse arrow next to the workspace name in the top bar
+  sidebarCollapsed = false;
+  showCreateModal = false;
 
   private searchSubject = new Subject<string>();
 
@@ -67,15 +73,15 @@ export class TicketLayoutComponent {
   }
 
   clearSearch(): void {
-    this.searchQuery  = '';
+    this.searchQuery   = '';
     this.searchResults = [];
     this.showDropdown  = false;
   }
 
   // click a result — fetch full task then open panel
   selectResult(result: SearchResult): void {
-    this.showDropdown = false;
-    this.searchQuery  = '';
+    this.showDropdown  = false;
+    this.searchQuery   = '';
     this.searchResults = [];
     this.ticketService.getTaskById(result.id).subscribe({
       next: (task) => { this.selectedTask = task; },
@@ -87,6 +93,13 @@ export class TicketLayoutComponent {
   }
 
   closePanel(): void { this.selectedTask = null; }
+  openCreateModal(): void {
+    this.showCreateModal = true;
+  }
+
+  closeModal(): void {
+    this.showCreateModal = false;
+  }
 
   onTaskUpdated(updated: TaskResponse): void {
     this.selectedTask = updated;
@@ -101,12 +114,17 @@ export class TicketLayoutComponent {
     }
   }
 
-  // existing nav methods — unchanged
-  toggleMyTasks()   { this.showMyTasks = !this.showMyTasks; }
-  goToTaskHeader()  { this.router.navigate(['/layout/ticket/taskcard']); }
-  goToStatusCard()  { this.router.navigate(['/layout/ticket/statuscard']); }
-  goToCompleted()   { this.router.navigate(['/layout/ticket/completed']); }
-  goToPersonalList(){ this.router.navigate(['/layout/ticket/personallist']); }
+  // NEW — toggles the left sidebar between full and icon-only width
+  toggleSidebar(): void {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
+
+  // existing nav methods — unchanged, still reachable by direct route if needed
+  toggleMyTasks()    { this.showMyTasks = !this.showMyTasks; }
+  goToTaskHeader()   { this.router.navigate(['/layout/ticket/taskcard']); }
+  goToStatusCard()   { this.router.navigate(['/layout/ticket/statuscard']); }
+  goToCompleted()    { this.router.navigate(['/layout/ticket/completed']); }
+  goToPersonalList() { this.router.navigate(['/layout/ticket/personallist']); }
 
   // helper for dropdown status color
   getStatusClass(status: string): string {

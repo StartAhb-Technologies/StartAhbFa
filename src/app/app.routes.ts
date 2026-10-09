@@ -65,6 +65,21 @@ import { TodayOverdueComponent } from './modules/myTask/components/today-overdue
 import { TaskAssignedComponent } from './modules/myTask/components/task-assigned/task-assigned.component';
 import { TicketLayoutComponent } from './modules/Ticket/components/ticket-layout/ticket-layout.component';
 
+// Ticketing Module — new sidebar navigation destinations (For You / Recent / Starred / Spaces / Boards)
+import { ForYouComponent } from './modules/Ticket/components/for-you/for-you.component';
+import { RecentComponent } from './modules/Ticket/components/recent/recent.component';
+import { StarredComponent } from './modules/Ticket/components/starred/starred.component';
+import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
+import { BoardsComponent } from './modules/Ticket/components/boards/boards.component';
+
+// Board tabs — each is now its own routed component (see BoardContextService
+// for the shared state that lets them all show the same board's data)
+import { BoardSummaryComponent } from './modules/Ticket/components/boards/board-summary/board-summary.component';
+import { BoardBacklogsComponent } from './modules/Ticket/components/boards/board-backlogs/board-backlogs.component';
+import { ActiveSprintsComponent } from './modules/Ticket/components/boards/active-sprints/active-sprints.component';
+import { BoardCalendarComponent } from './modules/Ticket/components/boards/board-calendar/board-calendar.component';
+import { BoardListsComponent } from './modules/Ticket/components/boards/board-lists/board-lists.component';
+
 
 import { ReminderListComponent } from './modules/reminders/reminder-list/reminder-list.component';
 import { ReminderFormComponent } from './modules/reminders/reminder-form/reminder-form.component';
@@ -245,7 +260,25 @@ export const routes: Routes = [
           { path: 'personallist', component: PersonalListComponent },
           { path: 'teams', component: TeamsComponent },
           { path: 'raise', component: RaiseTicketComponent },
-          { path: 'myticket', component: MyticketComponent }
+          { path: 'myticket', component: MyticketComponent },
+
+          // New sidebar navigation destinations (For You / Recent / Starred / Spaces / Boards)
+          { path: 'for-you', component: ForYouComponent },
+          { path: 'recent', component: RecentComponent },
+          { path: 'starred', component: StarredComponent },
+          { path: 'spaces', component: SpacesComponent },
+          {
+            path: 'boards',
+            component: BoardsComponent,
+            children: [
+              { path: '', redirectTo: 'backlogs', pathMatch: 'full' },
+              { path: 'summary', component: BoardSummaryComponent },
+              { path: 'backlogs', component: BoardBacklogsComponent },
+              { path: 'active-sprints', component: ActiveSprintsComponent },
+              { path: 'calendar', component: BoardCalendarComponent },
+              { path: 'lists', component: BoardListsComponent }
+            ]
+          }
         ]
       },
 
