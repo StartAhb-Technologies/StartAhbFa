@@ -1,0 +1,73 @@
+<div class="recent-content" *ngIf="!isLoading">
+  <ng-container *ngFor="let group of timelineGroups">
+    <div class="recent-group" *ngIf="group.items.length">
+
+      <h3>{{ group.title }}</h3>
+
+      <div class="recent-item" *ngFor="let item of group.items">
+        
+        <div class="item-icon">
+          <!-- Board icon -->
+          <svg *ngIf="item.itemType === 'BOARD'" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+
+          <!-- Space icon -->
+          <svg *ngIf="item.itemType === 'SPACE'" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          </svg>
+
+          <!-- Ticket icon -->
+          <svg *ngIf="item.itemType === 'TICKET'" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path
+              d="M2 9a3 3 0 0 0 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z" />
+            <path d="M13 5v2" />
+            <path d="M13 11v2" />
+            <path d="M13 17v2" />
+          </svg>
+        </div>
+
+
+        <div class="item-details">
+          <div class="item-title">{{ item.title }}</div>
+          <div class="item-time">{{ getRelativeTime(item.lastAccessedAt) }}</div>
+        </div>
+
+        <div class="space-pill" *ngIf="item.spaceName">
+          <span class="space-icon">▣</span>
+          {{ item.spaceName }}
+        </div>
+
+        <div class="more-options">
+          <button type="button" class="more-btn" (click)="toggleOptions(item)"
+            [attr.aria-label]="'Options for ' + item.title" [attr.aria-expanded]="isOptionsOpen(item)"
+            title="More options">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="3.714" viewBox="0 0 18 3.714">
+              <path id="more_horiz_FILL0_wght300_GRAD0_opsz24"
+                d="M191.09-536.285a1.788,1.788,0,0,1-1.312-.546,1.788,1.788,0,0,1-.546-1.312,1.788,1.788,0,0,1,.546-1.312A1.788,1.788,0,0,1,191.09-540a1.788,1.788,0,0,1,1.312.546,1.788,1.788,0,0,1,.546,1.312,1.788,1.788,0,0,1-.546,1.312A1.788,1.788,0,0,1,191.09-536.285Zm7.143,0a1.788,1.788,0,0,1-1.312-.546,1.788,1.788,0,0,1-.546-1.312,1.788,1.788,0,0,1,.546-1.312,1.788,1.788,0,0,1,1.312-.546,1.788,1.788,0,0,1,1.312.546,1.788,1.788,0,0,1,.546,1.312,1.788,1.788,0,0,1-.546,1.312A1.788,1.788,0,0,1,198.233-536.285Zm7.143,0a1.788,1.788,0,0,1-1.312-.546,1.788,1.788,0,0,1-.546-1.312,1.788,1.788,0,0,1,.546-1.312,1.788,1.788,0,0,1,1.312-.546,1.788,1.788,0,0,1,1.312.546,1.788,1.788,0,0,1,.546,1.312,1.788,1.788,0,0,1-.546,1.312,1.788,1.788,0,0,1-1.312.546Z"
+                transform="translate(-189.233 539.999)" fill="#072635" />
+            </svg>
+          </button>
+
+          <div class="recent-option-menu" *ngIf="isOptionsOpen(item)">
+            <button type="button" class="recent-option" (click)="openItem(item)">Open</button>
+
+            <button type="button" class="recent-option" (click)="openItemInNewTab(item)">Open in new tab</button>
+
+            <button type="button" class="recent-option remove-option" (click)="removeItem(item)">Remove from recent
+              activity</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
