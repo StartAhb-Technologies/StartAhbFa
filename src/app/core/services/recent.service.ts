@@ -8,9 +8,6 @@ import { RecentItem, RecentItemApiResponse, RecentItemRequest, RecentItemType } 
   providedIn: 'root'
 })
 export class RecentService {
-
-  // private readonly apiUrl = `http://localhost:8083/api/recent`;
-
   private readonly apiUrl = environment.baseUrl + `/api/recent`;
 
   constructor(private http: HttpClient) { }
@@ -21,15 +18,10 @@ export class RecentService {
     );
   }
 
-  addOrUpdateRecentItem(
-    item: RecentItem
-  ): Observable<RecentItem> {
+  addOrUpdateRecentItem(item: RecentItem): Observable<RecentItem> {
     const request: RecentItemRequest = {
       itemId: Number(item.id),
-      itemType: item.itemType,
-      ...(item.spaceId != null
-        ? { spaceId: item.spaceId }
-        : {})
+      itemType: item.itemType, ...(item.spaceId != null ? { spaceId: item.spaceId } : {})
     };
 
     return this.http
@@ -49,13 +41,22 @@ export class RecentService {
       .pipe(map(items => items.map(item => this.toRecentItem(item))));
   }
 
-  removeRecentItem(
-    itemId: string,
-    itemType: RecentItemType
-  ): Observable<void> {
+  removeRecentItem(itemId: string, itemType: RecentItemType): Observable<void> {
     return this.http.delete<void>(
       `${this.apiUrl}/${itemType}/${Number(itemId)}`
     );
+  }
+
+  filterRecentItems(type?: string): Observable<RecentItem[]> {
+    let params = new HttpParams();
+
+    if (type?.trim()) {
+      params = params.set('type', type.trim());
+    }
+
+    return this.http
+      .get<RecentItemApiResponse[]>(`${this.apiUrl}/filter`, { params })
+      .pipe(map(items => items.map(item => this.toRecentItem(item))));
   }
 
   private toRecentItem(item: RecentItemApiResponse): RecentItem {

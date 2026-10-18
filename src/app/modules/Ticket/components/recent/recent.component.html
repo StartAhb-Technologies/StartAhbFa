@@ -1,73 +1,177 @@
-<div class="recent-content" *ngIf="!isLoading">
-  <ng-container *ngFor="let group of timelineGroups">
-    <div class="recent-group" *ngIf="group.items.length">
+<div class="recent-page">
 
-      <h3>{{ group.title }}</h3>
+  <!-- Header -->
+  <header class="recent-header">
+    <h2>Recent</h2>
 
-      <div class="recent-item" *ngFor="let item of group.items">
-        
-        <div class="item-icon">
-          <!-- Board icon -->
-          <svg *ngIf="item.itemType === 'BOARD'" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-          </svg>
+    <button type="button" class="close-btn" aria-label="Close recent activity" title="Close"
+      (click)="closeRecentActivity()">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="m18 6-12 12M6 6l12 12"></path>
+      </svg>
+    </button>
+  </header>
 
-          <!-- Space icon -->
-          <svg *ngIf="item.itemType === 'SPACE'" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-          </svg>
+  <!-- Search -->
+  <div class="recent-search">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+      aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-4-4"></path>
+    </svg>
 
-          <!-- Ticket icon -->
-          <svg *ngIf="item.itemType === 'TICKET'" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <path
-              d="M2 9a3 3 0 0 0 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z" />
-            <path d="M13 5v2" />
-            <path d="M13 11v2" />
-            <path d="M13 17v2" />
-          </svg>
-        </div>
+    <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearch()" placeholder="Search recent items"
+      aria-label="Search recent items" />
+  </div>
 
+  <!-- Error -->
+  <p class="recent-error" *ngIf="errorMessage" role="alert">
+    {{ errorMessage }}
+  </p>
 
-        <div class="item-details">
-          <div class="item-title">{{ item.title }}</div>
-          <div class="item-time">{{ getRelativeTime(item.lastAccessedAt) }}</div>
-        </div>
+  <!-- Loading -->
+  <div class="recent-loading" *ngIf="isLoading" role="status">
+    <span class="loading-spinner"></span>
+    Loading recent activity...
+  </div>
 
-        <div class="space-pill" *ngIf="item.spaceName">
-          <span class="space-icon">▣</span>
-          {{ item.spaceName }}
-        </div>
+  <!-- Timeline -->
+  <div class="recent-content" *ngIf="!isLoading">
 
-        <div class="more-options">
-          <button type="button" class="more-btn" (click)="toggleOptions(item)"
-            [attr.aria-label]="'Options for ' + item.title" [attr.aria-expanded]="isOptionsOpen(item)"
-            title="More options">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="3.714" viewBox="0 0 18 3.714">
-              <path id="more_horiz_FILL0_wght300_GRAD0_opsz24"
-                d="M191.09-536.285a1.788,1.788,0,0,1-1.312-.546,1.788,1.788,0,0,1-.546-1.312,1.788,1.788,0,0,1,.546-1.312A1.788,1.788,0,0,1,191.09-540a1.788,1.788,0,0,1,1.312.546,1.788,1.788,0,0,1,.546,1.312,1.788,1.788,0,0,1-.546,1.312A1.788,1.788,0,0,1,191.09-536.285Zm7.143,0a1.788,1.788,0,0,1-1.312-.546,1.788,1.788,0,0,1-.546-1.312,1.788,1.788,0,0,1,.546-1.312,1.788,1.788,0,0,1,1.312-.546,1.788,1.788,0,0,1,1.312.546,1.788,1.788,0,0,1,.546,1.312,1.788,1.788,0,0,1-.546,1.312A1.788,1.788,0,0,1,198.233-536.285Zm7.143,0a1.788,1.788,0,0,1-1.312-.546,1.788,1.788,0,0,1-.546-1.312,1.788,1.788,0,0,1,.546-1.312,1.788,1.788,0,0,1,1.312-.546,1.788,1.788,0,0,1,1.312.546,1.788,1.788,0,0,1,.546,1.312,1.788,1.788,0,0,1-.546,1.312,1.788,1.788,0,0,1-1.312.546Z"
-                transform="translate(-189.233 539.999)" fill="#072635" />
+    <ng-container *ngFor="let group of timelineGroups">
+
+      <section class="recent-group" *ngIf="group.items.length">
+
+        <h3 class="group-title">{{ group.title }}</h3>
+
+        <div class="recent-item" *ngFor="let item of group.items">
+
+          <!-- Item icon -->
+          <div class="item-icon" [ngClass]="'icon-' + item.itemType.toLowerCase()">
+
+            <!-- Board -->
+            <svg *ngIf="item.itemType === 'BOARD'" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M9 3v18M15 3v18"></path>
             </svg>
+
+            <!-- Space -->
+            <svg *ngIf="item.itemType === 'SPACE'" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+
+            <!-- Ticket -->
+            <svg *ngIf="item.itemType === 'TICKET'" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"></path>
+              <path d="M12 8v2m0 4v2"></path>
+            </svg>
+
+          </div>
+
+          <!-- Title and time -->
+          <button type="button" class="item-details" (click)="openItem(item)" [attr.aria-label]="'Open ' + item.title">
+
+            <span class="item-title">
+              {{ item.title || (item.itemType + ' #' + item.id) }}
+            </span>
+
+            <span class="item-time">
+              <span *ngIf="item.issueKey" class="issue-key">
+                {{ item.issueKey }} ·
+              </span>
+              {{ getRelativeTime(item.lastAccessedAt) }}
+            </span>
+
           </button>
 
-          <div class="recent-option-menu" *ngIf="isOptionsOpen(item)">
-            <button type="button" class="recent-option" (click)="openItem(item)">Open</button>
+          <!-- Workspace badge -->
+          <div class="space-pill" *ngIf="item.spaceName" [title]="item.spaceName">
 
-            <button type="button" class="recent-option" (click)="openItemInNewTab(item)">Open in new tab</button>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+              <path d="M8 8h8v8H8z"></path>
+            </svg>
 
-            <button type="button" class="recent-option remove-option" (click)="removeItem(item)">Remove from recent
-              activity</button>
+            <span class="space-name">{{ item.spaceName }}</span>
           </div>
+
+          <!-- Three-dot menu -->
+          <div class="more-options">
+
+            <button type="button" class="more-btn" (click)="toggleOptions(item); $event.stopPropagation()"
+              [attr.aria-label]="'Options for ' + item.title" [attr.aria-expanded]="isOptionsOpen(item)"
+              title="More options">
+
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.7"></circle>
+                <circle cx="12" cy="12" r="1.7"></circle>
+                <circle cx="19" cy="12" r="1.7"></circle>
+              </svg>
+            </button>
+
+            <div class="recent-option-menu" *ngIf="isOptionsOpen(item)" (click)="$event.stopPropagation()">
+
+              <button type="button" class="recent-option" (click)="openItem(item)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 3h7v7M10 14 21 3"></path>
+                  <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"></path>
+                </svg>
+                <span>Open</span>
+              </button>
+
+              <button type="button" class="recent-option" (click)="openItemInNewTab(item)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <path d="M8 16 16 8M9 8h7v7"></path>
+                </svg>
+                <span>Open in new tab</span>
+              </button>
+
+              <div class="menu-divider"></div>
+
+              <button type="button" class="recent-option remove-option" (click)="removeItem(item)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 7h16" />
+                  <path d="M10 11v6M14 11v6" />
+                  <path d="M5 7l1 13h12l1-13" />
+                  <path d="M9 7V4h6v3" />
+                </svg>
+                <span>Remove from recent activity</span>
+              </button>
+
+            </div>
+          </div>
+
         </div>
+      </section>
+
+    </ng-container>
+
+    <!-- Empty state -->
+    <div class="recent-empty" *ngIf="
+        !todayItems.length &&
+        !yesterdayItems.length &&
+        !thisWeekItems.length &&
+        !thisMonthItems.length
+      ">
+
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-4-4"></path>
+        </svg>
       </div>
+
+      <h3>No recent activity found</h3>
+
+      <p>
+        {{ searchTerm
+        ? 'Try a different search term.'
+        : 'Items you access will appear here.' }}
+      </p>
+
     </div>
-  </ng-container>
+
+  </div>
 </div>
