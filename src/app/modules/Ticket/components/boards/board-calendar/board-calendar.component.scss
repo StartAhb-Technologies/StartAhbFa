@@ -1,0 +1,857 @@
+.calendar-page {
+  width: 100%;
+  min-height: 100%;
+
+  box-sizing: border-box;
+
+  padding: 20px 24px 24px;
+
+  background: #ffffff;
+
+  font-family:
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+
+  color: #172b4d;
+}
+
+
+/* =====================================================
+   TOOLBAR
+===================================================== */
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin-bottom: 16px;
+
+  min-height: 40px;
+}
+
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.search-box {
+  height: 36px;
+
+  width: 190px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 0 10px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #dfe1e6;
+
+  border-radius: 4px;
+
+  background: #ffffff;
+}
+
+
+.search-box:focus-within {
+  border-color: #4c9aff;
+
+  box-shadow:
+    0 0 0 1px #4c9aff;
+}
+
+
+.search-box .material-icons {
+  font-size: 18px;
+
+  color: #6b778c;
+}
+
+
+.search-box input {
+  width: 100%;
+
+  border: none;
+
+  outline: none;
+
+  font-size: 12px;
+
+  color: #172b4d;
+
+  background: transparent;
+}
+
+
+.search-box input::placeholder {
+  color: #7a869a;
+}
+
+
+
+/* =====================================================
+   FILTERS
+===================================================== */
+
+.filter-select,
+.filter-button {
+  height: 36px;
+
+  padding: 0 10px;
+
+  border: 1px solid #dfe1e6;
+
+  border-radius: 4px;
+
+  background: #ffffff;
+
+  color: #42526e;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+
+.filter-select {
+  min-width: 82px;
+}
+
+
+.filter-select:hover,
+.filter-button:hover,
+.today-button:hover,
+.view-button:hover,
+.navigation-button:hover,
+.icon-button:hover {
+  background: #f4f5f7;
+}
+
+
+.filter-button {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+}
+
+
+.filter-button .material-icons {
+  font-size: 17px;
+}
+
+
+.filter-button .arrow {
+  font-size: 16px;
+}
+
+
+.clear-button {
+  height: 34px;
+
+  border: none;
+
+  background: transparent;
+
+  color: #0052cc;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+
+.clear-button:hover {
+  text-decoration: underline;
+}
+
+
+/* =====================================================
+   EXTRA FILTERS
+===================================================== */
+
+.extra-filters {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 10px 12px;
+
+  margin-bottom: 10px;
+
+  background: #f4f5f7;
+
+  border-radius: 4px;
+
+  font-size: 12px;
+}
+
+
+.extra-filter-label {
+  font-weight: 600;
+
+  color: #42526e;
+}
+
+
+.extra-filters button {
+  border: none;
+
+  background: transparent;
+
+  color: #0052cc;
+
+  cursor: pointer;
+
+  font-size: 12px;
+}
+
+
+
+/* =====================================================
+   TODAY
+===================================================== */
+
+.today-button {
+  height: 36px;
+
+  padding: 0 13px;
+
+  border: 1px solid #dfe1e6;
+
+  border-radius: 4px;
+
+  background: #ffffff;
+
+  color: #172b4d;
+
+  font-size: 12px;
+
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+.navigation-button,
+.icon-button {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #dfe1e6;
+
+  border-radius: 4px;
+
+  background: #ffffff;
+
+  color: #42526e;
+
+  cursor: pointer;
+}
+
+
+.navigation-button .material-icons,
+.icon-button .material-icons {
+  font-size: 19px;
+}
+
+
+.month-selector {
+  min-width: 80px;
+
+  text-align: center;
+
+  font-size: 13px;
+
+  color: #172b4d;
+}
+
+
+.view-button {
+  height: 36px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 0 10px;
+
+  border: 1px solid #dfe1e6;
+
+  border-radius: 4px;
+
+  background: #ffffff;
+
+  color: #42526e;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+
+.view-button .material-icons {
+  font-size: 17px;
+}
+
+
+
+/* =====================================================
+   CALENDAR CONTAINER
+===================================================== */
+
+.calendar-container {
+  width: 100%;
+
+  border: 1px solid #dfe1e6;
+
+  border-radius: 4px;
+
+  overflow: hidden;
+
+  background: #ffffff;
+}
+
+
+
+/* =====================================================
+   WEEK HEADER
+===================================================== */
+
+.week-header {
+  display: grid;
+
+  grid-template-columns:
+    repeat(7, minmax(0, 1fr));
+
+  background: #f7f8fa;
+
+  border-bottom: 1px solid #dfe1e6;
+}
+
+
+.week-day {
+  height: 36px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-right: 1px solid #ebecf0;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  color: #5e6c84;
+
+  text-transform: uppercase;
+}
+
+
+.week-day:last-child {
+  border-right: none;
+}
+
+
+
+/* =====================================================
+   CALENDAR GRID
+===================================================== */
+
+.calendar-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(7, minmax(0, 1fr));
+
+  grid-template-rows:
+    repeat(6, minmax(105px, 1fr));
+}
+
+
+.calendar-cell {
+  min-width: 0;
+
+  min-height: 105px;
+
+  position: relative;
+
+  padding: 7px;
+
+  box-sizing: border-box;
+
+  border-right: 1px solid #ebecf0;
+
+  border-bottom: 1px solid #ebecf0;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease;
+}
+
+
+.calendar-cell:nth-child(7n) {
+  border-right: none;
+}
+
+
+.calendar-cell:nth-last-child(-n + 7) {
+  border-bottom: none;
+}
+
+
+.calendar-cell:hover {
+  background: #f8f9fb;
+}
+
+
+.calendar-cell.other-month {
+  background: #fafbfc;
+
+  color: #a5adba;
+}
+
+
+.calendar-cell.selected {
+  background: #f0f6ff;
+}
+
+
+.calendar-cell.today {
+  background: #f4f8ff;
+}
+
+
+
+/* =====================================================
+   DATE NUMBER
+===================================================== */
+
+.date-number {
+  height: 22px;
+
+  display: flex;
+
+  align-items: center;
+
+  margin-bottom: 4px;
+}
+
+
+.date-number span {
+  width: 23px;
+  height: 23px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  font-size: 11px;
+
+  color: #42526e;
+}
+
+
+.calendar-cell.other-month
+.date-number span {
+  color: #a5adba;
+}
+
+
+.date-number .today-number {
+  background: #0052cc;
+
+  color: #ffffff;
+
+  font-weight: 700;
+}
+
+
+
+/* =====================================================
+   DAY TASKS
+===================================================== */
+
+.day-tasks {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+
+.calendar-task {
+  min-width: 0;
+
+  height: 22px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 4px;
+
+  padding: 0 5px;
+
+  box-sizing: border-box;
+
+  border-radius: 3px;
+
+  overflow: hidden;
+
+  font-size: 10px;
+
+  cursor: pointer;
+}
+
+
+.calendar-task:hover {
+  filter: brightness(0.97);
+}
+
+
+.task-icon {
+  flex-shrink: 0;
+
+  font-size: 13px;
+}
+
+
+.task-title {
+  flex: 1;
+
+  min-width: 0;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+
+/* =====================================================
+   TASK TYPES
+===================================================== */
+
+.calendar-task.task {
+  background: #deebff;
+
+  color: #0747a6;
+}
+
+
+.calendar-task.story {
+  background: #e3fcef;
+
+  color: #006644;
+}
+
+
+.calendar-task.bug {
+  background: #ffebe6;
+
+  color: #bf2600;
+}
+
+
+.calendar-task.epic {
+  background: #eae6ff;
+
+  color: #403294;
+}
+
+
+.calendar-task.milestone {
+  background: #fff0b3;
+
+  color: #7a5b00;
+}
+
+
+.calendar-task.automation {
+  background: #eae6ff;
+
+  color: #5e4db2;
+}
+
+
+
+/* =====================================================
+   PRIORITY DOT
+===================================================== */
+
+.priority-dot {
+  width: 5px;
+  height: 5px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #7a869a;
+}
+
+
+.priority-dot.highest,
+.priority-dot.critical {
+  background: #de350b;
+}
+
+
+.priority-dot.high {
+  background: #ff5630;
+}
+
+
+.priority-dot.medium {
+  background: #ff8b00;
+}
+
+
+.priority-dot.low {
+  background: #36b37e;
+}
+
+
+
+/* =====================================================
+   MORE TASKS
+===================================================== */
+
+.more-tasks {
+  padding: 2px 5px;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  color: #0052cc;
+}
+
+
+
+/* =====================================================
+   LEGEND
+===================================================== */
+
+.calendar-legend {
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 20px;
+
+  padding: 15px 4px 3px;
+}
+
+
+.legend-entry {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  font-size: 11px;
+
+  color: #5e6c84;
+}
+
+
+.legend-entry .material-icons {
+  font-size: 15px;
+}
+
+
+.legend-entry .task {
+  color: #0052cc;
+}
+
+
+.legend-entry .story {
+  color: #36b37e;
+}
+
+
+.legend-entry .automation {
+  color: #6554c0;
+}
+
+
+.legend-entry .epic {
+  color: #6554c0;
+}
+
+
+.legend-entry .bug {
+  color: #de350b;
+}
+
+
+.legend-entry .milestone {
+  color: #ff8b00;
+}
+
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+
+  .calendar-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar-spacer {
+    display: none;
+  }
+
+  .search-box {
+    width: 180px;
+  }
+
+}
+
+
+@media (max-width: 800px) {
+
+  .calendar-page {
+    padding: 14px;
+  }
+
+
+  .calendar-grid {
+    grid-template-rows:
+      repeat(6, minmax(85px, 1fr));
+  }
+
+
+  .calendar-cell {
+    min-height: 85px;
+
+    padding: 5px;
+  }
+
+
+  .filter-select,
+  .filter-button,
+  .today-button,
+  .view-button {
+    font-size: 11px;
+  }
+
+
+  .calendar-task {
+    font-size: 9px;
+  }
+
+
+  .calendar-legend {
+    gap: 12px;
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .week-day {
+    font-size: 9px;
+  }
+
+
+  .calendar-cell {
+    min-height: 70px;
+  }
+
+
+  .calendar-task {
+    height: 19px;
+  }
+
+
+  .task-icon {
+    font-size: 11px;
+  }
+
+
+  .task-title {
+    display: none;
+  }
+
+}
+
+.view-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.view-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 120px;
+  background: #ffffff;
+  border: 1px solid #dfe1e6;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(9, 30, 66, 0.15);
+  padding: 4px 0;
+  z-index: 1000;
+}
+
+.view-menu button {
+  width: 100%;
+  display: block;
+  padding: 9px 12px;
+  border: none;
+  background: #ffffff;
+  color: #172b4d;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.view-menu button:hover {
+  background: #f4f5f7;
+}

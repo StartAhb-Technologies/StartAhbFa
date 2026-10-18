@@ -1,0 +1,503 @@
+<div class="calendar-page">
+
+
+  <!-- ==================================================
+       BOARD TOOLBAR
+  ================================================== -->
+
+  <div class="calendar-toolbar">
+
+
+    <!-- SEARCH -->
+
+    <div class="search-box">
+
+      <span class="material-icons">
+        search
+      </span>
+
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()"
+        placeholder="Search calendar"
+      />
+
+    </div>
+
+
+    <!-- ASSIGNEE -->
+
+    <select
+      class="filter-select"
+      [(ngModel)]="selectedAssignee"
+      (ngModelChange)="applyFilters()">
+
+      <option value="ALL">
+        Assignee
+      </option>
+
+      <option
+        *ngFor="let assignee of assignees"
+        [value]="assignee">
+
+        {{ assignee }}
+
+      </option>
+
+    </select>
+
+
+    <!-- TYPE -->
+
+    <select
+      class="filter-select"
+      [(ngModel)]="selectedType"
+      (ngModelChange)="applyFilters()">
+
+      <option value="ALL">
+        Type
+      </option>
+
+      <option
+        *ngFor="let type of taskTypes"
+        [value]="type">
+
+        {{ type }}
+
+      </option>
+
+    </select>
+
+
+    <!-- STATUS -->
+
+    <select
+      class="filter-select"
+      [(ngModel)]="selectedStatus"
+      (ngModelChange)="applyFilters()">
+
+      <option value="ALL">
+        Status
+      </option>
+
+      <option
+        *ngFor="let status of statuses"
+        [value]="status">
+
+        {{ status }}
+
+      </option>
+
+    </select>
+
+
+    <!-- MORE FILTERS -->
+
+    <button
+      type="button"
+      class="filter-button"
+      (click)="showFilters = !showFilters">
+
+      <span class="material-icons">
+        tune
+      </span>
+
+      More filters
+
+      <span class="material-icons arrow">
+        expand_more
+      </span>
+
+    </button>
+
+
+    <!-- CLEAR -->
+
+    <button
+      *ngIf="
+        searchTerm ||
+        selectedAssignee !== 'ALL' ||
+        selectedType !== 'ALL' ||
+        selectedStatus !== 'ALL'
+      "
+      type="button"
+      class="clear-button"
+      (click)="clearFilters()">
+
+      Clear
+
+    </button>
+
+
+    <div class="toolbar-spacer"></div>
+
+
+    <!-- TODAY -->
+
+    <button
+      type="button"
+      class="today-button"
+      (click)="goToToday()">
+
+      Today
+
+    </button>
+
+
+    <!-- PREVIOUS -->
+
+    <button
+      type="button"
+      class="navigation-button"
+      (click)="previousMonth()"
+      aria-label="Previous month">
+
+      <span class="material-icons">
+        chevron_left
+      </span>
+
+    </button>
+
+
+    <!-- MONTH -->
+
+    <div class="month-selector">
+
+      <strong>
+        {{ monthName }}
+      </strong>
+
+    </div>
+
+
+    <!-- NEXT -->
+
+    <button
+      type="button"
+      class="navigation-button"
+      (click)="nextMonth()"
+      aria-label="Next month">
+
+      <span class="material-icons">
+        chevron_right
+      </span>
+
+    </button>
+
+
+    <!-- VIEW -->
+
+    <div class="view-dropdown">
+
+  <button
+    type="button"
+    class="view-button"
+    (click)="toggleViewMenu()">
+
+    <span class="material-icons">
+      calendar_month
+    </span>
+
+    Month
+
+    <span class="material-icons">
+      expand_more
+    </span>
+
+  </button>
+
+  <div
+  class="view-menu month-menu"
+  *ngIf="showViewMenu">
+
+  <button
+    type="button"
+    *ngFor="let month of months; let i = index"
+    (click)="selectMonth(i)">
+
+    {{ month }}
+
+  </button>
+
+</div>
+
+</div>
+
+
+    <!-- CALENDAR SETTINGS -->
+
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Calendar settings">
+
+      <span class="material-icons">
+        tune
+      </span>
+
+    </button>
+
+
+    <!-- MORE -->
+
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="More options">
+
+      <span class="material-icons">
+        more_horiz
+      </span>
+
+    </button>
+
+  </div>
+
+
+
+  <!-- ==================================================
+       EXTRA FILTER BAR
+  ================================================== -->
+
+  <div
+    class="extra-filters"
+    *ngIf="showFilters">
+
+    <span class="extra-filter-label">
+      Additional filters
+    </span>
+
+    <button
+      type="button"
+      (click)="clearFilters()">
+
+      Reset filters
+
+    </button>
+
+  </div>
+
+
+
+  <!-- ==================================================
+       CALENDAR
+  ================================================== -->
+
+  <div class="calendar-container">
+
+
+    <!-- WEEK HEADER -->
+
+    <div class="week-header">
+
+      <div
+        class="week-day"
+        *ngFor="let day of weekDays">
+
+        {{ day }}
+
+      </div>
+
+    </div>
+
+
+
+    <!-- DAYS -->
+
+    <div class="calendar-grid">
+
+      <div
+        class="calendar-cell"
+        *ngFor="
+          let date of calendarDays;
+          trackBy: trackByDate
+        "
+        [class.other-month]="
+          !isCurrentMonth(date)
+        "
+        [class.today]="
+          isToday(date)
+        "
+        [class.selected]="
+          selectedDate &&
+          selectedDate.getTime() === date.getTime()
+        "
+        (click)="selectDate(date)">
+
+
+        <!-- DATE -->
+
+        <div class="date-number">
+
+          <span
+            [class.today-number]="
+              isToday(date)
+            ">
+
+            {{ date.getDate() }}
+
+          </span>
+
+        </div>
+
+
+
+        <!-- TASKS -->
+
+        <div class="day-tasks">
+
+          <div
+            class="calendar-task"
+            *ngFor="
+              let task of getTasksForDate(date);
+              trackBy: trackByTask
+            "
+            [ngClass]="
+              getTaskTypeClass(task)
+            ">
+
+
+            <span
+              class="material-icons task-icon">
+
+              {{
+                getTaskTypeIcon(task)
+              }}
+
+            </span>
+
+
+            <span class="task-title">
+
+              {{
+                task.title
+              }}
+
+            </span>
+
+
+            <!-- PRIORITY DOT -->
+
+            <span
+              *ngIf="task.priority"
+              class="priority-dot"
+              [ngClass]="
+                (task.priority || '')
+                  .toLowerCase()
+              ">
+            </span>
+
+          </div>
+
+
+          <!-- MORE TASKS -->
+
+          <div
+            class="more-tasks"
+            *ngIf="
+              getTasksForDate(date).length > 3
+            ">
+
+            +{{ getTasksForDate(date).length - 3 }}
+            more
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ==================================================
+       LEGEND
+  ================================================== -->
+
+  <div class="calendar-legend">
+
+
+    <div class="legend-entry">
+
+      <span class="material-icons task">
+        check_box
+      </span>
+
+      <span>
+        Task
+      </span>
+
+    </div>
+
+
+    <div class="legend-entry">
+
+      <span class="material-icons story">
+        description
+      </span>
+
+      <span>
+        Story
+      </span>
+
+    </div>
+
+
+    <div class="legend-entry">
+
+      <span class="material-icons automation">
+        bolt
+      </span>
+
+      <span>
+        Automation Sub-Task
+      </span>
+
+    </div>
+
+
+    <div class="legend-entry">
+
+      <span class="material-icons epic">
+        diamond
+      </span>
+
+      <span>
+        Epic
+      </span>
+
+    </div>
+
+
+    <div class="legend-entry">
+
+      <span class="material-icons bug">
+        bug_report
+      </span>
+
+      <span>
+        Bug
+      </span>
+
+    </div>
+
+
+    <div class="legend-entry">
+
+      <span class="material-icons milestone">
+        flag
+      </span>
+
+      <span>
+        Milestone
+      </span>
+
+    </div>
+
+  </div>
+
+</div>

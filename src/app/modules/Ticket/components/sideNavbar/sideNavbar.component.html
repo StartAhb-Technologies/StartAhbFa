@@ -1,22 +1,37 @@
+<aside
+  class="side-nav"
+  [class.collapsed]="collapsed"
+>
 
-<div class="container">
-  <div class="content-wrapper">
-    <div class="sidebar">
-      <ul class="nav-links">
-        <li><a routerLink="/layout/ticket/" routerLinkActive="active">Raise Ticket</a></li>
-        <li><a routerLink="/layout/ticket/" routerLinkActive="active">My Tickets</a></li>
-        <li><a routerLink="/layout/ticket/myticket" routerLinkActive="active">Dashboard</a></li>
-      </ul>
-    </div>
-    
-    <div class="main-content">
-      <router-outlet></router-outlet>
-    </div>
-  </div>
-</div>
+  <ul class="nav-list">
 
+    <li
+      class="nav-item"
+      *ngFor="let item of navItems"
+    >
 
+      <a
+        class="nav-link"
+        [routerLink]="['/layout/ticket', item.route]"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
 
+        <i class="material-icons nav-icon">
+          {{ item.icon }}
+        </i>
 
+        <span
+          class="nav-label"
+          *ngIf="!collapsed"
+        >
+          {{ item.label }}
+        </span>
 
+      </a>
 
+    </li>
+
+  </ul>
+
+</aside>

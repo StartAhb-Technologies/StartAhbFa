@@ -1,0 +1,203 @@
+<div class="backlogs-tab">
+
+  <div class="loading-row" *ngIf="loading$ | async">Loading backlog…</div>
+
+  <ng-container *ngIf="backlog$ | async as backlog">
+
+    <!-- Search + filters -->
+    <div class="filter-bar">
+      <div class="search-box">
+        <i class="material-icons">search</i>
+        <input type="text" placeholder="Search backlog" [(ngModel)]="searchText" />
+      </div>
+
+      <div class="assignee-chips">
+        <button
+          *ngFor="let u of uniqueAssignees(backlog)"
+          class="avatar-chip"
+          [class.active]="assigneeFilter === u.id"
+          [title]="u.fullName"
+          (click)="toggleAssigneeFilter(u.id)"
+        >{{ getAssigneeInitials(u.id) }}</button>
+      </div>
+
+      <select class="status-filter" [(ngModel)]="statusFilter">
+        <option value="">All statuses</option>
+        <option value="TO_DO">To Do</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="IN_REVIEW">In Review</option>
+        <option value="COMPLETE">Complete</option>
+      </select>
+
+      <button class="btn-text" (click)="clearFilters()" *ngIf="searchText || statusFilter || assigneeFilter">
+        Clear filters
+      </button>
+
+      <button class="btn-secondary-sm sprint-btn" (click)="showCreateSprint = !showCreateSprint">
+        <i class="material-icons">add</i> Sprint
+      </button>
+    </div>
+
+    <div class="create-panel inline" *ngIf="showCreateSprint">
+      <div class="inline-row">
+        <input type="text" [(ngModel)]="newSprintName" placeholder="Sprint name, e.g. INA.FY27.FALL.S2" />
+        <input type="text" [(ngModel)]="newSprintGoal" placeholder="Goal (optional)" />
+        <input type="date" [(ngModel)]="newSprintStart" />
+        <input type="date" [(ngModel)]="newSprintEnd" />
+        <button class="btn-primary" (click)="submitCreateSprint()">Create</button>
+        <button class="btn-text" (click)="showCreateSprint = false">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ===================== SPRINT GROUPS ===================== -->
+    <div class="sprint-group" *ngFor="let sprint of backlog.sprints">
+
+      <div class="sprint-header" (click)="toggleSprintCollapse(sprint.sprintId)">
+        <i class="material-icons chevron">{{ isSprintCollapsed(sprint.sprintId) ? 'chevron_right' : 'expand_more' }}</i>
+        <span class="sprint-name">{{ sprint.name }}</span>
+        <span class="sprint-dates" *ngIf="sprint.startDate && sprint.endDate">
+          {{ sprint.startDate | date:'d MMM' }} – {{ sprint.endDate | date:'d MMM' }}
+        </span>
+        <span class="sprint-count">({{ filteredTasks(sprint.tasks).length }} of {{ sprint.tasks.length }} work items visible)</span>
+
+        <span class="spacer"></span>
+
+        <span class="status-pill-group">
+          <span class="mini-pill todo">{{ sprint.statusSummary.toDo }}</span>
+          <span class="mini-pill progress">{{ sprint.statusSummary.inProgress }}</span>
+          <span class="mini-pill done">{{ sprint.statusSummary.done }}</span>
+        </span>
+
+        <button class="btn-secondary-sm" *ngIf="sprint.status === 'FUTURE'" (click)="$event.stopPropagation(); startSprint(sprint.sprintId)">Start sprint</button>
+        <button class="btn-secondary-sm" *ngIf="sprint.status === 'ACTIVE'" (click)="$event.stopPropagation(); completeSprint(sprint.sprintId)">Complete sprint</button>
+        <span class="badge-completed" *ngIf="sprint.status === 'COMPLETED'">Completed</span>
+      </div>
+
+      <div
+        class="task-table"
+        *ngIf="!isSprintCollapsed(sprint.sprintId)"
+        cdkDropList
+        [id]="'sprint-' + sprint.sprintId"
+        [cdkDropListData]="sprint.tasks"
+        [cdkDropListConnectedTo]="dropListIds(backlog)"
+        (cdkDropListDropped)="drop($event, sprint.sprintId)"
+      >
+        <div class="table-head">
+          <span class="col-check"></span><span class="col-key">Key</span><span class="col-summary">Summary</span>
+          <span class="col-version">Version</span><span class="col-labels">Labels</span><span class="col-status">Status</span>
+          <span class="col-points">Story Points</span><span class="col-assignee">Assignee</span>
+        </div>
+
+        <div class="empty-filter-row" *ngIf="sprint.tasks.length === 0">There's nothing that matches this filter</div>
+
+        <div class="table-row" *ngFor="let task of filteredTasks(sprint.tasks)" cdkDrag [cdkDragData]="task">
+          <span class="col-check"><input type="checkbox" /></span>
+          <span class="col-key key-link" (click)="openTaskDetail(task)">{{ task.key || ('#' + task.id) }}</span>
+          <span class="col-summary" (click)="openTaskDetail(task)">{{ task.title }}</span>
+          <span class="col-version">{{ task.version || '—' }}</span>
+          <span class="col-labels"><span class="label-chip" *ngFor="let l of labelList(task.labels)">{{ l }}</span></span>
+          <span class="col-status">
+            <select [ngModel]="task.status" (ngModelChange)="onStatusChange(task, $event)" [ngClass]="statusBadgeClass(task.status)">
+              <option value="TO_DO">To Do</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="IN_REVIEW">In Review</option>
+              <option value="COMPLETE">Complete</option>
+            </select>
+          </span>
+          <span class="col-points">
+            <input type="number" min="0" class="points-input" [value]="task.storyPoints ?? ''" (blur)="onStoryPointsChange(task, $any($event.target).value)" />
+          </span>
+          <span class="col-assignee">
+            <button class="avatar-btn" [title]="getAssigneeName(task.assignedTo)" (click)="toggleAssigneeDropdown(task.id)">{{ getAssigneeInitials(task.assignedTo) }}</button>
+            <div class="assignee-dropdown" *ngIf="openAssigneeFor === task.id">
+              <div class="assignee-option" *ngFor="let u of allUsers" (click)="onAssigneeChange(task, u.id)">
+                <span class="avatar-btn small">{{ getAssigneeInitials(u.id) }}</span>{{ u.fullName || (u.firstName + ' ' + u.lastName) }}
+              </div>
+            </div>
+          </span>
+        </div>
+
+        <div class="quick-create-row" *ngIf="creatingInGroup !== sprint.sprintId">
+          <button class="btn-text" (click)="startQuickCreate(sprint.sprintId)"><i class="material-icons">add</i> Create</button>
+        </div>
+        <div class="quick-create-row editing" *ngIf="creatingInGroup === sprint.sprintId">
+          <input type="text" placeholder="What needs to be done?" [(ngModel)]="quickTitle" (keyup.enter)="submitQuickCreate()" autofocus />
+          <button class="btn-primary-sm" (click)="submitQuickCreate()">Create</button>
+          <button class="btn-text" (click)="cancelQuickCreate()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PLAIN BACKLOG GROUP ===================== -->
+    <div class="sprint-group">
+      <div class="sprint-header" (click)="backlogCollapsed = !backlogCollapsed">
+        <i class="material-icons chevron">{{ backlogCollapsed ? 'chevron_right' : 'expand_more' }}</i>
+        <span class="sprint-name">Backlog</span>
+        <span class="sprint-count">({{ filteredTasks(backlog.backlog.tasks).length }} of {{ backlog.backlog.tasks.length }} work items visible)</span>
+      </div>
+
+      <div
+        class="task-table"
+        *ngIf="!backlogCollapsed"
+        cdkDropList
+        id="backlog-list"
+        [cdkDropListData]="backlog.backlog.tasks"
+        [cdkDropListConnectedTo]="dropListIds(backlog)"
+        (cdkDropListDropped)="drop($event, null)"
+      >
+        <div class="table-head">
+          <span class="col-check"></span><span class="col-key">Key</span><span class="col-summary">Summary</span>
+          <span class="col-version">Version</span><span class="col-labels">Labels</span><span class="col-status">Status</span>
+          <span class="col-points">Story Points</span><span class="col-assignee">Assignee</span>
+        </div>
+
+        <div class="empty-filter-row" *ngIf="backlog.backlog.tasks.length === 0">There's nothing that matches this filter</div>
+
+        <div class="table-row" *ngFor="let task of filteredTasks(backlog.backlog.tasks)" cdkDrag [cdkDragData]="task">
+          <span class="col-check"><input type="checkbox" /></span>
+          <span class="col-key key-link" (click)="openTaskDetail(task)">{{ task.key || ('#' + task.id) }}</span>
+          <span class="col-summary" (click)="openTaskDetail(task)">{{ task.title }}</span>
+          <span class="col-version">{{ task.version || '—' }}</span>
+          <span class="col-labels"><span class="label-chip" *ngFor="let l of labelList(task.labels)">{{ l }}</span></span>
+          <span class="col-status">
+            <select [ngModel]="task.status" (ngModelChange)="onStatusChange(task, $event)" [ngClass]="statusBadgeClass(task.status)">
+              <option value="TO_DO">To Do</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="IN_REVIEW">In Review</option>
+              <option value="COMPLETE">Complete</option>
+            </select>
+          </span>
+          <span class="col-points">
+            <input type="number" min="0" class="points-input" [value]="task.storyPoints ?? ''" (blur)="onStoryPointsChange(task, $any($event.target).value)" />
+          </span>
+          <span class="col-assignee">
+            <button class="avatar-btn" [title]="getAssigneeName(task.assignedTo)" (click)="toggleAssigneeDropdown(task.id)">{{ getAssigneeInitials(task.assignedTo) }}</button>
+            <div class="assignee-dropdown" *ngIf="openAssigneeFor === task.id">
+              <div class="assignee-option" *ngFor="let u of allUsers" (click)="onAssigneeChange(task, u.id)">
+                <span class="avatar-btn small">{{ getAssigneeInitials(u.id) }}</span>{{ u.fullName || (u.firstName + ' ' + u.lastName) }}
+              </div>
+            </div>
+          </span>
+        </div>
+
+        <div class="quick-create-row" *ngIf="creatingInGroup !== 'backlog'">
+          <button class="btn-text" (click)="startQuickCreate('backlog')"><i class="material-icons">add</i> Create</button>
+        </div>
+        <div class="quick-create-row editing" *ngIf="creatingInGroup === 'backlog'">
+          <input type="text" placeholder="What needs to be done?" [(ngModel)]="quickTitle" (keyup.enter)="submitQuickCreate()" autofocus />
+          <button class="btn-primary-sm" (click)="submitQuickCreate()">Create</button>
+          <button class="btn-text" (click)="cancelQuickCreate()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <app-task-detail-panel
+    *ngIf="selectedTask"
+    [task]="selectedTask"
+    (closed)="closeTaskDetail()"
+    (taskUpdated)="onTaskUpdatedFromPanel($event)"
+  ></app-task-detail-panel>
+
+</div>
