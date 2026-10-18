@@ -136,7 +136,6 @@ import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/s
 import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
 import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
 import { EmployeeOtherDetailsComponent } from './modules/employee-hr/pages/onboarding/employee-other-details/employee-other-details.component';
-import { RecentComponent } from './modules/Ticket/components/recent/recent.component';
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -256,7 +255,6 @@ export const routes: Routes = [
         children: [
           { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
           { path: 'dashboard', component: TicketDashboardComponent },
-          { path: 'recent', component: RecentComponent },
           { path: 'taskcard', component: TaskCardComponent },
           { path: 'statuscard', component: StatusCardComponent },
           { path: 'personallist', component: PersonalListComponent },
