@@ -67,7 +67,6 @@ import { TicketLayoutComponent } from './modules/Ticket/components/ticket-layout
 
 // Ticketing Module — new sidebar navigation destinations (For You / Recent / Starred / Spaces / Boards)
 import { ForYouComponent } from './modules/Ticket/components/for-you/for-you.component';
-import { RecentComponent } from './modules/Ticket/components/recent/recent.component';
 import { StarredComponent } from './modules/Ticket/components/starred/starred.component';
 import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
 import { BoardsComponent } from './modules/Ticket/components/boards/boards.component';
