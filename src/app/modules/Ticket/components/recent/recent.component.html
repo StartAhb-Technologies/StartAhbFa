@@ -1,177 +1,477 @@
-<div class="recent-page">
+<!-- <div
+  class="recent-page"
+  *ngIf="showRecent"
+> -->
 
-  <!-- Header -->
-  <header class="recent-header">
+  <!-- HEADER -->
+<!-- 
+  <div class="recent-header">
+
     <h2>Recent</h2>
 
-    <button type="button" class="close-btn" aria-label="Close recent activity" title="Close"
-      (click)="closeRecentActivity()">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-        <path d="m18 6-12 12M6 6l12 12"></path>
-      </svg>
+    <button
+      class="close-button"
+      type="button"
+      (click)="closeRecent()"
+      title="Close"
+    >
+      <span class="material-icons">
+        close
+      </span>
     </button>
-  </header>
 
-  <!-- Search -->
-  <div class="recent-search">
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
-      aria-hidden="true">
-      <circle cx="11" cy="11" r="7"></circle>
-      <path d="m20 20-4-4"></path>
-    </svg>
+  </div> -->
 
-    <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearch()" placeholder="Search recent items"
-      aria-label="Search recent items" />
-  </div>
 
-  <!-- Error -->
-  <p class="recent-error" *ngIf="errorMessage" role="alert">
-    {{ errorMessage }}
-  </p>
+  <!-- SEARCH -->
 
-  <!-- Loading -->
-  <div class="recent-loading" *ngIf="isLoading" role="status">
-    <span class="loading-spinner"></span>
-    Loading recent activity...
-  </div>
+  <!-- <div class="search-box">
 
-  <!-- Timeline -->
-  <div class="recent-content" *ngIf="!isLoading">
+    <span class="material-icons search-icon">
+      search
+    </span>
 
-    <ng-container *ngFor="let group of timelineGroups">
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      placeholder="Search recent items"
+      autocomplete="off"
+    />
 
-      <section class="recent-group" *ngIf="group.items.length">
+  </div> -->
 
-        <h3 class="group-title">{{ group.title }}</h3>
 
-        <div class="recent-item" *ngFor="let item of group.items">
+  <!-- ================= YESTERDAY ================= -->
 
-          <!-- Item icon -->
-          <div class="item-icon" [ngClass]="'icon-' + item.itemType.toLowerCase()">
+  <!-- <section
+    class="recent-section"
+    *ngIf="yesterdayItems.length > 0"
+  >
 
-            <!-- Board -->
-            <svg *ngIf="item.itemType === 'BOARD'" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-              <path d="M9 3v18M15 3v18"></path>
-            </svg>
+    <h3>Yesterday</h3>
 
-            <!-- Space -->
-            <svg *ngIf="item.itemType === 'SPACE'" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            </svg>
 
-            <!-- Ticket -->
-            <svg *ngIf="item.itemType === 'TICKET'" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"></path>
-              <path d="M12 8v2m0 4v2"></path>
-            </svg>
+    <div
+      class="recent-item"
+      *ngFor="let item of yesterdayItems"
+    > -->
 
-          </div>
+      <!-- ICON -->
+<!-- 
+      <div class="item-icon">
 
-          <!-- Title and time -->
-          <button type="button" class="item-details" (click)="openItem(item)" [attr.aria-label]="'Open ' + item.title">
+        <span class="material-icons">
+          {{ getIcon(item.type) }}
+        </span>
 
-            <span class="item-title">
-              {{ item.title || (item.itemType + ' #' + item.id) }}
-            </span>
+      </div> -->
 
-            <span class="item-time">
-              <span *ngIf="item.issueKey" class="issue-key">
-                {{ item.issueKey }} ·
-              </span>
-              {{ getRelativeTime(item.lastAccessedAt) }}
-            </span>
 
-          </button>
+      <!-- DETAILS -->
 
-          <!-- Workspace badge -->
-          <div class="space-pill" *ngIf="item.spaceName" [title]="item.spaceName">
+      <!-- <div
+        class="item-details"
+        (click)="openItem(item)"
+      >
 
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="4" y="4" width="16" height="16" rx="3"></rect>
-              <path d="M8 8h8v8H8z"></path>
-            </svg>
-
-            <span class="space-name">{{ item.spaceName }}</span>
-          </div>
-
-          <!-- Three-dot menu -->
-          <div class="more-options">
-
-            <button type="button" class="more-btn" (click)="toggleOptions(item); $event.stopPropagation()"
-              [attr.aria-label]="'Options for ' + item.title" [attr.aria-expanded]="isOptionsOpen(item)"
-              title="More options">
-
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="5" cy="12" r="1.7"></circle>
-                <circle cx="12" cy="12" r="1.7"></circle>
-                <circle cx="19" cy="12" r="1.7"></circle>
-              </svg>
-            </button>
-
-            <div class="recent-option-menu" *ngIf="isOptionsOpen(item)" (click)="$event.stopPropagation()">
-
-              <button type="button" class="recent-option" (click)="openItem(item)">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 3h7v7M10 14 21 3"></path>
-                  <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"></path>
-                </svg>
-                <span>Open</span>
-              </button>
-
-              <button type="button" class="recent-option" (click)="openItemInNewTab(item)">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                  <path d="M8 16 16 8M9 8h7v7"></path>
-                </svg>
-                <span>Open in new tab</span>
-              </button>
-
-              <div class="menu-divider"></div>
-
-              <button type="button" class="recent-option remove-option" (click)="removeItem(item)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 7h16" />
-                  <path d="M10 11v6M14 11v6" />
-                  <path d="M5 7l1 13h12l1-13" />
-                  <path d="M9 7V4h6v3" />
-                </svg>
-                <span>Remove from recent activity</span>
-              </button>
-
-            </div>
-          </div>
-
+        <div class="item-title">
+          {{ item.title }}
         </div>
-      </section>
 
-    </ng-container>
+        <div class="item-time">
+          {{ item.time }}
+        </div>
 
-    <!-- Empty state -->
-    <div class="recent-empty" *ngIf="
-        !todayItems.length &&
-        !yesterdayItems.length &&
-        !thisWeekItems.length &&
-        !thisMonthItems.length
-      ">
+      </div> -->
 
-      <div class="empty-icon">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="m20 20-4-4"></path>
-        </svg>
+
+      <!-- WORKSPACE -->
+
+      <!-- <button
+        type="button"
+        class="workspace"
+        (click)="openWorkspace(item)"
+      >
+
+        <span class="material-icons workspace-icon">
+          folder
+        </span>
+
+        <span>
+          {{ item.workspace }}
+        </span>
+
+      </button> -->
+
+
+      <!-- MORE -->
+
+      <!-- <button
+        type="button"
+        class="more-button"
+        (click)="toggleMenu(item.id)"
+        title="More actions"
+      >
+
+        <span class="material-icons">
+          more_horiz
+        </span>
+
+      </button>
+ -->
+
+      <!-- MENU -->
+
+      <!-- <div
+        class="context-menu"
+        *ngIf="openedMenuId === item.id"
+      >
+
+        <button
+          type="button"
+          (click)="openNewTab(item)"
+        >
+          Open in new tab
+        </button>
+
+        <button
+          type="button"
+          (click)="copyLink(item)"
+        >
+          Copy link
+        </button>
+
+        <button
+          type="button"
+          class="remove-action"
+          (click)="removeFromRecent(item.id)"
+        >
+          Remove from recent
+        </button>
+
       </div>
-
-      <h3>No recent activity found</h3>
-
-      <p>
-        {{ searchTerm
-        ? 'Try a different search term.'
-        : 'Items you access will appear here.' }}
-      </p>
 
     </div>
 
+  </section> -->
+
+
+  <!-- ================= THIS WEEK ================= -->
+
+  <!-- <section
+    class="recent-section"
+    *ngIf="weekItems.length > 0"
+  >
+
+    <h3>This week</h3>
+
+
+    <div
+      class="recent-item"
+      *ngFor="let item of weekItems"
+    >
+
+      <div class="item-icon">
+
+        <span class="material-icons">
+          {{ getIcon(item.type) }}
+        </span>
+
+      </div>
+
+
+      <div
+        class="item-details"
+        (click)="openItem(item)"
+      >
+
+        <div class="item-title">
+          {{ item.title }}
+        </div>
+
+        <div class="item-time">
+          {{ item.time }}
+        </div>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="workspace"
+        (click)="openWorkspace(item)"
+      >
+
+        <span class="material-icons workspace-icon">
+          folder
+        </span>
+
+        {{ item.workspace }}
+
+      </button>
+
+
+      <button
+        type="button"
+        class="more-button"
+        (click)="toggleMenu(item.id)"
+      >
+
+        <span class="material-icons">
+          more_horiz
+        </span>
+
+      </button>
+
+
+      <div
+        class="context-menu"
+        *ngIf="openedMenuId === item.id"
+      >
+
+        <button
+          type="button"
+          (click)="openNewTab(item)"
+        >
+          Open in new tab
+        </button>
+
+        <button
+          type="button"
+          (click)="copyLink(item)"
+        >
+          Copy link
+        </button>
+
+        <button
+          type="button"
+          class="remove-action"
+          (click)="removeFromRecent(item.id)"
+        >
+          Remove from recent
+        </button>
+
+      </div>
+
+    </div>
+
+  </section> -->
+
+
+  <!-- ================= THIS MONTH ================= -->
+
+  <!-- <section
+    class="recent-section"
+    *ngIf="monthItems.length > 0"
+  >
+
+    <h3>This month</h3>
+
+
+    <div
+      class="recent-item"
+      *ngFor="let item of monthItems"
+    >
+
+      <div class="item-icon">
+
+        <span class="material-icons">
+          {{ getIcon(item.type) }}
+        </span>
+
+      </div>
+
+
+      <div
+        class="item-details"
+        (click)="openItem(item)"
+      >
+
+        <div class="item-title">
+          {{ item.title }}
+        </div>
+
+        <div class="item-time">
+          {{ item.time }}
+        </div>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="workspace"
+        (click)="openWorkspace(item)"
+      >
+
+        <span class="material-icons workspace-icon">
+          folder
+        </span>
+
+        {{ item.workspace }}
+
+      </button>
+
+
+      <button
+        type="button"
+        class="more-button"
+        (click)="toggleMenu(item.id)"
+      >
+
+        <span class="material-icons">
+          more_horiz
+        </span>
+
+      </button>
+
+
+      <div
+        class="context-menu"
+        *ngIf="openedMenuId === item.id"
+      >
+
+        <button
+          type="button"
+          (click)="openNewTab(item)"
+        >
+          Open in new tab
+        </button>
+
+        <button
+          type="button"
+          (click)="copyLink(item)"
+        >
+          Copy link
+        </button>
+
+        <button
+          type="button"
+          class="remove-action"
+          (click)="removeFromRecent(item.id)"
+        >
+          Remove from recent
+        </button>
+
+      </div>
+
+    </div>
+
+  </section> -->
+
+
+  <!-- ================= NO RESULTS ================= -->
+
+  <!-- <div
+    class="no-results"
+    *ngIf="filteredItems.length === 0"
+  >
+
+    <span class="material-icons">
+      history
+    </span>
+
+    <p>
+      No recent items found
+    </p>
+
   </div>
+
+</div> -->
+
+
+<!-- ================= CLOSED ================= -->
+
+<!-- <div
+  class="recent-closed"
+  *ngIf="!showRecent"
+>
+
+  <button
+    type="button"
+    (click)="openRecent()"
+  >
+    Open Recent
+  </button>
+
+</div> -->
+
+<div class="recent-page" *ngIf="showRecent">
+
+  <!-- HEADER -->
+  <div class="recent-header">
+    <h2>Recent</h2>
+    <button class="close-button" type="button" (click)="closeRecent()" title="Close" aria-label="Close">
+      <span class="material-icons">close</span>
+    </button>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-box">
+    <span class="material-icons search-icon">search</span>
+    <input
+  type="text"
+  [(ngModel)]="searchText"
+  (ngModelChange)="onSearchChange($event)"
+  placeholder="Search recent items"
+  aria-label="Search recent items"
+  autocomplete="off"
+/>
+  </div>
+
+  <!-- SECTIONS -->
+  <section class="recent-section" *ngFor="let group of groups">
+    <h3>{{ group.label }}</h3>
+
+    <ul class="recent-list">
+      <li class="recent-item" *ngFor="let item of group.items; trackBy: trackById">
+
+        <!-- ICON -->
+        <span class="item-icon" [ngClass]="'item-icon--' + item.type">
+          <span class="material-icons" *ngIf="item.type === 'board'">view_kanban</span>
+          <span class="material-icons" *ngIf="item.type === 'space'">work</span>
+          <span class="check-box" *ngIf="item.type === 'ticket'">
+            <span class="material-icons">done</span>
+          </span>
+        </span>
+
+        <!-- DETAILS -->
+        <div class="item-details" (click)="openItem(item)">
+          <div class="item-title" [title]="item.title">{{ item.title }}</div>
+          <div class="item-time">{{ item.time }}</div>
+        </div>
+
+        <!-- CATEGORY BADGE -->
+        <button class="workspace" type="button" (click)="openWorkspace(item)" [title]="item.category">
+          <span class="workspace-icon"><span class="material-icons">work</span></span>
+          <span class="workspace-label">{{ item.category }}</span>
+        </button>
+
+        <!-- MORE -->
+        <button class="more-button" type="button" (click)="toggleMenu(item.id, $event)" aria-label="More actions">
+          <span class="material-icons">more_horiz</span>
+        </button>
+
+        <!-- MENU -->
+        <div class="context-menu" *ngIf="openedMenuId === item.id" (click)="$event.stopPropagation()">
+          <button type="button" (click)="openNewTab(item)">Open in new tab</button>
+          <button type="button" (click)="copyLink(item)">Copy link</button>
+          <button type="button" class="remove-action" (click)="removeFromRecent(item.id)">Remove from recent</button>
+        </div>
+
+      </li>
+    </ul>
+  </section>
+
+  <!-- NO RESULTS -->
+  <div class="no-results" *ngIf="groups.length === 0">
+    <span class="material-icons">history</span>
+    <p>No recent items found</p>
+  </div>
+
+</div>
+
+<!-- CLOSED -->
+<div class="recent-closed" *ngIf="!showRecent">
+  <button type="button" (click)="openRecent()">Open Recent</button>
 </div>
