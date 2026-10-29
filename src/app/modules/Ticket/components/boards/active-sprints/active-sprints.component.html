@@ -1,108 +1,155 @@
 <div class="active-sprints-tab">
 
-  <ng-container *ngIf="(activeSprints$ | async) as activeSprints">
+  <!-- TOP TOOLBAR -->
+  <div class="board-toolbar">
+    <div class="search-box">
+      <i class="material-icons search-icon">search</i>
+      <input
+        type="text"
+        placeholder="Search board or issues"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="distributeTasks()"
+      />
+    </div>
 
-    <!-- TOP TOOLBAR -->
-    <div class="board-toolbar">
-      <div class="search-box">
-        <i class="material-icons search-icon">search</i>
-        <input type="text" placeholder="Search board or issues" />
-      </div>
+    <!-- AVATARS & 20+ USERS POPOVER -->
+    <div class="users-popover-container" *ngIf="getUsersSummary() as summary">
+      <div class="assignee-stack">
+        <!-- Direct Avatars (RG, DV) -->
+        <div
+          class="assignee-avatar"
+          *ngFor="let user of summary.visible"
+          [class.selected]="selectedAssigneeId === user.id"
+          [style.backgroundColor]="user.color"
+          (click)="toggleAssigneeFilter(user.id)"
+          [title]="user.name + ' (' + user.taskCount + ' tasks)'">
+          {{ user.initials }}
+        </div>
 
-      <!-- AVATARS AND DYNAMIC TOTAL COUNT -->
-      <!-- AVATARS AND DYNAMIC TOTAL COUNT INSIDE CIRCLE -->
-      <div class="avatar-group">
-        <div class="avatar bg-orange" title="Alex Miller">AM</div>
-        <div class="avatar bg-green" title="Nina Patel">NP</div>
-        <div class="avatar bg-red" title="Sam Perez">SP</div>
-        <div class="avatar bg-purple" title="David Park">DP</div>
-
-        <!-- This now dynamically shows +0, +6, etc. based on the board tasks -->
-        <div class="avatar empty-count" title="Total Tasks">
-          +{{ getTotalTaskCount(activeSprints) }}
+        <!-- 20+ OR TOTAL USERS BADGE (Clickable) -->
+        <div
+          class="assignee-avatar count-badge-btn"
+          *ngIf="summary.allList.length > 0"
+          (click)="toggleUsersDropdown($event)"
+          title="Click to view all users">
+          {{ summary.countLabel }}
         </div>
       </div>
 
-      <!-- FILTERS -->
-      <div class="filter-dropdowns">
-        <button class="filter-btn">Epic <i class="material-icons">expand_more</i></button>
-        <button class="filter-btn">Type <i class="material-icons">expand_more</i></button>
-        <button class="filter-btn">Label <i class="material-icons">expand_more</i></button>
-        <button class="clear-filters-btn">Clear filters</button>
+      <!-- CLICK DROPDOWN LIST -->
+      <div class="users-dropdown-card" *ngIf="showUsersDropdown">
+        <div class="dropdown-header">
+          <span>Board Members ({{ summary.allList.length }})</span>
+          <span class="close-x" (click)="showUsersDropdown = false">&times;</span>
+        </div>
+        <div class="users-list-scroll">
+          <div
+            class="user-row-item"
+            *ngFor="let user of summary.allList"
+            [class.active-user]="selectedAssigneeId === user.id"
+            (click)="toggleAssigneeFilter(user.id)">
+            <div class="user-row-avatar" [style.backgroundColor]="user.color">
+              {{ user.initials }}
+            </div>
+            <div class="user-row-info">
+              <span class="user-row-name">{{ user.name }}</span>
+              <span class="user-row-count">{{ user.taskCount }} tasks</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- EMPTY STATE -->
-    <div class="empty-state" *ngIf="activeSprints.length === 0">
-      <i class="material-icons empty-icon">directions_run</i>
-      <h3>No active sprint</h3>
-      <p>Start a sprint from the Backlogs tab to see it here as a Kanban board.</p>
+    <!-- FILTERS -->
+    <div class="filter-dropdowns">
+      <select class="filter-select" [(ngModel)]="selectedType" (change)="distributeTasks()">
+        <option value="All">Type</option>
+        <option value="Task">Task</option>
+        <option value="Bug">Bug</option>
+        <option value="Story">Story</option>
+      </select>
+
+      <button class="clear-filters-btn" (click)="clearFilters()">Clear filters</button>
+
+      <!-- GLOBAL CREATE BUTTON -->
+      <button class="btn-top-create" (click)="addNewIssue()">
+        <span class="plus-icon">+</span> Create
+      </button>
     </div>
+  </div>
 
-    <!-- KANBAN BOARD -->
-    <div class="sprint-kanban" *ngFor="let sprint of activeSprints">
-      <div class="kanban-columns">
+  <!-- EMPTY STATE WHEN BOARD HAS NO TASKS -->
+  <div class="empty-state" *ngIf="!isLoading && masterTasks.length === 0">
+    <i class="material-icons empty-icon">directions_run</i>
+    <h3>No active tasks in this board</h3>
+    <p>Create a new task using the + Create button above to get started.</p>
+  </div>
 
-        <!-- LOOPS THROUGH ALL 5 COLUMNS -->
-        <div class="kanban-column" *ngFor="let column of buildColumns(sprint)">
+  <!-- KANBAN BOARD -->
+  <div class="sprint-kanban" *ngIf="masterTasks.length > 0" cdkDropListGroup>
+    <div class="kanban-columns">
+      <div class="kanban-column" *ngFor="let column of columns">
+        <div class="column-header">
+          <span class="column-title">{{ column.title }}</span>
+          <span class="column-count" [ngClass]="{'done-count': column.id === 'COMPLETE'}">
+            {{ column.tickets.length }}
+          </span>
+        </div>
 
-          <!-- COLUMN HEADER WITH INDIVIDUAL TASK COUNT -->
-          <div class="column-header">
-            <span class="column-title">{{ column.label }}</span>
-            <span class="column-count" [ngClass]="{'done-count': column.key === 'COMPLETE'}">
-              {{ column.tasks.length }}
-            </span>
-          </div>
+        <div
+          class="column-body"
+          cdkDropList
+          [id]="column.id"
+          [cdkDropListData]="column.tickets"
+          (cdkDropListDropped)="onDrop($event, column)">
 
-          <!-- COLUMN BODY & DRAG/DROP ZONE -->
           <div
-            class="column-body"
-            cdkDropList
-            [id]="'col-' + sprint.sprintId + '-' + column.key"
-            [cdkDropListData]="column.tasks"
-            [cdkDropListConnectedTo]="columnDropListIds(sprint.sprintId)"
-            (cdkDropListDropped)="drop($event, column.key)"
-          >
-            <!-- TASK CARDS -->
-            <div class="kanban-card" *ngFor="let task of column.tasks" cdkDrag [cdkDragData]="task" (click)="openTaskDetail(task)">
-              <span class="card-key">{{ task.key || 'TECH-000' }}</span>
-              <p class="card-title">{{ task.title }}</p>
+            class="kanban-card"
+            *ngFor="let task of column.tickets"
+            cdkDrag
+            [cdkDragData]="task"
+            (click)="openTaskDetail(task)">
+            <div class="cdk-drag-placeholder" *cdkDragPlaceholder></div>
 
-              <div class="card-footer">
-                <div class="card-tags">
-                  <span class="type-tag" [ngClass]="task.type.toLowerCase() || 'task'">
-                     <i class="material-icons type-icon" *ngIf="task.type === 'Bug'">bug_report</i>
-                     <i class="material-icons type-icon" *ngIf="task.type === 'Story'">book</i>
-                     <i class="material-icons type-icon" *ngIf="task.type !== 'Bug' && task.type !== 'Story'">check_box</i>
-                     {{ task.type || 'Task' }}
-                  </span>
-                  <span class="priority-tag" [ngClass]="task.priority.toLowerCase() || 'low'">
-                     {{ task.priority || 'Low' }}
-                  </span>
-                </div>
-                <span class="card-avatar" [title]="getAssigneeName(task.assignedTo)">
-                  {{ getAssigneeInitials(task.assignedTo) }}
+            <span class="card-key">{{ task.key || ('TECH-' + task.id) }}</span>
+            <p class="card-title">{{ task.title }}</p>
+
+            <div class="card-footer">
+              <div class="card-tags">
+                <span class="type-tag" [ngClass]="(task.type || 'task').toLowerCase()">
+                  {{ task.type || 'Task' }}
+                </span>
+                <span class="priority-tag" [ngClass]="(task.priority || 'low').toLowerCase()">
+                  {{ task.priority || 'Low' }}
                 </span>
               </div>
+              <span class="card-avatar" [title]="getUserFullName(task.assignedTo)">
+                {{ getUserInitials(task.assignedTo) }}
+              </span>
             </div>
-
-            <div class="add-issue-btn" *ngIf="column.key !== 'OPEN' && column.key !== 'COMPLETE'">
-              + Add issue
-            </div>
-
-            <div class="column-empty" *ngIf="column.tasks.length === 0">No items</div>
           </div>
+
+          <div class="add-issue-btn" *ngIf="column.id !== 'COMPLETE'" (click)="addNewIssue()">
+            + Add issue
+          </div>
+          <div class="column-empty" *ngIf="column.tickets.length === 0">No items</div>
         </div>
       </div>
     </div>
+  </div>
 
-  </ng-container>
-
+  <!-- DETAIL PANEL -->
   <app-task-detail-panel
     *ngIf="selectedTask"
     [task]="selectedTask"
     (closed)="closeTaskDetail()"
-    (taskUpdated)="onTaskUpdatedFromPanel($event)"
-  ></app-task-detail-panel>
+    (taskUpdated)="onTaskUpdatedFromPanel($event)">
+  </app-task-detail-panel>
+
+  <!-- CREATE TICKET MODAL -->
+  <app-raise-ticket
+    *ngIf="showCreateModal"
+    (modalClosed)="onModalClosed()">
+  </app-raise-ticket>
 
 </div>

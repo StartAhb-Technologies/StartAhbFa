@@ -189,6 +189,21 @@
               </div>
               <div class="meta-value"><span class="type-chip">{{ t.type }}</span></div>
             </div>
+               <!-- Sprint Row -->
+                   <div class="meta-row">
+                    <div class="row-label">
+                       <i class="material-icons row-icon">directions_run</i>
+                        <span>Sprint</span>
+                              </div>
+                              <div class="row-value">
+                         <span class="sprint-badge" *ngIf="getSprintDisplayName()">
+                                {{ getSprintDisplayName() }}
+                         </span>
+                       <span class="no-sprint-text" *ngIf="!getSprintDisplayName()">
+                            Backlog
+                        </span>
+                    </div>
+              </div>
 
             <!-- TASK ID -->
             <div class="meta-row">
