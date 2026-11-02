@@ -14,7 +14,7 @@ private apiUrl = `${environment.baseUrl}/api/userHome`;
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService, // To 
+    private authService: AuthService,  
     private userDataService: UserDataService // It has all the information which is fetched from JWT Token 
   ) {}
 
@@ -43,10 +43,11 @@ private apiUrl = `${environment.baseUrl}/api/userHome`;
     return this.http.get<UserHomeResponse>(url, { headers }).pipe(
       tap((res: UserHomeResponse) => this.userDataService.setUserData(res)),
       catchError((err) => throwError(() => err))
-      
     );
 
   }
+
+  // As of now we don't need the below methods,if it required in the future we can uncomment the below methods. 
 
   // createEmployeeHome(data: UserHomeResponse): Observable<UserHomeResponse> {
   //   return this.http.post<UserHomeResponse>(`${this.apiUrl}/add`, data);

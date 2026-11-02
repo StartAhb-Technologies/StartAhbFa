@@ -356,7 +356,7 @@ goToEmailPage() {
 goToHrPortal() {
   console.log("Clicked HR Portal");
 
-  this.router.navigateByUrl('/hr-email').then(result => {
+  this.router.navigateByUrl('/my-hr-space').then(result => {
     console.log("Navigation Result:", result);
   });
 }

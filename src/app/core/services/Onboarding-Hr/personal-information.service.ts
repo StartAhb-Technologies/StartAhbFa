@@ -77,4 +77,9 @@ export class PersonalInformationService {
     );
 
   }
+  getPanNumber(employeeId: number): Observable<string> {
+  return this.http.get(`${this.apiUrl}/user-pan/${employeeId}`, {
+    responseType: 'text'
+  });
+}
 }

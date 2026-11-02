@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, Subject, forkJoin, of } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
 import { CompensationOverview, PayrollDashboardData, PayslipRecord } from '../../../../models/HR_Models/payroll-dashboard.model';
 import { PayrollService } from '../../../../core/services/Onboarding-Hr/payroll.service';
 import { SnackbarService } from 'src/app/shared/snackbar.service';
-
+import { PersonalInformationService } from 'src/app/core/services/Onboarding-Hr/personal-information.service';
+import { UserProfileService } from 'src/app/core/services/Onboarding-Hr/user-profile.service';
 @Component({
   selector: 'app-employee-hr-payroll',
   standalone: true,
@@ -19,7 +20,7 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
   dashboardData: PayrollDashboardData | null = null;
   rawDashboardResponse: any = null;
   payslips: PayslipRecord[] = [];
-
+  actualEmployeeId = 1;
   isDashboardLoading = false;
   dashboardLoadError = '';
   isUsingPreviewData = false;
@@ -31,7 +32,9 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly payrollService: PayrollService,
-    private readonly snackbarService: SnackbarService
+    private readonly snackbarService: SnackbarService,
+    private personalInformationService: PersonalInformationService,
+    private userProfileService : UserProfileService
   ) {}
 
   ngOnInit(): void {
@@ -68,7 +71,6 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
               accountNumber: '',
               ifsc: '',
               panNumber: '',
-              uan: '',
             },
             taxInvestmentSummary: {
               taxRegime: 'NEW',
@@ -80,6 +82,9 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
           };
           this.dashboardLoadError = '';
           this.snackbarService.show('Payroll API failed. Showing preview data.');
+
+          this.statutoryBankDetailsData();
+
           return EMPTY;
         }),
         finalize(() => {
@@ -97,14 +102,13 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
             nextPayday: new Date().toISOString(),
           },
           payslips: [],
-          statutoryBankDetails: {
+          statutoryAndBankDetails: {
             bankName: '',
             accountNumber: '',
             ifsc: '',
             panNumber: '',
-            uan: '',
           },
-          taxSummary: {
+            taxInvestmentSummary: {
             taxRegime: 'NEW',
             declaredInvestments: 0,
             estimatedTdsPerMonth: 0,
@@ -119,9 +123,53 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
         console.log('PAYSLIP COUNT:', normalizedResponse.payslips?.length);
 
         this.dashboardData = normalizedResponse;
+
+        this.statutoryBankDetailsData();
       });
   }
 
+
+statutoryBankDetailsData(): void {
+  if (!this.dashboardData) return;
+
+  this.dashboardData.statutoryAndBankDetails ??= {
+    bankName: '',
+    accountNumber: '',
+    ifsc: '',
+    panNumber: '',
+  };
+
+  const target = this.dashboardData.statutoryAndBankDetails;
+
+  const bank$ = this.userProfileService.getMyBank().pipe(
+    takeUntil(this.destroy$),
+    catchError(() => {
+      console.log('Unable to get the bank details');
+      return of(null);
+    })
+  );
+
+  const pan$ = this.personalInformationService.getPanNumber(this.actualEmployeeId).pipe(
+    takeUntil(this.destroy$),
+    catchError((err) => {
+  console.error('Unable to get PAN Number — status:', err?.status);
+  return of(null);
+})
+  );
+
+  forkJoin({ bank: bank$, pan: pan$ })
+    .subscribe(({ bank, pan }) => {
+
+      if (bank?.salaryBank) {
+        target.bankName      = bank.salaryBank.bankName ?? '';
+        target.accountNumber = bank.salaryBank.accountNumber ?? '';
+        target.ifsc          = bank.salaryBank.ifscCode ?? '';
+      }
+      if (pan) {
+        target.panNumber = pan;
+      }
+    });
+}
   togglePrivacyMode(): void {
     this.isPrivacyModeEnabled = !this.isPrivacyModeEnabled;
   }
