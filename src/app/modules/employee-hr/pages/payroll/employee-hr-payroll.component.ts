@@ -7,6 +7,7 @@ import { PayrollService } from '../../../../core/services/Onboarding-Hr/payroll.
 import { SnackbarService } from 'src/app/shared/snackbar.service';
 import { PersonalInformationService } from 'src/app/core/services/Onboarding-Hr/personal-information.service';
 import { UserProfileService } from 'src/app/core/services/Onboarding-Hr/user-profile.service';
+import { AuthService } from 'src/app/core/services/authservice/auth.service';
 @Component({
   selector: 'app-employee-hr-payroll',
   standalone: true,
@@ -20,7 +21,7 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
   dashboardData: PayrollDashboardData | null = null;
   rawDashboardResponse: any = null;
   payslips: PayslipRecord[] = [];
-  actualEmployeeId = 1;
+  actualEmployeeId : string | null = null;
   isDashboardLoading = false;
   dashboardLoadError = '';
   isUsingPreviewData = false;
@@ -34,11 +35,15 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
     private readonly payrollService: PayrollService,
     private readonly snackbarService: SnackbarService,
     private personalInformationService: PersonalInformationService,
-    private userProfileService : UserProfileService
-  ) {}
+    private userProfileService : UserProfileService,
+    private authService : AuthService
+  ) {
+      this.actualEmployeeId = this.authService.getId()??null;
+  }
 
   ngOnInit(): void {
     this.loadPayrollDashboard();
+    
   }
 
   ngOnDestroy(): void {
@@ -128,7 +133,6 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
       });
   }
 
-
 statutoryBankDetailsData(): void {
   if (!this.dashboardData) return;
 
@@ -149,7 +153,7 @@ statutoryBankDetailsData(): void {
     })
   );
 
-  const pan$ = this.personalInformationService.getPanNumber(this.actualEmployeeId).pipe(
+  const pan$ = this.personalInformationService.getPanNumber(Number(this.actualEmployeeId)).pipe(
     takeUntil(this.destroy$),
     catchError((err) => {
   console.error('Unable to get PAN Number — status:', err?.status);

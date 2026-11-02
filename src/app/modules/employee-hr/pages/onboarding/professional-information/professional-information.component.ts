@@ -5,6 +5,7 @@ import { FormArray, FormGroup, ReactiveFormsModule, Validators, FormBuilder } fr
 import { Subscription, Observable } from 'rxjs';
 import { ProfessionalInformationService} from 'src/app/core/services/Onboarding-Hr/professional-information.service';
 import { WorkExperienceRequest,WorkExperienceResponse,EmployeeEducationRequest,EmployeeEducationResponse } from 'src/app/models/HR_Models/professional-information.model';
+import { AuthService } from 'src/app/core/services/authservice/auth.service';
 @Component({
   selector: 'app-professional-information',
   standalone: true,
@@ -28,7 +29,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     profilePhoto: ''
   };
 
-  actualEmployeeId: number = 1; 
+  actualEmployeeId: string | null = null; 
 
   isHoveringProfile: boolean = false;
   isHoveringSignature: boolean = false;
@@ -46,7 +47,10 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private professionalService: ProfessionalInformationService,
-  ) {}
+    private authService : AuthService
+  ) {
+    this.actualEmployeeId = this.authService.getId()??null;
+  }
 
   ngOnInit(): void {
     this.initializeForm();
@@ -158,7 +162,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   }
 
   loadPhotoFromBackend(): void {
-  const sub = this.professionalService.getPhoto(this.actualEmployeeId).subscribe({
+  const sub = this.professionalService.getPhoto(Number(this.actualEmployeeId)).subscribe({
     next: (blob) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -176,7 +180,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   }
 
   loadSignatureFromBackend(): void {
-  const sub = this.professionalService.getSignature(this.actualEmployeeId).subscribe({
+  const sub = this.professionalService.getSignature(Number(this.actualEmployeeId)).subscribe({
     next: (blob) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -197,7 +201,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     
     // Load work experiences
-    const expSub = this.professionalService.getAllWorkExperiences(this.actualEmployeeId).subscribe({
+    const expSub = this.professionalService.getAllWorkExperiences(Number(this.actualEmployeeId)).subscribe({
       next: (experiences) => {
         this.existingWorkExperiences = experiences;
         
@@ -229,7 +233,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     this.subscriptions.add(expSub);
 
     // Load education
-    const eduSub = this.professionalService.getEmployeeEducation(this.actualEmployeeId).subscribe({
+    const eduSub = this.professionalService.getEmployeeEducation(Number(this.actualEmployeeId)).subscribe({
       next: (education) => {
         this.existingEducation = education;
         if (education) {
@@ -238,7 +242,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
       },
     });
     this.subscriptions.add(eduSub);
-    const cardSub = this.professionalService.getEmployeeCard(this.actualEmployeeId).subscribe({
+    const cardSub = this.professionalService.getEmployeeCard(Number(this.actualEmployeeId)).subscribe({
       next: (card) => {
         this.hasPhoto = card.photo || false;
         this.hasSignature = card.signature || false;
@@ -364,7 +368,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
       const monthsValue = expGroup.get('noOfMonths')?.value;
       
       const request: WorkExperienceRequest = {
-        employeeId: this.actualEmployeeId,
+        employeeId: Number(this.actualEmployeeId),
         fresher: false,
         previousCompany: exp.previousCompany,
         previousDesignation: exp.previousDesignation,
@@ -412,7 +416,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     }
 
     const request: EmployeeEducationRequest = {
-      employeeId: this.actualEmployeeId,
+      employeeId: Number(this.actualEmployeeId),
       college: educationData.college,
       degree: educationData.degree,
       field: educationData.field,
@@ -424,7 +428,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     
     if (this.existingEducation) {
       request$ = this.professionalService.updateEmployeeEducation(
-        this.actualEmployeeId, 
+        Number(this.actualEmployeeId), 
         request
       );
     } else {
@@ -538,7 +542,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     
     this.isSaving = true;
     
-    const sub = this.professionalService.uploadPhoto(this.actualEmployeeId, file).subscribe({
+    const sub = this.professionalService.uploadPhoto(Number(this.actualEmployeeId), file).subscribe({
       next: (response) => {
         this.hasPhoto = response.photo || false;
         this.loadPhotoFromBackend(); // ✅ Load from backend instead of local
@@ -570,7 +574,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
     
     this.isSaving = true;
     
-    const sub = this.professionalService.uploadSignature(this.actualEmployeeId, file).subscribe({
+    const sub = this.professionalService.uploadSignature(Number(this.actualEmployeeId), file).subscribe({
       next: (response) => {
         this.hasSignature = response.signature || false;
         this.loadSignatureFromBackend(); // ✅ Load from backend instead of local
@@ -590,7 +594,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   
   this.isDeleting = true;
   
-  const sub = this.professionalService.deleteEmployeeCardPhoto(this.actualEmployeeId).subscribe({
+  const sub = this.professionalService.deleteEmployeeCardPhoto(Number(this.actualEmployeeId)).subscribe({
     next: (response) => {
       this.hasPhoto = false;
       this.employeeData.profilePhoto = '';
@@ -610,7 +614,7 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   
   this.isDeleting = true;
   
-  const sub = this.professionalService.deleteEmployeeCardSignature(this.actualEmployeeId).subscribe({
+  const sub = this.professionalService.deleteEmployeeCardSignature(Number(this.actualEmployeeId)).subscribe({
     next: (response) => {
       this.hasSignature = false;
       this.employeeData.signature = '';

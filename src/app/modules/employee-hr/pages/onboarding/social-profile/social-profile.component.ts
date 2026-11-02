@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { WorkExperienceResponse } from 'src/app/models/HR_Models/professional-information.model';
 import { HobbiesRequest } from 'src/app/models/HR_Models/social-profile.model';
 import { SocialProfileRequest } from 'src/app/models/HR_Models/social-profile.model';
+import { AuthService } from 'src/app/core/services/authservice/auth.service';
 @Component({
   selector: 'app-social-profile',
   standalone: true,
@@ -31,7 +32,7 @@ export class SocialProfileComponent implements OnInit
   experiences : WorkExperienceResponse[]=[];
   existingWorkExperiences : WorkExperienceResponse[]=[];
   private subscriptions : Subscription = new Subscription();
-  actualEmployeeId = 1;
+  actualEmployeeId : string | null = null;
   employeeData : {
     profile? : string,
     signature? : string,
@@ -52,8 +53,11 @@ export class SocialProfileComponent implements OnInit
     private fb : FormBuilder,
     private professionalService : ProfessionalInformationService,
     private basicInformationService : BasicInformationService,
-    private socialProfileService : SocialProfileService
-  ){}
+    private socialProfileService : SocialProfileService,
+    private authService : AuthService
+  ){
+    this.actualEmployeeId = this.authService.getId()?? null;
+  }
   ngOnInit():void{
     this.intialiseForm();
     this.LoadData();
@@ -128,7 +132,7 @@ export class SocialProfileComponent implements OnInit
   removeProfilePhoto(): void {
       if (!confirm('Are you sure you want to remove your profile photo?')) return;
       this.isDeleting = true;
-      const sub = this.professionalService.deleteEmployeeCardPhoto(this.actualEmployeeId).subscribe({
+      const sub = this.professionalService.deleteEmployeeCardPhoto(Number(this.actualEmployeeId)).subscribe({
       next: () => {
           this.hasPhoto = false;
           this.employeeData.profile = '';
@@ -158,7 +162,7 @@ export class SocialProfileComponent implements OnInit
     
     this.isSaving = true;
     
-    const sub = this.professionalService.uploadPhoto(this.actualEmployeeId, file).subscribe({
+    const sub = this.professionalService.uploadPhoto(Number(this.actualEmployeeId), file).subscribe({
       next: (response) => {
         this.hasPhoto = response.photo || false;
         this.isSaving = false;
@@ -180,7 +184,7 @@ export class SocialProfileComponent implements OnInit
   removeSignature(): void {
     if (!confirm('Are you sure you want to remove your signature?')) return;
     this.isDeleting = true;
-    const sub = this.professionalService.deleteEmployeeCardSignature(this.actualEmployeeId).subscribe({
+    const sub = this.professionalService.deleteEmployeeCardSignature(Number(this.actualEmployeeId)).subscribe({
     next: (response) => {
         this.hasSignature = false;
         this.employeeData.signature = '';
@@ -216,7 +220,7 @@ export class SocialProfileComponent implements OnInit
     
     this.isSaving = true;
     
-    const sub = this.professionalService.uploadSignature(this.actualEmployeeId, file).subscribe({
+    const sub = this.professionalService.uploadSignature(Number(this.actualEmployeeId), file).subscribe({
       next: (response) => {
         this.hasSignature = response.signature || false;
         this.isSaving = false;
@@ -275,7 +279,7 @@ export class SocialProfileComponent implements OnInit
   loadAbout(){
       this.isLoading = true;
       this.subscriptions.add(
-        this.socialProfileService.getAbout(this.actualEmployeeId).subscribe({
+        this.socialProfileService.getAbout(Number(this.actualEmployeeId)).subscribe({
           next : (data)=>{
             this.socialprofileForm.patchValue({
               about : data.about || ''
@@ -296,7 +300,7 @@ export class SocialProfileComponent implements OnInit
   loadHobbies() {
   this.isLoading = true;
   this.subscriptions.add(
-    this.socialProfileService.getHobbies(this.actualEmployeeId).subscribe({
+    this.socialProfileService.getHobbies(Number(this.actualEmployeeId)).subscribe({
       next: (data) => {
         const hobbiesArray = this.socialprofileForm.get('hobbies') as FormArray;
         
@@ -350,7 +354,7 @@ export class SocialProfileComponent implements OnInit
   loadEducation(){
       this.isLoading = true;
       this.subscriptions.add(
-        this.professionalService.getEmployeeEducation(this.actualEmployeeId).subscribe({
+        this.professionalService.getEmployeeEducation(Number(this.actualEmployeeId)).subscribe({
           next : (data) =>{
              this.Education.patchValue({
               college : data.college || '',
@@ -371,7 +375,7 @@ export class SocialProfileComponent implements OnInit
   loadWorkExperience() {
     this.isLoading = true;
     this.subscriptions.add(
-      this.professionalService.getAllWorkExperiences(this.actualEmployeeId).subscribe({
+      this.professionalService.getAllWorkExperiences(Number(this.actualEmployeeId)).subscribe({
         next: (experiences: WorkExperienceResponse[]) => {
           this.experiences = experiences;
           this.existingWorkExperiences = experiences;
@@ -572,7 +576,7 @@ export class SocialProfileComponent implements OnInit
 
   newHobbies.forEach((hobby: any) => {
     const request: HobbiesRequest = {
-      userId: this.actualEmployeeId,
+      userId: Number(this.actualEmployeeId),
       hobby: hobby.name.trim()
     };
 
@@ -613,7 +617,7 @@ export class SocialProfileComponent implements OnInit
   }
 
   const request: SocialProfileRequest = {
-    userId: this.actualEmployeeId,
+    userId: Number(this.actualEmployeeId),
     about: aboutValue
   };
 
