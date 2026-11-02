@@ -29,7 +29,6 @@ export interface StatutoryBankDetails {
   accountNumber: string;
   ifsc: string;
   panNumber: string;
-  uan: string;
 }
 
 export interface InvestmentBreakupItem {

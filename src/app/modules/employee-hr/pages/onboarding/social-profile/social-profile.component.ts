@@ -17,7 +17,7 @@ import { SocialProfileRequest } from 'src/app/models/HR_Models/social-profile.mo
   templateUrl: './social-profile.component.html',
   styleUrls: ['./social-profile.component.scss']
 })
-export class SocialProfileComponent implements OnInit, OnDestroy
+export class SocialProfileComponent implements OnInit
 {
   aboutId: number | null = null;
   socialprofileForm !: FormGroup;

@@ -91,6 +91,7 @@
                   </td>
                   <td>
                     <button
+                     *ngIf="slip.status === 'PROCESSED'"
                       type="button"
                       class="download-btn"
                       (click)="downloadPdf(slip.id, slip)"
@@ -150,10 +151,6 @@
           <div>
             <dt>PAN Number</dt>
             <dd>{{ dashboard.statutoryAndBankDetails?.panNumber || 'Not available' }}</dd>
-          </div>
-          <div>
-            <dt>UAN</dt>
-            <dd>{{ dashboard.statutoryAndBankDetails?.uan || 'Not available' }}</dd>
           </div>
         </dl>
       </section>

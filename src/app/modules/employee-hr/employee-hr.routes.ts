@@ -14,8 +14,6 @@ import { DocumentsComponent } from './pages/onboarding/documents/documents.compo
 import { FamilyInfoComponent } from './pages/onboarding/family-info/family-info.component';
 import { animation } from '@angular/animations';
 import { ProfileDetailsComponent } from './pages/profile-details/profile-details.component';
-
-import { EmployeeOtherDetailsComponent } from './pages/onboarding/employee-other-details/employee-other-details.component';
 export const EMPLOYEE_HR_ROUTES: Routes = [
   {
     path: '',
@@ -60,11 +58,6 @@ export const EMPLOYEE_HR_ROUTES: Routes = [
         path: 'basic-information',
         component: BasicInformationComponent,
         data: { animation: 'basic-information' },
-      },
-       {
-        path: 'employee-other-details',
-        component: EmployeeOtherDetailsComponent,
-        data: { animation: 'employee-other-details' },
       },
 
       {
