@@ -1048,167 +1048,7 @@
       #0e1014 100%
     );
 }
-/* ========================================================================= */
-/* GALLERY PARTICIPANT MAXIMIZE                                             */
-/* ========================================================================= */
 
-/*
- * Normal gallery participant tile.
- * Cursor shows that the tile is clickable.
- */
-.gallery-participants .participant-placeholder {
-  cursor: pointer;
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-
-/*
- * Small hover effect before selecting a participant.
- */
-.gallery-participants
-  .participant-placeholder:hover {
-  border-color: rgba(129, 140, 248, 0.65);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-
-/*
- * Selected participant becomes the main/maximized profile.
- */
-.gallery-participants
-  .gallery-tile.gallery-participant-selected {
-
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
-
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-
-  border-radius: 16px;
-
-  cursor: default;
-
-  z-index: 10;
-
-  transform: none;
-
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.55);
-}
-
-
-/*
- * Make the selected avatar much larger.
- */
-.gallery-participant-selected
-  .gallery-placeholder-avatar {
-
-  width: 150px;
-  height: 150px;
-
-  font-size: 42px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-/*
- * Make the selected participant name more visible.
- */
-.gallery-participant-selected
-  .gallery-name-tag {
-
-  left: 20px;
-  bottom: 20px;
-
-  padding: 8px 14px;
-
-  font-size: 15px;
-
-  border-radius: 9px;
-}
-
-
-/*
- * Hide all unselected participant tiles.
- */
-.gallery-participant-hidden {
-  display: none !important;
-}
-
-
-/*
- * Hide YOUR tile when another participant
- * is maximized.
- */
-.your-gallery-tile.gallery-participant-hidden {
-  display: none !important;
-}
-
-
-/*
- * Restore / close button shown only on the
- * maximized participant.
- */
-.gallery-restore-button {
-
-  position: absolute;
-
-  top: 16px;
-  right: 16px;
-
-  width: 42px;
-  height: 42px;
-
-  border: 1px solid rgba(255, 255, 255, 0.18);
-
-  border-radius: 50%;
-
-  background: rgba(0, 0, 0, 0.65);
-
-  color: #ffffff;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  cursor: pointer;
-
-  z-index: 20;
-
-  backdrop-filter: blur(8px);
-
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
-}
-
-
-.gallery-restore-button:hover {
-
-  background: rgba(0, 0, 0, 0.85);
-
-  transform: scale(1.05);
-
-}
-
-
-.gallery-restore-button mat-icon {
-
-  width: 22px;
-  height: 22px;
-
-  font-size: 22px;
-
-}
 
 /* ========================================================================= */
 /* SCREEN SHARE                                                             */
@@ -1651,153 +1491,58 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* ========================================================================= */
-/* PARTICIPANTS                                                             */
-/* ========================================================================= */
 
-.participant-section {
-  padding: 14px 16px;
+/* ------------------------------------------------------------------------- */
+/* ADD PARTICIPANTS - STAGE 3 ONLY                                          */
+/* ------------------------------------------------------------------------- */
+
+.add-participants-section {
+  padding: 14px 16px 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.participant-section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  margin-bottom: 12px;
-
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.participant-status-dot {
-  width: 8px;
-  height: 8px;
-
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.active-dot {
-  background: #22c55e;
-  box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
-}
-
-.inactive-dot {
-  background: #64748b;
-}
-
-.participant-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 54px;
-  padding: 7px 4px;
-  border-radius: 8px;
   box-sizing: border-box;
 }
 
-.participant-item:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
+.add-participants-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
 
-.participant-avatar {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-}
+  gap: 8px;
 
-.participant-details {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
+  border: 1px solid rgba(99, 102, 241, 0.55);
+  border-radius: 10px;
 
-.participant-name {
-  color: #e2e8f0;
-  font-size: 12px;
+  background: rgba(16, 9, 147, 0.12);
+  color: #ebebef7e;
+
+  font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-.participant-email {
-  font-size: 13px;
-  color: #94a3b8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.inactive-avatar {
-  background: #272a31;
-  color: #94a3b8;
-}
-
-.inactive-avatar mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-.inactive-dot {
-  background: #64748b;
-}
-
-.empty-participants {
-  padding: 24px 16px;
-  text-align: center;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.you-label {
-  color: #94a3b8;
-  font-size: 12px;
-  margin-left: 3px;
-}
-
-
-.participant-mic-btn {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  padding: 0;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: #94a3b8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
 }
 
-.participant-mic-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
+.add-participants-btn:hover {
+  background: rgba(15, 17, 188, 0.2);
+  border-color: rgba(129, 140, 248, 0.75);
 }
 
-.participant-mic-muted {
-  color: #ef4444;
+.add-participants-btn:active {
+  transform: scale(0.99);
 }
 
-.participant-mic-btn mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+.add-participants-btn mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: #a5b4fc;
 }
 
 
@@ -1808,44 +1553,62 @@
 .add-participants-panel {
   margin-top: 12px;
   padding: 16px;
+
   background: #181b21;
+
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
+
   box-sizing: border-box;
+
   box-shadow:
     0 10px 25px rgba(0, 0, 0, 0.22);
 }
 
 .add-participants-title {
   margin: 0;
+
   color: #0b064a76;
+
   font-size: 16px;
   font-weight: 600;
+
   line-height: 1.4;
 }
 
 .add-participants-subtitle {
   display: block;
+
   margin-top: 6px;
+
   color: #7f8da3;
+
   font-size: 12px;
   line-height: 1.5;
 }
 
 
+/* ========================================================================= */
+/* PARTICIPANT SEARCH INPUT                                                  */
+/* ========================================================================= */
 
 .add-participant-input-wrapper {
   position: relative;
+
   display: flex;
   align-items: center;
+
   width: 100%;
+
   margin-top: 14px;
+
   box-sizing: border-box;
 }
 
 .add-participant-input-icon {
   position: absolute;
   left: 12px;
+
   width: 18px;
   height: 18px;
 
@@ -2063,50 +1826,7 @@
   align-items: center;
   gap: 10px;
 }
-.kick-user-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
 
-  margin-left: 6px;
-
-  padding: 6px 9px;
-
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  border-radius: 7px;
-
-  background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
-
-  font-size: 11px;
-  font-weight: 600;
-
-  cursor: pointer;
-
-  white-space: nowrap;
-
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.kick-user-btn mat-icon {
-  font-size: 17px;
-  width: 17px;
-  height: 17px;
-}
-
-.kick-user-btn:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(239, 68, 68, 0.55);
-}
-
-.kick-user-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .person-muted {
   color: #ef4444;
 }
@@ -2270,6 +1990,13 @@
     min-width: 0;
   }
 
+  .add-participants-panel {
+    padding: 14px;
+  }
+
+  .add-participants-actions {
+    gap: 7px;
+  }
 
 }
 
@@ -2277,6 +2004,19 @@
 
   .meeting-video-stage.gallery-mode {
     grid-template-columns: 1fr;
+  }
+
+  .add-participants-btn {
+    min-height: 44px;
+  }
+
+  .add-participants-actions {
+    justify-content: stretch;
+  }
+
+  .btn-add-cancel,
+  .btn-add-participant {
+    flex: 1;
   }
 
 }

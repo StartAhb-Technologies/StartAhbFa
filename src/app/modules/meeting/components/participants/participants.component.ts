@@ -44,11 +44,11 @@ export class ParticipantsComponent implements OnInit, OnDestroy {
 
   private loadParticipants(): void {
     this.meetingService.getParticipants(this.meetingId).subscribe({
-      next:(response: any)=> {
-        this.participants =  response?.joined || [];
+      next: (response: any) => {
+        this.participants = Array.isArray(response) ? response : (response?.joined || []);
       },
       error: (err) => {
-        console.error('Error loading participants:', err)
+        console.error('Error loading participants:', err);
       }
     });
   }
