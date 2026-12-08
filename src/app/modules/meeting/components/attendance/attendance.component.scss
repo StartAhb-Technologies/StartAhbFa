@@ -1,0 +1,521 @@
+.attendance-container {
+  padding: 40px;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: #f8f9fc;
+}
+
+/* ================= HEADER ================= */
+
+.attendance-header {
+  margin-bottom: 30px;
+
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: #222;
+  }
+
+  p {
+    margin-top: 8px;
+    color: #777;
+    font-size: 15px;
+  }
+}
+
+
+/* ================= MEETING LIST ================= */
+
+.meetings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+.meeting-card {
+  display: flex;
+  align-items: center;
+
+  padding: 22px 24px;
+
+  background: white;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 14px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+
+    border-color: #1976d2;
+
+    box-shadow:
+      0 8px 25px rgba(0, 0, 0, 0.08);
+  }
+}
+
+
+/* MEETING ICON */
+
+.meeting-icon {
+  width: 50px;
+  height: 50px;
+
+  border-radius: 12px;
+
+  background: #e8f1ff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-right: 18px;
+
+  mat-icon {
+    color: #1976d2;
+  }
+}
+
+
+/* DETAILS */
+
+.meeting-details {
+  flex: 1;
+
+  h2 {
+    margin: 0 0 7px;
+
+    font-size: 18px;
+
+    color: #222;
+  }
+
+  p {
+    margin: 4px 0;
+
+    font-size: 14px;
+  }
+
+  .meeting-host {
+    color: #555;
+  }
+
+  .meeting-time {
+    color: #888;
+  }
+}
+
+
+/* ATTENDANCE COUNTS */
+
+.meeting-attendance {
+  display: flex;
+  gap: 25px;
+
+  margin-right: 25px;
+}
+
+
+.attendance-count,
+.attendance-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-width: 65px;
+
+  strong {
+    font-size: 20px;
+    color: #222;
+  }
+
+  span {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #777;
+  }
+}
+
+
+.attendance-count strong {
+  color: #1976d2;
+}
+
+
+/* ARROW */
+
+.arrow-icon {
+  color: #999;
+}
+
+
+/* ================= NO MEETINGS ================= */
+
+.no-meetings {
+  background: white;
+
+  border-radius: 14px;
+
+  padding: 60px;
+
+  text-align: center;
+
+  color: #888;
+
+  mat-icon {
+    font-size: 45px;
+    width: 45px;
+    height: 45px;
+  }
+
+  h3 {
+    margin: 15px 0 5px;
+    color: #444;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+
+/* ================= BACK BUTTON ================= */
+
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  border: none;
+
+  background: transparent;
+
+  color: #1976d2;
+
+  font-size: 15px;
+
+  cursor: pointer;
+
+  margin-bottom: 20px;
+
+  &:hover {
+    color: #125ca1;
+  }
+}
+
+
+/* ================= SELECTED MEETING ================= */
+
+.selected-meeting-card {
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 25px;
+
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.06);
+}
+
+
+.selected-meeting-title {
+  display: flex;
+  align-items: center;
+
+  margin-bottom: 25px;
+}
+
+
+.large-meeting-icon {
+  width: 58px;
+  height: 58px;
+
+  border-radius: 14px;
+
+  background: #e8f1ff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-right: 18px;
+
+  mat-icon {
+    color: #1976d2;
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+
+.selected-meeting-title {
+
+  h2 {
+    margin: 0 0 5px;
+
+    font-size: 22px;
+  }
+
+  p {
+    margin: 0 0 4px;
+
+    color: #555;
+  }
+
+  span {
+    color: #888;
+
+    font-size: 14px;
+  }
+}
+
+
+/* ================= SUMMARY ================= */
+
+.attendance-summary {
+  display: flex;
+  gap: 18px;
+}
+
+
+.summary-card {
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 18px;
+
+  background: #f7f9fc;
+
+  border-radius: 12px;
+
+  mat-icon {
+    color: #1976d2;
+  }
+
+  strong {
+    display: block;
+
+    font-size: 25px;
+
+    color: #222;
+  }
+
+  span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #777;
+
+    font-size: 13px;
+  }
+}
+
+
+.summary-card.joined {
+
+  mat-icon {
+    color: #22a06b;
+  }
+
+  strong {
+    color: #22a06b;
+  }
+}
+
+
+/* ================= PARTICIPANTS ================= */
+
+.participants-section {
+  margin-top: 25px;
+
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 25px;
+}
+
+
+.participants-header {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 20px;
+
+  h2 {
+    margin: 0;
+
+    font-size: 20px;
+  }
+
+  p {
+    margin: 5px 0 0;
+
+    color: #888;
+
+    font-size: 13px;
+  }
+}
+
+
+.participant-count {
+  padding: 7px 14px;
+
+  border-radius: 20px;
+
+  background: #e8f1ff;
+
+  color: #1976d2;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+/* PARTICIPANT ROW */
+
+.participant-row {
+  display: flex;
+
+  align-items: center;
+
+  padding: 17px 5px;
+
+  border-bottom: 1px solid #eee;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+
+/* AVATAR */
+
+.participant-avatar {
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+
+  background: #673ab7;
+
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  margin-right: 15px;
+}
+
+
+/* INFO */
+
+.participant-info {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    color: #333;
+  }
+
+  span {
+    margin-top: 4px;
+
+    color: #999;
+
+    font-size: 13px;
+  }
+}
+
+
+/* TIME */
+
+.participant-time {
+  min-width: 100px;
+
+  display: flex;
+  flex-direction: column;
+
+  .label {
+    font-size: 11px;
+
+    color: #999;
+
+    margin-bottom: 4px;
+  }
+
+  strong {
+    font-size: 13px;
+
+    color: #444;
+  }
+}
+
+
+/* DURATION */
+
+.participant-duration {
+  min-width: 100px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  color: #555;
+
+  font-size: 13px;
+
+  mat-icon {
+    font-size: 18px;
+
+    width: 18px;
+    height: 18px;
+
+    color: #1976d2;
+  }
+}
+
+
+/* NO PARTICIPANTS */
+
+.no-participants {
+  padding: 40px;
+
+  text-align: center;
+
+  color: #888;
+
+  mat-icon {
+    font-size: 40px;
+
+    width: 40px;
+    height: 40px;
+  }
+}

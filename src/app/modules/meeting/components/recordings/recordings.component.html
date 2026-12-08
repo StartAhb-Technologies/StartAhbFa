@@ -1,0 +1,215 @@
+<div class="recordings-page">
+
+  <!-- HEADER -->
+  <div class="recordings-header">
+    <div>
+      <h1>Recordings</h1>
+      <p>View and manage your meeting recordings</p>
+    </div>
+  </div>
+
+  <!-- RECORDING TABS -->
+  <div class="recording-tabs">
+    <button type="button" class="recording-tab" [class.active]="activeTab === 'all'" (click)="activeTab = 'all'">
+      <mat-icon>play_circle</mat-icon>
+      <span>All Recordings</span>
+    </button>
+
+    <button type="button" class="recording-tab" [class.active]="activeTab === 'saved'" (click)="activeTab = 'saved'">
+      <mat-icon>bookmark</mat-icon>
+      <span>Saved Recordings</span>
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" *ngIf="loading">
+    <mat-icon>sync</mat-icon>
+    <span>Loading recordings...</span>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-state" *ngIf="!loading && errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- EMPTY -->
+  <div class="empty-state" *ngIf="!loading && !errorMessage && visibleRecordings.length === 0">
+    <mat-icon>{{ activeTab === 'saved' ? 'bookmark_border' : 'videocam_off' }}</mat-icon>
+    <h3>{{ activeTab === 'saved' ? 'No saved recordings' : 'No recordings yet' }}</h3>
+    <p>{{ activeTab === 'saved' ? 'Recordings you save will appear here.' : 'Your recorded meetings will appear here.' }}</p>
+  </div>
+
+  <!-- RECORDINGS GRID -->
+  <div class="recordings-grid" *ngIf="!loading && visibleRecordings.length > 0">
+    <div class="recording-card" *ngFor="let recording of visibleRecordings">
+
+      <!-- VIDEO THUMBNAIL -->
+      <div class="recording-preview" (click)="watchRecording(recording)">
+        <video
+          class="recording-thumbnail"
+          [src]="thumbnailUrls[recording.id]"
+          muted
+          playsinline
+          preload="metadata"
+          (loadedmetadata)="prepareThumbnail($event)"
+          (seeked)="finishThumbnail($event)">
+        </video>
+
+        <div class="thumbnail-overlay"></div>
+
+        <!-- PLAY BUTTON -->
+        <button
+          type="button"
+          class="preview-play-btn"
+          (click)="watchRecording(recording); $event.stopPropagation()">
+          <mat-icon>play_arrow</mat-icon>
+        </button>
+
+        <!-- DURATION -->
+        <div class="duration-badge" *ngIf="getDuration(recording) !== '--:--'">
+          {{ getDuration(recording) }}
+        </div>
+      </div>
+
+      <!-- CARD CONTENT -->
+      <div class="recording-content">
+
+        <!-- TITLE -->
+        <div class="recording-title">
+          <mat-icon>videocam</mat-icon>
+          <span [title]="getRecordingTitle(recording)">{{ getRecordingTitle(recording) }}</span>
+        </div>
+
+        <!-- MEETING ID -->
+        <div class="info-row">
+          <mat-icon>meeting_room</mat-icon>
+          <div class="info-text">
+            <span class="info-label">MEETING ID</span>
+            <span class="info-value" [title]="recording.meetingId">{{ recording.meetingId }}</span>
+          </div>
+        </div>
+
+        <!-- RECORDED -->
+        <div class="info-row">
+          <mat-icon>calendar_today</mat-icon>
+          <div class="info-text">
+            <span class="info-label">RECORDED</span>
+            <span class="info-value">
+              {{ getRecordedDate(recording) }}, {{ getRecordedTime(recording) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- SIZE -->
+        <div class="info-row">
+          <mat-icon>storage</mat-icon>
+          <div class="info-text">
+            <span class="info-label">SIZE</span>
+            <span class="info-value">{{ getFileSize(recording) }}</span>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="recording-actions">
+          <button type="button" class="action-btn watch-btn" (click)="watchRecording(recording)">
+            <mat-icon>play_arrow</mat-icon>
+            <span>Watch</span>
+          </button>
+
+          <button type="button" class="action-btn save-btn" [class.saved]="isSaved(recording)" (click)="toggleSave(recording)">
+            <mat-icon>{{ isSaved(recording) ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+            <span>{{ isSaved(recording) ? 'Saved' : 'Save' }}</span>
+          </button>
+
+          <button type="button" class="action-btn delete-btn" (click)="deleteRecording(recording)">
+            <mat-icon>delete</mat-icon>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================== -->
+<!-- VIDEO MODAL -->
+<!-- ===================================================== -->
+<div class="video-modal-backdrop" *ngIf="selectedRecording" (click)="closeVideo()">
+  <div class="video-modal" (click)="$event.stopPropagation()">
+
+    <!-- MODAL HEADER -->
+    <div class="video-modal-header">
+      <div>
+        <h2>{{ getRecordingTitle(selectedRecording) }}</h2>
+        <p>{{ getRecordedDate(selectedRecording) }}, {{ getRecordedTime(selectedRecording) }}</p>
+      </div>
+
+      <button type="button" class="close-video-btn" (click)="closeVideo()" aria-label="Close video">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <!-- VIDEO PLAYER -->
+    <div class="video-player-container">
+      <div class="video-loading" *ngIf="videoLoading">
+        <mat-icon>sync</mat-icon>
+        <span>Loading recording...</span>
+      </div>
+
+      <div class="video-error" *ngIf="!videoLoading && videoError">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ videoError }}</p>
+        <button type="button" (click)="closeVideo()">Close</button>
+      </div>
+
+      <video
+        *ngIf="!videoLoading && !videoError && selectedVideoUrl"
+        class="recording-video"
+        [src]="selectedVideoUrl"
+        controls
+        autoplay
+        playsinline
+        preload="metadata">
+      </video>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================== -->
+<!-- DELETE CONFIRMATION POPUP -->
+<!-- ===================================================== -->
+<div class="delete-modal-backdrop" *ngIf="showDeletePopup" (click)="cancelDelete()">
+  <div class="delete-modal" (click)="$event.stopPropagation()">
+
+    <button type="button" class="delete-modal-close" (click)="cancelDelete()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="delete-modal-icon">
+      <mat-icon>delete_outline</mat-icon>
+    </div>
+
+    <h2>Delete Recording?</h2>
+
+    <p class="delete-modal-message">
+      Are you sure you want to delete
+      <strong>"{{ deletePopupTitle }}"</strong>?
+    </p>
+
+    <p class="delete-modal-warning">
+      This recording will be removed from your recordings list.
+    </p>
+
+    <div class="delete-modal-actions">
+      <button type="button" class="delete-cancel-btn" (click)="cancelDelete()">
+        Cancel
+      </button>
+
+      <button type="button" class="delete-confirm-btn" (click)="confirmDelete()">
+        <mat-icon>delete</mat-icon>
+        <span>Delete</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,413 @@
+<div class="meeting-page">
+
+  <div class="meeting-container">
+
+    <!-- Header -->
+
+    <div class="page-header">
+
+      <h1>New Meeting</h1>
+
+      <p>
+        Schedule a new meeting
+      </p>
+
+    </div>
+
+
+    <!-- Form -->
+
+    <form
+      (ngSubmit)="scheduleMeeting()"
+      #meetingForm="ngForm"
+    >
+
+
+      <!-- Meeting Details -->
+
+      <div class="section-title">
+
+        <span class="dot"></span>
+
+        <div>
+
+          <h3>MEETING DETAILS</h3>
+
+          <p>
+            Fill in the details to create a new meeting
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- Title -->
+
+      <div class="form-group">
+
+        <label>
+          Meeting Title *
+        </label>
+
+        <input
+          type="text"
+          name="title"
+          [(ngModel)]="title"
+          placeholder="Enter meeting title"
+          required
+        >
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label>
+            Date *
+          </label>
+
+          <input
+            type="date"
+            name="date"
+            [(ngModel)]="date"
+            required
+          >
+
+        </div>
+
+
+     <!-- Duration -->
+
+      <div class="form-group">
+
+        <label>
+          Duration *
+        </label>
+
+        <select
+          name="duration"
+          [(ngModel)]="duration"
+          (ngModelChange)="calculateEndTime()"
+          required
+        >
+
+          <option [ngValue]="30">
+            30 Minutes
+          </option>
+
+          <option [ngValue]="60">
+            60 Minutes
+          </option>
+
+          <option [ngValue]="90">
+            90 Minutes
+          </option>
+
+          <option [ngValue]="120">
+            120 Minutes
+          </option>
+
+        </select>
+
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+
+        <label>
+          Start Time *
+        </label>
+
+        <input
+          type="time"
+          name="startTime"
+          [(ngModel)]="startTime"
+          required
+
+          (ngModelChange)="calculateEndTime()"
+          required
+        >
+        </div>
+
+        <div class="form-group">
+
+          <label>
+            End Time *
+          </label>
+
+          <input
+            type="time"
+            name="endTime"
+            [(ngModel)]="endTime"
+            readonly
+            required
+          >
+        </div>      
+      </div>
+
+      <!-- Participants -->
+
+      <div class="section-title participant-section">
+
+        <span class="dot"></span>
+
+        <div>
+
+          <h3>ADD PARTICIPANTS</h3>
+
+          <p>
+            Add participants by email
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- Participant Input -->
+
+      <div class="participant-input">
+
+        <input
+          type="email"
+          name="participantInput"
+          [(ngModel)]="participantInput"
+          placeholder="Enter participant email"
+          (keyup.enter)="addParticipant()"
+        >
+
+        <button
+          type="button"
+          class="add-btn"
+          (click)="addParticipant()"
+        >
+          Add
+        </button>
+
+      </div>
+
+
+      <!-- Participant List -->
+
+      <div
+        class="participants-list"
+        *ngIf="participants.length > 0"
+      >
+
+        <div
+          class="participant"
+          *ngFor="
+            let participant of participants;
+            let i = index
+          "
+        >
+
+          <div class="participant-info">
+
+            <div class="avatar">
+              {{ participant.charAt(0).toUpperCase() }}
+            </div>
+
+            <span>
+              {{ participant }}
+            </span>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="remove-btn"
+            (click)="removeParticipant(i)"
+          >
+            ×
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- No Participants -->
+
+      <div
+        class="no-participants"
+        *ngIf="participants.length === 0"
+      >
+
+        No participants added yet
+
+      </div>
+
+
+      <!-- Buttons -->
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancel()"
+        >
+          Cancel
+        </button>
+
+
+        <button
+          type="submit"
+          class="schedule-btn"
+          [disabled]="!meetingForm.valid"
+        >
+
+          Schedule Meeting
+
+        </button>
+
+      </div>
+
+    </form>
+    <!-- =========================================================
+     MEETING CREATED POPUP
+========================================================= -->
+
+<div
+  class="meeting-created-overlay"
+  *ngIf="showMeetingCreatedPopup"
+  (click)="closeMeetingCreatedPopup()"
+>
+  <div
+    class="meeting-created-modal"
+    (click)="$event.stopPropagation()"
+  >
+
+    <!-- CLOSE -->
+    <button
+      type="button"
+      class="meeting-popup-close"
+      (click)="closeMeetingCreatedPopup()"
+      aria-label="Close"
+    >
+      ×
+    </button>
+
+
+    <!-- HEADER -->
+    <div class="meeting-popup-header">
+
+      <h2>Meeting created</h2>
+
+      <p>
+        Your meeting has been scheduled successfully
+      </p>
+
+    </div>
+
+
+    <!-- INVITATION PREVIEW -->
+    <div class="invitation-label">
+      Invitation preview:
+    </div>
+
+    <div class="invitation-preview">
+
+      <!-- HOST MESSAGE -->
+      <div class="invitation-host">
+
+        <strong>
+          {{ createdMeetingHost }}
+        </strong>
+
+        <span>
+          scheduled a meeting:
+        </span>
+
+      </div>
+
+
+      <!-- MEETING TITLE -->
+      <div class="invitation-title">
+        {{ createdMeetingTitle }}
+      </div>
+
+
+      <!-- DATE -->
+      <div class="invitation-date">
+
+        {{ formatCreatedMeetingDate(createdMeetingDate) }}
+
+      </div>
+
+
+      <!-- TIME -->
+      <div class="invitation-time">
+
+        {{ formatCreatedMeetingTime(createdMeetingStartTime) }}
+        –
+        {{ formatCreatedMeetingTime(createdMeetingEndTime) }}
+
+        <span class="timezone">
+          (IST)
+        </span>
+
+      </div>
+
+
+      <!-- MEETING ID -->
+      <div class="invitation-meeting-id">
+
+        <span class="meeting-id-label">
+          Meeting ID
+        </span>
+
+        <div class="meeting-id-row">
+
+          <span class="meeting-id-value">
+            {{ createdMeetingId }}
+          </span>
+
+          <button
+            type="button"
+            class="copy-id-button"
+            (click)="copyMeetingId()"
+          >
+
+            <span *ngIf="!copiedMeetingId">
+              Copy
+            </span>
+
+            <span *ngIf="copiedMeetingId">
+              Copied ✓
+            </span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <div class="meeting-popup-footer">
+
+      <button
+        type="button"
+        class="popup-done-button"
+        (click)="closeMeetingCreatedPopup()"
+      >
+        Done
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+  </div>
+
+</div>

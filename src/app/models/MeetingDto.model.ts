@@ -6,8 +6,14 @@ export interface MeetingDto {
 
   title?: string;
   description?: string;
-
-  // Meeting people
+  date?: string | Date;
+  startTime?: Date | string;
+  endTime?: Date | string;
+  displayDate?: string;
+  displayStartTime?: string;
+  displayEndTime?: string;
+  startDateTime?: Date;
+  endDateTime?: Date;
   hostId?: number;
   hostName?: string;
   hostEmail?: string;
@@ -17,9 +23,6 @@ export interface MeetingDto {
   coHostIds?: number[];
 
   // Schedule
-  date?: string;
-  startTime?: Date | string;
-  endTime?: Date | string;
   duration?: number | string;
 
   // Meeting information
@@ -57,6 +60,14 @@ export interface ParticipantDto {
   joinTime?: Date | string;
 }
 
+export interface UpcomingMeetingsDto {
+  title?: string;
+  date?: string;
+  startTime?: string;
+  endTime?: string;
+  meetingId?: string;
+  hostEmail?: string;
+}
 
 export enum MeetingType {
 
@@ -64,8 +75,6 @@ export enum MeetingType {
 
   SCHEDULED = 'SCHEDULED'
 }
-
-
 export enum MeetingStatus {
 
   PENDING = 'PENDING',
