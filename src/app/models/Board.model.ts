@@ -4,6 +4,8 @@ export interface BoardResponse {
   id: number;
   name: string;
   keyPrefix: string;
+  updatedName : string;
+  updatedKeyPrefix : string;
   spaceId?: number;   // NEW — which space this board belongs to
   createdBy?: number;
   createdAt?: string;
@@ -68,3 +70,14 @@ export interface MoveToSprintRequest {
 export interface UpdateStoryPointsRequest {
   storyPoints: number | null;
 }
+// export interface SprintResponse {
+//   id: number;
+//   name: string;
+//   title?: string;
+// }
+
+// export interface BoardResponse {
+//   id: number;
+//   name: string;
+//   keyPrefix?: string;
+// }

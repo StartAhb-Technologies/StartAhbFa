@@ -55,6 +55,38 @@ export class TaskDetailPanelComponent implements OnInit, OnChanges, AfterViewIni
   isLoadingSubtasks = false;
   selectedSubtask: TaskResponse | null = null;
 
+  // Resolves the sprint name safely from the task payload
+ // Resolves the sprint name safely from the task payload
+  getSprintDisplayName(): string {
+    if (!this.task) {
+      return '';
+    }
+
+    const t = this.task as any;
+
+    // 1. Direct sprint name property
+    if (t.sprintName) {
+      return t.sprintName;
+    }
+
+    // 2. Sprint object format (sprint: { name: '...', sprintName: '...' })
+    if (t.sprint && typeof t.sprint === 'object') {
+      return t.sprint.name || t.sprint.sprintName || `Sprint ${t.sprint.id || t.sprint.sprintId}`;
+    }
+
+    // 3. Direct string ga sprint unte
+    if (typeof t.sprint === 'string') {
+      return t.sprint;
+    }
+
+    // 4. Sprint ID unte
+    if (t.sprintId) {
+      return `Sprint ${t.sprintId}`;
+    }
+
+    return '';
+  }
+
   // ---- Assignee / Users ----
   users: UserItem[] = [];
   isEditingAssignee = false;

@@ -67,9 +67,12 @@ import { TicketLayoutComponent } from './modules/Ticket/components/ticket-layout
 
 // Ticketing Module — new sidebar navigation destinations (For You / Recent / Starred / Spaces / Boards)
 import { ForYouComponent } from './modules/Ticket/components/for-you/for-you.component';
+import { RecentComponent } from './modules/Ticket/components/recent/recent.component';
 import { StarredComponent } from './modules/Ticket/components/starred/starred.component';
 import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
+//import { SpacesComponent } from './modules/Ticket/components/spaces/spaces.component';
 import { BoardsComponent } from './modules/Ticket/components/boards/boards.component';
+//import { SpacesComponent } from './modules/Ticket/components/spaces/spaces/spaces.component';
 
 // Board tabs — each is now its own routed component (see BoardContextService
 // for the shared state that lets them all show the same board's data)
@@ -86,6 +89,7 @@ import { FileSidebarComponent } from './modules/file/components/layout/file-side
 
 import { UploadComponent } from './modules/file/components/upload/upload.component';
 import { ReceivedComponent } from './modules/file/components/received/received.component';
+import { LandingPageComponent } from './modules/meeting/components/landing-page/landing-page.component';
 import { ChatSidebarComponent } from './modules/chat/components/chat-sidebar/chat-sidebar.component';
 import { DirectmessagesComponent } from './modules/chat/components/directmessages/directmessages.component';
 import { ReminderSidebarComponent } from './modules/reminders/reminder-sidebar/reminder-sidebar.component';
@@ -94,7 +98,7 @@ import { ReminderSidebarComponent } from './modules/reminders/reminder-sidebar/r
 //organization component
 //import { LoginComponent } from './client/client-login/login/login.component';
 import { SignupComponent } from './client/client-signup/signup/signup.component';
-import { LoginclientComponent } 
+import { LoginclientComponent }
 from './client/client-login/loginclient/loginclient.component';
 import { HrportalComponent } from './client/Hr-portal/hrportal/hrportal.component';
 import { HrsignupComponent } from './client/Hr-SignUp/hrsignup/hrsignup.component';
@@ -111,27 +115,8 @@ import { StatusCardComponent } from './modules/Ticket/components/status-card/sta
 import { PersonalListComponent } from './modules/Ticket/components/personal-list/personal-list.component';
 import { TeamsComponent } from './modules/Ticket/components/teams/teams.component';
 import { ViewEmployeeComponent } from './client/Hr-portal/view-employee/view-employee.component';
-import { TeamsTsComponent } from './modules/Ttimesheet/component/teams-ts/teams-ts.component';
 
-//Hr Routes
-import { EmployeeHrMainContainerComponent } from './modules/employee-hr/layout/employee-hr-main-container.component';
-import { EmployeeHrHomeComponent } from './modules/employee-hr/pages/home/employee-hr-home.component';
-import { EmployeeHrProfileComponent } from './modules/employee-hr/pages/profile/employee-hr-profile.component';
-import { HrEmailComponent } from './modules/employee-hr/hr-email/hr-email.component';
-import { OnboardingComponent } from './modules/employee-hr/pages/onboarding/onboarding.component';
-import { BasicInformationComponent } from './modules/employee-hr/pages/onboarding/basic-information/basic-information.component';
-import { AddUserProfileComponent } from './modules/employee-hr/pages/add-user-profile/add-user-profile.component';
-import { UserDetailsComponent } from './modules/employee-hr/pages/user-details/user-details.component';import { EmployeeHrLeavesComponent } from './modules/employee-hr/pages/leaves/employee-hr-leaves.component';
-import { EmployeeHrPayrollComponent } from './modules/employee-hr/pages/payroll/employee-hr-payroll.component';
-import { EmployeeHrPoliciesComponent } from './modules/employee-hr/pages/policies/employee-hr-policies.component';
-import { EmployeeHrHelpdeskComponent } from './modules/employee-hr/pages/helpdesk/employee-hr-helpdesk.component';
-import { BankInformationComponent } from './modules/employee-hr/pages/onboarding/bank-information/bank-information.component';
-import { SocialProfileComponent } from './modules/employee-hr/pages/onboarding/social-profile/social-profile.component';
-import { PersonalInformationComponent } from './modules/employee-hr/pages/onboarding/personal-information/personal-information.component';
-import { FamilyInfoComponent } from './modules/employee-hr/pages/onboarding/family-info/family-info.component';
-import { DocumentsComponent } from './modules/employee-hr/pages/onboarding/documents/documents.component';
-import { ProfessionalInformationComponent } from './modules/employee-hr/pages/onboarding/professional-information/professional-information.component';
-import { ChatWorkspaceComponent } from './modules/chat/components/chat-workspace/chat-workspace.component';
+
 export const routes: Routes = [
 
   { path: '', redirectTo: 'login-main', pathMatch: 'full' },
@@ -147,10 +132,6 @@ export const routes: Routes = [
      { path: 'hr-signup', component: HrsignupComponent },
     { path: 'hr-login', component: HrloginComponent }
   ]
-},
-{
-  path: 'hr-email',
-  component: HrEmailComponent
 },
 {
   path: 'hr-portal',
@@ -193,7 +174,7 @@ export const routes: Routes = [
     { path: 'navbar', component: NavbarComponent },
     { path: 'ts-profile', component: EditProfileComponent },
 
- 
+
       {
         path: 'meeting-landing',
         loadComponent: () =>
@@ -216,6 +197,9 @@ export const routes: Routes = [
             './modules/meeting/components/schedule-meeting/schedule-meeting.component'
           ).then((m) => m.ScheduleMeetingComponent),
       },
+
+
+
       {
         path: 'timesheet',
         component: TimesheetNavbarComponent,
@@ -224,9 +208,6 @@ export const routes: Routes = [
 
         children: [
           { path: '', redirectTo: 'homepage', pathMatch: 'full' },
-          { path: 'homepage', component: HomepageComponent },
-
-          // Attendance & Timesheets sub-routes
           { path: 'attendance', component: AttendanceComponent },
           { path: 'time-log', component: TimeLogComponent },
           { path: 'timesheets', component: TimesheetComponent },
@@ -272,7 +253,11 @@ export const routes: Routes = [
           { path: 'for-you', component: ForYouComponent },
           { path: 'recent', component: RecentComponent },
           { path: 'starred', component: StarredComponent },
-          { path: 'spaces', component: SpacesComponent },
+          { path: 'spaces', component: SpacesComponent ,
+            children : [
+              { path: 'space-boards', component: SpacesComponent }
+            ]
+          },
           {
             path: 'boards',
             component: BoardsComponent,
@@ -293,8 +278,7 @@ export const routes: Routes = [
         component: ChatSidebarComponent,
         canActivate: [authGuard],
         children: [
-          { path: '', redirectTo: 'chat-workspace', pathMatch: 'full' },
-          { path: 'chat-workspace', component: ChatWorkspaceComponent},
+          { path: '', component: ChatSidebarComponent },
           { path: 'directmessages', component: DirectmessagesComponent },
         ],
       },
@@ -425,21 +409,21 @@ export const routes: Routes = [
     { path: 'personal-information', component: PersonalInformationComponent },
     { path: 'family-info',component: FamilyInfoComponent },
     { path: 'documents',component: DocumentsComponent},
-   
-    
-    
+
+
+
   ],
-}  
+}
   ],
 },
 
 
- 
+
 
 
 
   // Fallback
-  
+
  // { path: '**', redirectTo: '/login' },
   { path: '**', redirectTo: 'login-main' },
 

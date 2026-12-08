@@ -31,11 +31,11 @@ export interface UserListItem {
   fullName: string;
   username: string;
   status?: string;
-  email?: string;      // ✅ add
-  bio?: string;        // ✅ add
-  location?: string;   // ✅ add
-  mobileNo?: string;   // ✅ add
-  roles?: string[];    // ✅ add
+  email?: string;
+  bio?: string;
+  location?: string;
+  mobileNo?: string;
+  roles?: string[];
 }
 
 export interface SearchResult {
@@ -74,6 +74,13 @@ export class TicketService {
 
   constructor(private http: HttpClient) {}
 
+  // ---- BOARD SPECIFIC TASKS ----
+
+  // Fetch tasks belonging strictly to a specific board ID
+  getTasksByBoard(boardId: number | string): Observable<TaskResponse[]> {
+    return this.http.get<TaskResponse[]>(`${this.baseUrl}/board/${boardId}`);
+  }
+
   // ---- TASK APIs ----
 
   getRootTasks(): Observable<TaskResponse[]> {
@@ -102,8 +109,6 @@ export class TicketService {
       taskId: String(taskId)
     });
   }
-
-  // ---- TASK APIs ----
 
   getAssignedToMeTasks(): Observable<TaskResponse[]> {
     return this.http.get<TaskResponse[]>(`${this.baseUrl}/assigned-to-me`);
@@ -161,32 +166,32 @@ export class TicketService {
   }
 
   searchTasks(query: string): Observable<SearchResult[]> {
-  return this.getRootTasks().pipe(
-    map(rootTasks => {
-      const q = query.toLowerCase().trim();
-      const results: SearchResult[] = [];
-      const flatten = (tasks: TaskResponse[]) => {
-        tasks.forEach(task => {
-          const matchesId    = String(task.id).includes(q);
-          const matchesTitle = task.title.toLowerCase().includes(q);
-          if (matchesId || matchesTitle) {
-            results.push({
-              id:       task.id,
-              title:    task.title,
-              status:   task.status,
-              priority: task.priority,
-              type:     task.type,
-              parentId: task.parentId
-            });
-          }
-          if (task.children?.length) {
-            flatten(task.children); // recurse into subtasks
-          }
-        });
-      };
-      flatten(rootTasks);
-      return results;
-    })
-  );
-}
+    return this.getRootTasks().pipe(
+      map(rootTasks => {
+        const q = query.toLowerCase().trim();
+        const results: SearchResult[] = [];
+        const flatten = (tasks: TaskResponse[]) => {
+          tasks.forEach(task => {
+            const matchesId = String(task.id).includes(q);
+            const matchesTitle = task.title.toLowerCase().includes(q);
+            if (matchesId || matchesTitle) {
+              results.push({
+                id: task.id,
+                title: task.title,
+                status: task.status,
+                priority: task.priority,
+                type: task.type,
+                parentId: task.parentId
+              });
+            }
+            if (task.children?.length) {
+              flatten(task.children);
+            }
+          });
+        };
+        flatten(rootTasks);
+        return results;
+      })
+    );
+  }
 }
