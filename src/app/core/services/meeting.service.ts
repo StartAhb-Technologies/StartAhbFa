@@ -31,55 +31,19 @@ export interface ScheduleMeetingRequest {
 
 
   title: string;
-
-
-
   date: string;
-
-
-
   startTime: string;
-
-
-
   endTime: string;
-
-
-
   duration: string;
-
-
-
   participants: string[];
 
 }
 
 
 
-
-
-
-
-
-
-// =====================================================
-
-// JOIN MEETING REQUEST
-
-// =====================================================
-
-
-
 export interface JoinMeetingRequest {
-
-
-
   meeting_id: string;
-
-
-
   name: string;
-
 }
 
 // =====================================================
@@ -116,147 +80,36 @@ export interface MeetingAttendanceResponse {
 
 }
 
-
-
-// =====================================================
-
-// MEETING SERVICE
-
-// =====================================================
-
-
-
-@Injectable({providedIn: 'root'})
-
-export class MeetingService {
-
-
-
-
-
-  // ===================================================
-
-  // BASE URL
-
-  // ===================================================
-
-
-
-  private readonly meetingBaseUrl =
-
-    environment.meetingBaseUrl;
-
-
-
-
-
-  // ===================================================
-
-  // EXISTING MEETING API
-
-  // ===================================================
-
-
-
-  private readonly apiUrl =
-
-    `${this.meetingBaseUrl}/api/v1/meetings`;
-
-  private readonly calendarApiUrl = '/api/meetings';
-
-
-
-
-
-  // ===================================================
-
-  // NEW MEETING API
-
-  // ===================================================
-
-
-
-  private readonly newMeetingApiUrl =
-
-    `${this.meetingBaseUrl}/api/newMeeting`;
-
-
-
-
-
-// ===================================================
-
-// GET SCHEDULED MEETINGS
-
-// ===================================================
-
-
-
-getScheduledMeetings(): Observable<any[]> {
-
-
-
-  return this.http.get<any[]>(
-
-    `${this.newMeetingApiUrl}/meetings`
-
-  );
-
-
-
+export interface MeetingRoomPerson {
+  name: string;
+  role: string;
+  email: string;
 }
 
+export interface MeetingParticipantsResponse {
+  joined: MeetingRoomPerson[];
+  notJoined: MeetingRoomPerson[];
+}
 
+// =====================================================
+// MEETING SERVICE
+// =====================================================
 
-  // ===================================================
+@Injectable({providedIn: 'root'})
+export class MeetingService {
+  private readonly meetingBaseUrl = environment.meetingBaseUrl;
+  private readonly apiUrl = `${this.meetingBaseUrl}/api/v1/meetings`;
+  private readonly calendarApiUrl = '/api/meetings';
+  private readonly newMeetingApiUrl = `${this.meetingBaseUrl}/api/newMeeting`;
 
-  // JOIN MEETING API
+getScheduledMeetings(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.newMeetingApiUrl}/meetings`);
+}
 
-  // ===================================================
+private readonly joinMeetingApiUrl = `${this.meetingBaseUrl}/api/joinMeeting`;
+private readonly meetingRoomApiUrl = `${this.meetingBaseUrl}/api/meetingRoom`;
 
-
-
-  private readonly joinMeetingApiUrl =
-
-    `${this.meetingBaseUrl}/api/joinMeeting`;
-
-
-
-
-
-// ===================================================
-
-// MEETING ROOM API
-
-// ===================================================
-
-  private readonly meetingRoomApiUrl =
-
-  `${this.meetingBaseUrl}/api/meetingRoom`;
-
-
-
-
-
-  // ===================================================
-
-  // CONSTRUCTOR
-
-  // ===================================================
-
-
-
-  constructor( private readonly http: HttpClient) {}
-
-
-
-
-
-  // ===================================================
-
-  // SCHEDULE NEW MEETING
-
-  // ===================================================
+  constructor(private readonly http: HttpClient) {}
 
 
 
@@ -550,10 +403,15 @@ joinMeeting(
 
   }
 
+// ===================================================
+// CALENDAR MEETINGS
+// ===================================================
 
-
-
-
+getCalendarMeetings(): Observable<UpcomingMeetingsDto[]> {
+  return this.http.get<UpcomingMeetingsDto[]>(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/calendar`
+  );
+}
   // ===================================================
 
   // PAST MEETINGS
@@ -636,10 +494,9 @@ getPastMeetings(): Observable<MeetingDto[]> {
 
   }
 
-  deleteUpcomingMeeting( meetingId: string): Observable<void> {
-
-  return this.http.delete<void>(`${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/deleteMeeting`);
-}
+  deleteUpcomingMeeting(meetingId: string): Observable<void> {
+    return this.http.delete<void>(`${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/deleteMeeting`);
+  }
 
   // ===================================================
 
@@ -733,22 +590,16 @@ getPastMeetings(): Observable<MeetingDto[]> {
 
   // ===================================================
 
-
-
-  getParticipants(
-
-    meetingId: string
-
-  ): Observable<any[]> {
-
-
-
+  getParticipants(meetingId: string): Observable<any[]> {
     return this.http.get<any[]>(
-
       `${this.apiUrl}/${meetingId}/participants`
-
     );
+  }
 
+  getActiveParticipants(meetingId: string): Observable<any[]> {
+    return this.http.get<any[]>(
+      `${this.meetingRoomApiUrl}/${meetingId}/people`
+    );
   }
 
 
@@ -759,20 +610,24 @@ getPastMeetings(): Observable<MeetingDto[]> {
 
 // ===================================================
 
+getMeetingAttendance(meetingId: string): Observable<meetingAttendanceDto[]> {
+  return this.http.get<meetingAttendanceDto[]>(
+    `${this.meetingRoomApiUrl}/${meetingId}/attendance`
+  );
+}
 
+// ===================================================
+// UPDATE UPCOMING MEETING
+// ===================================================
 
-
-
-
-
-getMeetingAttendance(meetingId: string):
-
- Observable<meetingAttendanceDto[]> {
-
-  return this.http.get<meetingAttendanceDto[]>
-
-  ( `${this.meetingRoomApiUrl}/${meetingId}/attendance`);
-
+updateUpcomingMeeting(
+  meetingId: string,
+  dto: MeetingDto
+): Observable<MeetingDto> {
+  return this.http.put<MeetingDto>(
+    `${this.meetingBaseUrl}/api/upcomingMeetings/${meetingId}/update`,
+    dto
+  );
 }
 
 
@@ -916,7 +771,6 @@ getRecordingFile(recordingId: number): Observable<Blob> {
   );
 
 }
-
   // ===================================================
   // CALENDAR MEETING ACTIONS (Chat Calendar)
   // ===================================================

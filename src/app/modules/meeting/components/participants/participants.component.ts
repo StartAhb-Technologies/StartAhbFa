@@ -9,6 +9,8 @@ import { Subscription } from 'rxjs';
 export interface Participant {
   userId: number;
   username: string;
+  name?: string;
+  email?: string;
   role: string;
   status: string;
   audioMuted?: boolean;
@@ -42,10 +44,12 @@ export class ParticipantsComponent implements OnInit, OnDestroy {
 
   private loadParticipants(): void {
     this.meetingService.getParticipants(this.meetingId).subscribe({
-      next: (participants) => {
-        this.participants = participants;
+      next:(response: any)=> {
+        this.participants =  response?.joined || [];
       },
-      error: (err) => console.error('Error loading participants:', err)
+      error: (err) => {
+        console.error('Error loading participants:', err)
+      }
     });
   }
 
