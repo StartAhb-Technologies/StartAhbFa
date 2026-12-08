@@ -17,6 +17,18 @@
       </div>
       <div class="topbar-right">
         <span class="created-label">Created {{ formatDate(t.createdAt) }}</span>
+        <button
+  class="icon-btn star-btn"
+  (click)="toggleStar()"
+  [title]="isStarred ? 'Remove from starred' : 'Add to starred'">
+
+  <span
+    class="material-icons"
+    [class.star-active]="isStarred">
+    {{ isStarred ? 'star' : 'star_border' }}
+  </span>
+
+</button>
         <button class="icon-btn close-btn" (click)="close()" title="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
