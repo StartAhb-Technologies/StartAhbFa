@@ -21,6 +21,7 @@ import { catchError, forkJoin, of } from 'rxjs';
 import {
   SpaceService
 } from 'src/app/core/services/Ticket/space.service';
+import { RecentService } from 'src/app/core/services/Ticket/recent.service';
 
 import {
   SpaceMemberResponse,
@@ -110,7 +111,8 @@ spaceMessageType: 'success' | 'error' = 'success';
 
   constructor(
     private spaceService: SpaceService,
-    private http: HttpClient
+    private http: HttpClient,
+    private recentService: RecentService
   ) {}
 
   ngOnInit(): void {
@@ -956,6 +958,8 @@ private deleteSpaceFinally(
 
   openSpace(space: SpaceResponse): void {
     this.selectedSpace = space;
+    // add / refresh this space in the user's Recent list (non-critical)
+    this.recentService.recordRecent({ itemType: 'SPACE', itemId: space.id }).subscribe({ error: () => {} });
     this.expandedBoardId = null;
     this.boardSprints = {};
     this.loadBoards(space.id);
