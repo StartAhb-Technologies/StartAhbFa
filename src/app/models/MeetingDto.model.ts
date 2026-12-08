@@ -6,7 +6,7 @@ export interface MeetingDto {
 
   title?: string;
   description?: string;
-  date?: string | Date;
+  date?: string;
   startTime?: Date | string;
   endTime?: Date | string;
   displayDate?: string;
