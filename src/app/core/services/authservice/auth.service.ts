@@ -169,10 +169,10 @@ export class AuthService {
       )
       .pipe(
         map((response) => {
-          this.tokenService.storeTokens(
-            response.accessToken,
-            response.refreshToken
-          );
+          const data = response?.data || response;
+          if (data?.accessToken && data?.refreshToken) {
+            this.tokenService.storeTokens(data.accessToken, data.refreshToken);
+          }
           return response;
         }),
         catchError((error) => {
@@ -260,10 +260,10 @@ export class AuthService {
       )
       .pipe(
         map((response) => {
-          this.tokenService.storeTokens(
-            response.data.accessToken,
-            response.data.refreshToken
-          );
+          const data = response?.data || response;
+          if (data?.accessToken && data?.refreshToken) {
+            this.tokenService.storeTokens(data.accessToken, data.refreshToken);
+          }
           return response;
         }),
         catchError((error) => this.handleError(error))

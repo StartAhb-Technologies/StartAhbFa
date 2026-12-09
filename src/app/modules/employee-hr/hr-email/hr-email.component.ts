@@ -36,8 +36,10 @@ export class HrEmailComponent {
   ) {}
 
   saveEmail(): void {
+    const email = (this.email || '').trim();
+    this.email = email;
 
-    if (!this.email) {
+    if (!email) {
       this.snackBar.open(
         'Please enter your email',
         'Close',
@@ -51,7 +53,7 @@ export class HrEmailComponent {
     const emailRegex =
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-    if (!emailRegex.test(this.email)) {
+    if (!emailRegex.test(email)) {
       this.snackBar.open(
         'Please enter a valid email',
         'Close',
@@ -62,21 +64,37 @@ export class HrEmailComponent {
       return;
     }
 
-    this.hrAuthService.sendOtp(this.email).subscribe({
+    this.hrAuthService.sendOtp(email).subscribe({
 
   next: (response) => {
 
-    localStorage.setItem('hrPortalEmail', this.email);
+    if (response?.success) {
 
-    this.showOtpField = true;
+      localStorage.setItem('hrPortalEmail', email);
 
-    this.snackBar.open(
-      response.message || 'OTP sent successfully',
-      'Close',
-      {
-        duration: 3000
-      }
-    );
+      this.showOtpField = true;
+
+      this.snackBar.open(
+        response.message || 'OTP sent successfully',
+        'Close',
+        {
+          duration: 3000
+        }
+      );
+
+    } else {
+
+      this.showOtpField = false;
+
+      this.snackBar.open(
+        response?.message || 'Failed to send OTP',
+        'Close',
+        {
+          duration: 3000
+        }
+      );
+
+    }
 
   },
 
@@ -96,8 +114,10 @@ export class HrEmailComponent {
 }
 
 verifyOtp(): void {
+  const email = (this.email || '').trim();
+  const otp = (this.otp || '').trim();
 
-  if (!this.otp) {
+  if (!otp) {
 
     this.snackBar.open(
       'Please enter OTP',
@@ -110,7 +130,7 @@ verifyOtp(): void {
     return;
   }
 
-  this.hrAuthService.verifyOtp(this.email, this.otp).subscribe({
+  this.hrAuthService.verifyOtp(email, otp).subscribe({
 
     next: (response) => {
 

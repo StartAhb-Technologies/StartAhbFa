@@ -250,11 +250,12 @@ export class SocialProfileComponent implements OnInit
             middle : data.middleName || '',
             last : data.lastName || ''
           })
-          this.employeeData={
-             name : 'Petla Sai Tharun',
-             company : 'Purview Consultation Service',
-             id : 1
-          } 
+          const fullName = `${data.firstName ?? ''} ${data.lastName ?? ''}`.trim();
+          this.employeeData = {
+            name: fullName || (localStorage.getItem('loggedInUsername') ?? ''),
+            company: data.companyName ?? '',
+            id: data.id ?? (Number(this.actualEmployeeId) || undefined)
+          }; 
           
           // Also update the form controls for name, company, id
           this.socialprofileForm.patchValue({

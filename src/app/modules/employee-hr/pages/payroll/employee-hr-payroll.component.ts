@@ -99,28 +99,28 @@ export class EmployeeHrPayrollComponent implements OnInit, OnDestroy {
       .subscribe((response) => {
         this.rawDashboardResponse = response;
 
-        const normalizedResponse = response ?? {
-          compensation: {
+        const normalizedResponse: PayrollDashboardData = {
+          compensation: response?.compensation ?? {
             annualCtc: 0,
             currentMonthlyGross: 0,
             currentMonthlyNetPay: 0,
             nextPayday: new Date().toISOString(),
           },
-          payslips: [],
-          statutoryAndBankDetails: {
+          payslips: response?.payslips ?? [],
+          statutoryAndBankDetails: response?.statutoryAndBankDetails ?? {
             bankName: '',
             accountNumber: '',
             ifsc: '',
             panNumber: '',
           },
-            taxInvestmentSummary: {
+          taxInvestmentSummary: response?.taxInvestmentSummary ?? {
             taxRegime: 'NEW',
             declaredInvestments: 0,
             estimatedTdsPerMonth: 0,
             declarationWindowStatus: 'OPEN',
             investmentBreakup: [],
           },
-        } as PayrollDashboardData;
+        };
 
         console.log('FULL DASHBOARD:', response);
         console.log('NORMALIZED DASHBOARD:', normalizedResponse);

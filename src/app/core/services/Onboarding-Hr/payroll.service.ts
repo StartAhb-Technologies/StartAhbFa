@@ -12,7 +12,7 @@ import { PayrollDashboardData } from '../../../models/HR_Models/payroll-dashboar
 export class PayrollService {
   private readonly payrollBaseUrl = `${environment.baseUrl}/payroll`;
   // Set to true to use mock data for development
-  private readonly useMockData = true;
+  private readonly useMockData = false;
 
   constructor(private readonly http: HttpClient) {}
 

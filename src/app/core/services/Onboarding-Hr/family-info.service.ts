@@ -10,13 +10,13 @@ import { DependentsRequest, FamilyInfoRequest } from 'src/app/models/HR_Models/f
 })
 export class FamilyInfoService{
 
-  userId: string | null = null;
-
   private http = inject(HttpClient);
   private apiUrl = environment.familyInfoUrl;
 
-  constructor(private authService:AuthService){
-    this.userId = this.authService.getUserId();
+  constructor(private authService: AuthService) {}
+
+  get userId(): string | null {
+    return this.authService.getUserId();
   }
   getFamilyInfo(){
     return this.http.get(`${this.apiUrl}/get-family-info/${this.userId}`);

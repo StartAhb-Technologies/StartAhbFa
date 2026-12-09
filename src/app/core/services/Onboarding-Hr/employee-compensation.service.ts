@@ -10,7 +10,7 @@ import { environment } from "src/environments/environment";
 
 export class EmployeeCompensationService 
 {
-    private baseUrl = environment.baseUrl;
+    private baseUrl = `${environment.baseUrl}/api/employee-compensation`;
     constructor(private http:HttpClient) { }
     getCompensation(): Observable<CompensationOverview> {
          return this.http.get<CompensationOverview>(

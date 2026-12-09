@@ -7,6 +7,9 @@ import {
   Validators
 } from '@angular/forms';
 import { PersonalInformationService } from 'src/app/core/services/Onboarding-Hr/personal-information.service';
+import { BasicInformationService } from 'src/app/core/services/Onboarding-Hr/basic-information.service';
+import { AuthService } from 'src/app/core/services/authservice/auth.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-personal-information',
@@ -20,7 +23,7 @@ import { PersonalInformationService } from 'src/app/core/services/Onboarding-Hr/
 })
 export class PersonalInformationComponent implements OnInit {
 
-  employeeId = 1;
+  employeeId = 0;
 
   personalInformationForm: FormGroup;
   isEditMode = false;
@@ -31,9 +34,28 @@ export class PersonalInformationComponent implements OnInit {
 
   selectedProfilePhoto: File | null = null;
 
-  employeeName = 'MACHA RAJESHWARI';
+  employeeName = '';
+  companyName = '';
+  employeeCode = '';
+  department = '';
 
   employeeInitials = '';
+  private lastLoadedFormValue: Record<string, any> = {
+    panNumber: '',
+    aadhaarNumber: '',
+    passportNumber: '',
+    passportExpiryDate: '',
+    drivingLicenseNumber: '',
+    drivingLicenseExpiryDate: '',
+    personalEmail: '',
+    emergencyContactName: '',
+    isdCode: '+91',
+    emergencyContactNumber: '',
+    relationship: '',
+    currentAddress: '',
+    currentCountry: '',
+    currentState: ''
+  };
 
   profilePhotoErrorMessage = '';
 
@@ -242,8 +264,12 @@ states: string[] = [];
 
   constructor(
   private formBuilder: FormBuilder,
-  private personalInformationService: PersonalInformationService
+  private personalInformationService: PersonalInformationService,
+  private basicInformationService: BasicInformationService,
+  private authService: AuthService
 ) {
+    this.employeeId = Number(this.authService.getId()) || 0;
+    this.employeeName = localStorage.getItem('loggedInUsername') || '';
 
     const today = new Date();
 
@@ -252,7 +278,7 @@ states: string[] = [];
     this.personalInformationForm = this.formBuilder.group({
 
       panNumber: [
-        'XXXXXXXXXX',
+        '',
         [
           Validators.required,
           Validators.pattern(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/)
@@ -260,7 +286,7 @@ states: string[] = [];
       ],
 
       aadhaarNumber: [
-        '123412341234',
+        '',
         [
           Validators.required,
           Validators.pattern(/^[0-9]{12}$/)
@@ -276,7 +302,7 @@ states: string[] = [];
       drivingLicenseExpiryDate: [''],
 
       personalEmail: [
-        'rajeshwari123@gmail.com',
+        '',
         [
           Validators.required,
           Validators.email
@@ -284,7 +310,7 @@ states: string[] = [];
       ],
 
       emergencyContactName: [
-        'abcd',
+        '',
         Validators.required
       ],
 
@@ -294,7 +320,7 @@ states: string[] = [];
       ],
 
       emergencyContactNumber: [
-        '9876543210',
+        '',
         [
           Validators.required,
           Validators.pattern(/^[0-9]{10}$/)
@@ -302,22 +328,22 @@ states: string[] = [];
       ],
 
       relationship: [
-        'Brother',
+        '',
         Validators.required
       ],
 
       currentAddress: [
-        'D.no.1/2, Road No:1/d Adilabad, Telangana, India',
+        '',
         Validators.required
       ],
 
       currentCountry: [
-        'India',
+        '',
         Validators.required
       ],
 
       currentState: [
-        'Telangana',
+        '',
         Validators.required
       ]
 
@@ -332,10 +358,29 @@ states: string[] = [];
 
  ngOnInit(): void {
 
-  this.loadPersonalInformation();
+  this.loadEmployeeHeader();
+  if (this.employeeId) {
+    this.loadPersonalInformation();
+    this.loadEmployeeDocuments();
+  }
 
-  this.loadEmployeeDocuments();
+}
 
+loadEmployeeHeader(): void {
+  this.basicInformationService.getMyEmployee().subscribe({
+    next: (basic) => {
+      const fullName = `${basic.firstName ?? ''} ${basic.lastName ?? ''}`.trim();
+      if (fullName) {
+        this.employeeName = fullName;
+        this.generateEmployeeInitials();
+      }
+      this.companyName = basic.companyName ?? '';
+      this.employeeCode = basic.employeeCode ?? '';
+    },
+    error: () => {
+      this.generateEmployeeInitials();
+    }
+  });
 }
 
 loadPersonalInformation(): void {
@@ -351,26 +396,30 @@ loadPersonalInformation(): void {
   this.states =
     this.countryStateMap[response.country] || [];
 
-  this.personalInformationForm.patchValue({
+  const fullName = `${response.firstName ?? ''} ${response.lastName ?? ''}`.trim();
+  if (fullName) {
+    this.employeeName = fullName;
+    this.generateEmployeeInitials();
+  }
 
-    panNumber: response.panNumber,
-    aadhaarNumber: response.aadhaarNumber,
-    passportNumber: response.passportNumber,
-    passportExpiryDate: response.passportExpiryDate,
-    drivingLicenseNumber: response.drivingLicenseNumber,
-    drivingLicenseExpiryDate: response.drivingLicenseExpiryDate,
-    personalEmail: response.personalEmail,
-    emergencyContactName: response.emergencyContactName,
-    isdCode: response.isdCode,
-    emergencyContactNumber: response.emergencyContactNumber,
-    relationship: response.relationship,
-    currentAddress: response.currentAddress,
-    currentCountry: response.country,
-    currentState: response.state
-
-  });
-
-
+  const loadedValues = {
+    panNumber: response.panNumber ?? '',
+    aadhaarNumber: response.aadhaarNumber ?? '',
+    passportNumber: response.passportNumber ?? '',
+    passportExpiryDate: response.passportExpiryDate ?? '',
+    drivingLicenseNumber: response.drivingLicenseNumber ?? '',
+    drivingLicenseExpiryDate: response.drivingLicenseExpiryDate ?? '',
+    personalEmail: response.personalEmail ?? '',
+    emergencyContactName: response.emergencyContactName ?? '',
+    isdCode: response.isdCode ?? '+91',
+    emergencyContactNumber: response.emergencyContactNumber ?? '',
+    relationship: response.relationship ?? '',
+    currentAddress: response.currentAddress ?? '',
+    currentCountry: response.country ?? '',
+    currentState: response.state ?? ''
+  };
+  this.lastLoadedFormValue = loadedValues;
+  this.personalInformationForm.patchValue(loadedValues);
 },
 
       error: (error) => {
@@ -393,7 +442,7 @@ loadEmployeeDocuments(): void {
 
         console.log('Employee Documents:', response);
 
-        const baseUrl = 'http://localhost:8088/';
+        const baseUrl = `${environment.baseUrl}/`;
 
         if (response.profilePhoto) {
           const cleanPath = response.profilePhoto.replace(/\\/g, '/').replace(/^\//, '');
@@ -661,23 +710,7 @@ onIsdCodeChange(): void {
   cancelEdit(): void {
     this.isEditMode = false;
     this.successMessage = '';
-    this.personalInformationForm.reset({
-      panNumber: 'XXXXXXXXXX',
-      aadhaarNumber: '123412341234',
-      passportNumber: '',
-      passportExpiryDate: '',
-      drivingLicenseNumber: '',
-      drivingLicenseExpiryDate: '',
-      personalEmail: 'rajeshwari123@gmail.com',
-      emergencyContactName: 'abcd',
-      isdCode: '+91',
-      emergencyContactNumber: '9876543210',
-      relationship: 'Brother',
-      currentAddress:
-        'D.no.1/2, Road No:1/d Adilabad, Telangana, India',
-      currentCountry: 'India',
-      currentState: 'Telangana'
-        });
+    this.personalInformationForm.reset(this.lastLoadedFormValue);
 
     this.states =
       this.countryStateMap[

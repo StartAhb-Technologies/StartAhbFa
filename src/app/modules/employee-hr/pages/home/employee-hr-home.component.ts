@@ -49,21 +49,23 @@ export class EmployeeHrHomeComponent implements OnInit {
     this.errorMessage = '';
 
     this.userHomeService.getEmployeeHomeData().subscribe({
-      next: (response: UserHomeResponse) => {
+      next: (response: UserHomeResponse | null) => {
         console.log(response);
-        this.firstName = response.firstName;
-        this.lastName = response.lastName;
-        
-        this.userForm.patchValue({ 
-          employeeId: response.employeeId,
-          department: response.department,
-          designation: response.designation,
-          joiningDate: response.joiningDate,
-          email: response.email,
-          phoneNumber: response.phoneNumber,
-          status: response.status
-        });
-        
+        if (response) {
+          this.firstName = response.firstName ?? '';
+          this.lastName = response.lastName ?? '';
+
+          this.userForm.patchValue({
+            employeeId: response.employeeId ?? '',
+            department: response.department ?? '',
+            designation: response.designation ?? '',
+            joiningDate: response.joiningDate ?? '',
+            email: response.email ?? '',
+            phoneNumber: response.phoneNumber ?? '',
+            status: response.status ?? ''
+          });
+        }
+
         this.isLoading = false;
       },
       error: (err) => {

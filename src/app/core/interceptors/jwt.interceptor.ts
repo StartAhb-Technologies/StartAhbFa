@@ -18,6 +18,7 @@ const publicAuthRoutes = [
   '/auth/login',
   '/auth/register',
   '/auth/refresh',
+  '/auth/google',
   '/api/hr/signup',
   '/api/hr/login',
   '/api/hr/send-otp',
@@ -58,7 +59,10 @@ export const jwtInterceptor: HttpInterceptorFn = (
             switchMap((response: any) => {
               isRefreshing = false;
 
-              const newToken = response?.accessToken;
+              const data = response?.data || response;
+              const newToken = data?.accessToken;
+              const newRefreshToken =
+                data?.refreshToken || tokenService.getRefreshToken() || '';
 
               if (!newToken) {
                 authService.logout();
@@ -67,10 +71,7 @@ export const jwtInterceptor: HttpInterceptorFn = (
                 );
               }
 
-              tokenService.storeTokens(
-                newToken,
-                tokenService.getRefreshToken() || ''
-              );
+              tokenService.storeTokens(newToken, newRefreshToken);
 
               refreshTokenSubject.next(newToken);
 

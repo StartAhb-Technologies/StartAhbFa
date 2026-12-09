@@ -108,7 +108,7 @@ export class RegisterComponent {
         error: (error) => {
           console.error(error);
           this.snackBar.open(
-            error?.error?.message || 'Registration failed',
+            error?.message || error?.error?.message || 'Registration failed',
             'Close',
             { duration: 3000, panelClass: ['error-snackbar'] }
           );

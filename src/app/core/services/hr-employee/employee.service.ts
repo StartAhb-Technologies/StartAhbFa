@@ -8,7 +8,7 @@ import { environment } from 'src/environments/environment';
 })
 export class EmployeeService {
 
-  private baseUrl = `${environment.baseUrl}/api/dashboard`;
+  private baseUrl = `${environment.baseUrl}/api/employees`;
 
   constructor(
     private http: HttpClient,
@@ -26,9 +26,19 @@ export class EmployeeService {
   }
 
   addEmployee(employee: any) {
+    let payload: any = employee;
+    if (!(employee instanceof FormData)) {
+      const formData = new FormData();
+      Object.entries(employee ?? {}).forEach(([k, v]) => {
+        if (v !== null && v !== undefined) {
+          formData.append(k, String(v));
+        }
+      });
+      payload = formData;
+    }
     return this.http.post(
       `${this.baseUrl}/add`,
-      employee,
+      payload,
       { headers: this.getHeaders() }
     );
   }

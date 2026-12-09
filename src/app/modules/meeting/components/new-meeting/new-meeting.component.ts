@@ -19,6 +19,7 @@ import {
   MeetingService,
   ScheduleMeetingRequest
 } from '../../../../core/services/meeting.service';
+import { environment } from '../../../../../environments/environment';
 
 interface ScheduledMeeting {
   meetingId: string;
@@ -811,7 +812,7 @@ if (this.createdMeetingId) {
             alert(
               'Cannot connect to Java backend.\n\n' +
               'Expected backend:\n' +
-              'http://localhost:8083'
+              environment.meetingBaseUrl
             );
 
             return;
@@ -846,7 +847,7 @@ if (this.createdMeetingId) {
             alert(
               'Meeting API endpoint not found.\n\n' +
               'Expected:\n' +
-              'http://localhost:8083/api/newMeeting/scheduleMeeting'
+              `${environment.meetingBaseUrl}/api/newMeeting/scheduleMeeting`
             );
 
             return;

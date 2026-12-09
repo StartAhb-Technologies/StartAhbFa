@@ -52,22 +52,22 @@ export class BankInformationComponent implements OnInit {
   payModes: string[] = ['Online transfer', 'NEFT', 'IMPS', 'RTGS', 'Cheque'];
   banks: string[] = ['Kotak Bank', 'State Bank of India', 'HDFC Bank', 'ICICI Bank', 'Federal Bank'];
 
-  // Mock initial details to populate form
+  // Initial empty details structure before backend data loads
   initialDetails = {
     salaryBank: {
-      payMode: 'Online transfer',
-      bankName: 'ICICI Bank',
-      branchName: 'Hastinapur branch, Hyderabad',
-      ifscCode: 'ICIC0005678',
-      accountNumber: '123456786756'
+      payMode: '',
+      bankName: '',
+      branchName: '',
+      ifscCode: '',
+      accountNumber: ''
     },
     reimbursementBank: {
       sameAsSalary: false,
-      payMode: 'Online transfer',
-      bankName: 'ICICI Bank',
-      branchName: 'Hastinapur branch, Hyderabad',
-      ifscCode: 'ICIC0005678',
-      accountNumber: '456345672345'
+      payMode: '',
+      bankName: '',
+      branchName: '',
+      ifscCode: '',
+      accountNumber: ''
     }
   };
 
@@ -90,8 +90,7 @@ export class BankInformationComponent implements OnInit {
         }
       },
       error: (err) => {
-        console.error('Failed to fetch bank details from backend, using defaults', err);
-        this.populateForm(this.initialDetails);
+        console.error('Failed to fetch bank details from backend', err);
       }
     });
   }

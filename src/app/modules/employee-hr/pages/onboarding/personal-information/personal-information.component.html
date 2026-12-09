@@ -67,15 +67,15 @@
 
 <div class="employee-profile-content">
 
-    <h2>{{ employeeName }}</h2>
+    <h2>{{ employeeName || 'Employee' }}</h2>
 
-    <p class="company-name">
-      Purview India Consulting and Services LLP
+    <p class="company-name" *ngIf="companyName">
+      {{ companyName }}
     </p>
 
-    <p>IT</p>
+    <p *ngIf="department">{{ department }}</p>
 
-    <p>PLT018</p>
+    <p>{{ employeeCode || ('EMP-' + employeeId) }}</p>
 
 </div>
 

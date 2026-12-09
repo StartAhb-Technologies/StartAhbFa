@@ -1,5 +1,5 @@
 // professional-information.service.ts
-import { HttpClient,HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -11,35 +11,34 @@ import { WorkExperienceRequest,EmployeeCardRequest,EmployeeCardResponse,Employee
 export class ProfessionalInformationService {
   
   private readonly ApiUrl = environment.professionalInformationUrl;
-  private headers = new HttpHeaders({'ContentType' : 'application/json'});
 
   constructor(private http: HttpClient) {}
   createWorkExperience(request: WorkExperienceRequest): Observable<WorkExperienceResponse> {
     return this.http.post<WorkExperienceResponse>(
       `${this.ApiUrl}/work-experience`, 
-      request,{headers : this.headers}
+      request
     );
   }
   updateWorkExperience(id: number, request: WorkExperienceRequest): Observable<WorkExperienceResponse> {
      
     return this.http.put<WorkExperienceResponse>(
       `${this.ApiUrl}/work-experience/${id}`, 
-      request,{headers : this.headers}
+      request
     );
   }
   getAllWorkExperiences(employeeId: number): Observable<WorkExperienceResponse[]> {
     return this.http.get<WorkExperienceResponse[]>(
-      `${this.ApiUrl}/work-experience/all/${employeeId}`,{headers : this.headers}
+      `${this.ApiUrl}/work-experience/all/${employeeId}`
     );
   }
   getWorkExperienceById(id: number): Observable<WorkExperienceResponse> {
     return this.http.get<WorkExperienceResponse>(
-      `${this.ApiUrl}/work-experience/${id}`,{headers: this.headers}
+      `${this.ApiUrl}/work-experience/${id}`
     );
   }
   deleteWorkExperience(id: number): Observable<void> {
     return this.http.delete<void>(
-      `${this.ApiUrl}/work-experience/${id}`,{headers : this.headers}
+      `${this.ApiUrl}/work-experience/${id}`
     );
   }
   addEmployeeCard(request: EmployeeCardRequest): Observable<EmployeeCardResponse> {
@@ -55,7 +54,7 @@ export class ProfessionalInformationService {
     
     return this.http.post<EmployeeCardResponse>(
       `${this.ApiUrl}/employeeCard`, 
-      formData,{headers : this.headers}
+      formData
     );
   }
   uploadPhoto(employeeId: number, photo: File): Observable<EmployeeCardResponse> {
@@ -65,7 +64,7 @@ export class ProfessionalInformationService {
     
     return this.http.post<EmployeeCardResponse>(
       `${this.ApiUrl}/employeeCard/photo`, 
-      formData,{headers : this.headers}
+      formData
     );
   }
   uploadSignature(employeeId: number, signature: File): Observable<EmployeeCardResponse> {
@@ -75,49 +74,49 @@ export class ProfessionalInformationService {
     
     return this.http.post<EmployeeCardResponse>(
       `${this.ApiUrl}/employeeCard/signature`, 
-      formData, {headers : this.headers}
+      formData
     );
   }
   getEmployeeCard(employeeId: number): Observable<EmployeeCardResponse> {
     return this.http.get<EmployeeCardResponse>(
-      `${this.ApiUrl}/employeeCard/${employeeId}`,{headers : this.headers}
+      `${this.ApiUrl}/employeeCard/${employeeId}`
     );
   }
   getPhoto(employeeId: number): Observable<Blob> {
     return this.http.get(`${this.ApiUrl}/employeeCard/photo/${employeeId}`, {
-      responseType: 'blob', headers : this.headers
+      responseType: 'blob'
     });
   }
   getSignature(employeeId: number): Observable<Blob> {
     return this.http.get(`${this.ApiUrl}/employeeCard/signature/${employeeId}`, {
-      responseType: 'blob', headers : this.headers
+      responseType: 'blob'
     });
   }
   deleteEmployeeCardPhoto(employeeId: number): Observable<void> {
     return this.http.delete<void>(
-      `${this.ApiUrl}/employeeCard/photo/${employeeId}`,{headers : this.headers}
+      `${this.ApiUrl}/employeeCard/photo/${employeeId}`
     );
   }
   deleteEmployeeCardSignature(employeeId: number): Observable<void> {
     return this.http.delete<void>(
-      `${this.ApiUrl}/employeeCard/signature/${employeeId}`, {headers : this.headers}
+      `${this.ApiUrl}/employeeCard/signature/${employeeId}`
     );
   }
   createEmployeeEducation(request: EmployeeEducationRequest): Observable<EmployeeEducationResponse> {
     return this.http.post<EmployeeEducationResponse>(
       `${this.ApiUrl}/employeeEducation`, 
-      request,{headers : this.headers}
+      request
     );
   }
   getEmployeeEducation(employeeId: number): Observable<EmployeeEducationResponse> {
     return this.http.get<EmployeeEducationResponse>(
-      `${this.ApiUrl}/employeeEducation/${employeeId}`, {headers : this.headers}
+      `${this.ApiUrl}/employeeEducation/${employeeId}`
     );
   }
   updateEmployeeEducation(employeeId: number, request: EmployeeEducationRequest): Observable<EmployeeEducationResponse> {
-    return this.http.put<EmployeeEducationResponse>(`${this.ApiUrl}/employeeEducation/${employeeId}`, request, {headers : this.headers});
+    return this.http.put<EmployeeEducationResponse>(`${this.ApiUrl}/employeeEducation/${employeeId}`, request);
   }
   getTotalExperience() : Observable<TotalExperienceResponse> {
-    return this.http.get<TotalExperienceResponse>(`${this.ApiUrl}/work-experience/total`,{headers: this.headers});
+    return this.http.get<TotalExperienceResponse>(`${this.ApiUrl}/work-experience/total`);
   }
 }

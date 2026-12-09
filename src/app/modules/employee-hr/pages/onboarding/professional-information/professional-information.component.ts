@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormArray, FormGroup, ReactiveFormsModule, Validators, FormBuilder } from '@angular/forms';
 import { Subscription, Observable } from 'rxjs';
 import { ProfessionalInformationService} from 'src/app/core/services/Onboarding-Hr/professional-information.service';
+import { BasicInformationService } from 'src/app/core/services/Onboarding-Hr/basic-information.service';
 import { WorkExperienceRequest,WorkExperienceResponse,EmployeeEducationRequest,EmployeeEducationResponse } from 'src/app/models/HR_Models/professional-information.model';
 import { AuthService } from 'src/app/core/services/authservice/auth.service';
 @Component({
@@ -22,9 +23,9 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription = new Subscription();
   
   employeeData = {
-    name: 'Petla Sai Tharun',
-    companyName: 'Purview Consultation Service',
-    employeeId: 'PLT018',
+    name: '',
+    companyName: '',
+    employeeId: '',
     signature: '',
     profilePhoto: ''
   };
@@ -47,14 +48,33 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private professionalService: ProfessionalInformationService,
+    private basicInformationService: BasicInformationService,
     private authService : AuthService
   ) {
     this.actualEmployeeId = this.authService.getId()??null;
+    this.employeeData.name = localStorage.getItem('loggedInUsername') ?? '';
+    this.employeeData.employeeId = this.actualEmployeeId ?? '';
   }
 
   ngOnInit(): void {
     this.initializeForm();
+    this.loadEmployeeHeader();
     this.loadProfessionalData();
+  }
+
+  loadEmployeeHeader(): void {
+    const sub = this.basicInformationService.getMyEmployee().subscribe({
+      next: (basic) => {
+        const fullName = `${basic.firstName ?? ''} ${basic.lastName ?? ''}`.trim();
+        if (fullName) {
+          this.employeeData.name = fullName;
+        }
+        this.employeeData.companyName = basic.companyName ?? '';
+        this.employeeData.employeeId = basic.employeeCode ?? this.employeeData.employeeId;
+      },
+      error: () => {}
+    });
+    this.subscriptions.add(sub);
   }
 
   initializeForm(): void {
@@ -62,10 +82,10 @@ export class ProfessionalInformationComponent implements OnInit, OnDestroy {
       isFresher: [false],
       workExperiences: this.fb.array([]),
       education: this.fb.group({
-        college :['BJR Govt Engineering College',Validators.required],
-        degree: ['B.Tech', Validators.required],
-        field: ['Computer Science', Validators.required],
-        year: [2026, Validators.required],
+        college :['',Validators.required],
+        degree: ['', Validators.required],
+        field: ['', Validators.required],
+        year: ['', Validators.required],
         status: ['COMPLETED', Validators.required]
       })
     });
