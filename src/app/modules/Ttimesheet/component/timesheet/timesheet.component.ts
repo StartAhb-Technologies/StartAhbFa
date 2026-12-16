@@ -9,6 +9,9 @@ interface Timesheet {
   totalHours: number;
   timesheetType: string;
   status: string;
+  rejectedBy?: string | null;
+  rejectionReason?: string | null; // <-- 1) ADD KIYA
+  rejectedAt?: string | null;      // <-- 2) ADD KIYA
 }
 
 interface TimesheetResponse {
@@ -32,6 +35,25 @@ export class TimesheetComponent implements OnInit {
   timesheets: Timesheet[] = [];
   loading = false;
   errorMessage = '';
+
+
+  // <-- YAHAN ADD KIYA HAI (errorMessage = ''; ke neeche)
+  selectedRejection: Timesheet | null = null;
+
+  openRejectionDetails(t: Timesheet) {
+    this.selectedRejection = t;
+  }
+
+  closeRejectionDetails() {
+    this.selectedRejection = null;
+  }
+  // from here
+
+
+   // <-- 1) YEH GETTER ADD KARNA HAI (ngOnInit ke theek upar)
+  get hasRejected(): boolean {
+    return this.timesheets.some(t => t.status?.toUpperCase() === 'REJECTED');
+  }
 
   ngOnInit() {
     this.loadTimesheets();
