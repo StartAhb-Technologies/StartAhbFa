@@ -198,7 +198,15 @@ export class TimeLogComponent implements OnInit {
 
     const token = this.authService.getAccessToken();
     this.timesheetService.submitTimesheet(payload as any, token).subscribe({
-      next: () => {
+      // next: () => {
+      //   alert('Timesheet submitted successfully!');
+
+       // <-- YAHAN CHANGE KIYA HAI (res.success check lagaya)
+      next: (res: any) => {
+        if (res?.success === false) {
+          alert(res?.message || 'Submission failed!');
+          return;
+        }
         alert('Timesheet submitted successfully!');
 
         entries.forEach(e => {

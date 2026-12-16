@@ -107,11 +107,18 @@ h2 {
     border-bottom: none;
   }
 
-  /* Make first column a bit wider on large screens */
-  td:first-child { width: 44%; }
-  td:nth-child(2) { width: 16%; }
-  td:nth-child(3) { width: 20%; }
-  td:nth-child(4) { width: 20%; }
+  td:first-child { width: 24%; }   /* Week */
+  td:nth-child(2) { width: 13%; }  /* Total Hours */
+  td:nth-child(3) { width: 14%; }  /* Type */
+  td:nth-child(4) { width: 15%; }  /* Status */
+  td:nth-child(5) { width: 18%; }  /* Rejected By */
+  td:nth-child(6) { width: 16%; }  /* Details */
+
+  // /* Make first column a bit wider on large screens */
+  // td:first-child { width: 44%; }
+  // td:nth-child(2) { width: 16%; }
+  // td:nth-child(3) { width: 20%; }
+  // td:nth-child(4) { width: 20%; }
 }
 
 /* ----------------- Badges ----------------- */
@@ -124,6 +131,7 @@ h2 {
   letter-spacing: .2px;
   border: 1px solid transparent;
   user-select: none;
+  white-space: nowrap;
 
   &--type {
     background: var(--accent-weak);
@@ -201,7 +209,104 @@ h2 {
     letter-spacing: .4px;
   }
 
-  td:first-child, td:nth-child(2), td:nth-child(3), td:nth-child(4) {
+  // td:first-child, td:nth-child(2), td:nth-child(3), td:nth-child(4) {
+  //   width: 100%;
+  // }
+    td:first-child, td:nth-child(2), td:nth-child(3), td:nth-child(4), td:nth-child(5), td:nth-child(6) {
     width: 100%;
   }
+}
+
+/* ----------------- Rejection Details Button & Modal (YAHAN ADD KIYA HAI) ----------------- */
+.btn-details {
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger);
+  background: var(--danger-weak);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: #fee2e2;
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-card {
+  width: 92%;
+  max-width: 440px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+
+  h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  &--column {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.detail-label {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.comment-box {
+  width: 100%;
+  background: #f9fafb;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  color: var(--text);
 }

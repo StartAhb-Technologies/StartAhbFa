@@ -5,6 +5,9 @@
       <th>Total Hours</th>
       <th>Type</th>
       <th>Status</th>
+       <!-- 1) YAHAN SE *ngIf="hasRejected" HATAYA HAI -->
+      <th>Rejected By</th>
+      <th>Details</th>
     </tr>
   </thead>
   <tbody>
@@ -23,9 +26,70 @@
           }"
         >{{ t.status }}</span>
       </td>
+
+
+     <!-- 2) YAHAN SE *ngIf="hasRejected" HATAYA HAI -->
+      <td data-label="Rejected By">
+        <!-- Reject hone par Admin ka naam dikhega -->
+        <span *ngIf="t.status.toLowerCase() === 'rejected' && t.rejectedBy; else notRejected"
+              class="badge badge--rejected">
+          {{ t.rejectedBy }}
+        </span>
+        <!-- 3) Non-rejected (PENDING / APPROVED) rows ke liye — dikhega -->
+        <ng-template #notRejected>
+          <span>—</span>
+        </ng-template>
+      </td>
+
+
+
+       <!-- YEH ADD KIYA HAI -->
+      <td data-label="Details">
+        <button *ngIf="t.status.toLowerCase() === 'rejected'; else noDetails"
+                type="button"
+                class="btn-details"
+                (click)="openRejectionDetails(t)">
+          View Details
+        </button>
+        <ng-template #noDetails>
+          <span>—</span>
+        </ng-template>
+      </td>
+
+
+
     </tr>
   </tbody>
 </table>
+
+
+<!-- Rejection Details Modal -->
+<div class="modal-backdrop" *ngIf="selectedRejection" (click)="closeRejectionDetails()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Rejection Details</h3>
+      <button type="button" class="modal-close" (click)="closeRejectionDetails()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-row">
+        <span class="detail-label">Week:</span>
+        <span>{{ selectedRejection.startDate }} - {{ selectedRejection.endDate }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Rejected By:</span>
+        <span class="badge badge--rejected">{{ selectedRejection.rejectedBy || '—' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Rejection Date:</span>
+        <span>{{ selectedRejection.rejectedAt ? (selectedRejection.rejectedAt | date:'dd MMM yyyy, hh:mm a') : '—' }}</span>
+      </div>
+      <div class="detail-row detail-row--column">
+        <span class="detail-label">Comments / Reason:</span>
+        <div class="comment-box">{{ selectedRejection.rejectionReason || 'No comments provided' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="empty" *ngIf="!loading && !timesheets.length">No timesheets found.</div>
 <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
