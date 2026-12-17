@@ -61,6 +61,9 @@
       <li class="nav-item">
         <a class="nav-link font-weight-bold" routerLink="timesheet/" routerLinkActive="active">Timesheet</a>
       </li>
+      <li class="nav-item" *ngIf="isAdmin()">
+        <a class="nav-link font-weight-bold" routerLink="/employee-directory" routerLinkActive="active">Employee-Directory</a>
+      </li>
       <li class="nav-item">
         <a class="nav-link font-weight-bold" routerLink="ticket/">Ticket</a>
       </li>
