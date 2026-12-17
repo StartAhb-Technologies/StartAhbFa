@@ -1,20 +1,21 @@
 <div class="approve-timesheet">
-
   <!-- 🟢 Top Pill Toggle Navigation (Image 1 Style) -->
   <div class="pill-nav-container">
     <div class="pill-nav">
-      <button 
-        type="button" 
-        class="pill-btn" 
-        [class.active]="mainTab === 'timesheets'" 
-        (click)="setMainTab('timesheets')">
+      <button
+        type="button"
+        class="pill-btn"
+        [class.active]="mainTab === 'timesheets'"
+        (click)="setMainTab('timesheets')"
+      >
         Timesheets
       </button>
-      <button 
-        type="button" 
-        class="pill-btn" 
-        [class.active]="mainTab === 'leaves'" 
-        (click)="setMainTab('leaves')">
+      <button
+        type="button"
+        class="pill-btn"
+        [class.active]="mainTab === 'leaves'"
+        (click)="setMainTab('leaves')"
+      >
         Leaves
       </button>
     </div>
@@ -26,8 +27,10 @@
       <div class="welcome">
         <div class="avatar">DW</div>
         <div>
-          <div class="greeting">Welcome to TimeSheet Manager <strong>{{ managerName }}</strong></div>
-          <div class="today">{{ currentDate | date: 'EEEE, MMMM d, y' }}</div>
+          <div class="greeting">
+            Welcome to TimeSheet Manager <strong>{{ managerName }}</strong>
+          </div>
+          <div class="today">{{ currentDate | date: "EEEE, MMMM d, y" }}</div>
         </div>
       </div>
 
@@ -60,14 +63,27 @@
     </section>
 
     <section class="overview-cards">
-      <div class="card">Pending Review <span>{{ stats.pending }}</span></div>
-      <div class="card">Approved <span>{{ stats.approved }}</span></div>
-      <div class="card">Rejected <span>{{ stats.rejected }}</span></div>
-      <div class="card">Total Hours Approved <span>{{ stats.totalHours }}</span></div>
+      <div class="card">
+        Pending Review <span>{{ stats.pending }}</span>
+      </div>
+      <div class="card">
+        Approved <span>{{ stats.approved }}</span>
+      </div>
+      <div class="card">
+        Rejected <span>{{ stats.rejected }}</span>
+      </div>
+      <div class="card">
+        Total Hours Approved <span>{{ stats.totalHours }}</span>
+      </div>
     </section>
 
     <section class="filters">
-      <input type="search" placeholder="Search employees, clients, or projects..." [(ngModel)]="filters.search" class="search" />
+      <input
+        type="search"
+        placeholder="Search employees, clients, or projects..."
+        [(ngModel)]="filters.search"
+        class="search"
+      />
       <select [(ngModel)]="filters.employee">
         <option value="">All Employees</option>
       </select>
@@ -82,10 +98,27 @@
     </section>
 
     <section class="tabs">
-      <button [class.active]="activeTab === 'Pending'" (click)="setTab('Pending')">Pending Review ({{ stats.pending }})</button>
-      <button [class.active]="activeTab === 'All'" (click)="setTab('All')">All Timesheets</button>
-      <button [class.active]="activeTab === 'Approved'" (click)="setTab('Approved')">Approved</button>
-      <button [class.active]="activeTab === 'Rejected'" (click)="setTab('Rejected')">Rejected</button>
+      <button
+        [class.active]="activeTab === 'Pending'"
+        (click)="setTab('Pending')"
+      >
+        Pending Review ({{ stats.pending }})
+      </button>
+      <button [class.active]="activeTab === 'All'" (click)="setTab('All')">
+        All Timesheets
+      </button>
+      <button
+        [class.active]="activeTab === 'Approved'"
+        (click)="setTab('Approved')"
+      >
+        Approved
+      </button>
+      <button
+        [class.active]="activeTab === 'Rejected'"
+        (click)="setTab('Rejected')"
+      >
+        Rejected
+      </button>
     </section>
 
     <section class="table-wrap">
@@ -116,39 +149,178 @@
                 {{ row.status }}
               </span>
             </td>
-            <td>{{ row.submitted | date: 'yyyy-MM-dd' }}</td>
-            <td class="actions-col">
-              <button
-                class="btn approve"
-                (click)="approve(row)"
-                [disabled]="!row.id || row.status !== 'Pending'"
-                [attr.title]="!row.id ? 'No timesheet id returned from server' : (row.status !== 'Pending' ? 'Only Pending items can be approved' : null)"
-                [attr.aria-disabled]="(!row.id || row.status !== 'Pending') ? 'true' : null">
-                Approve
-              </button>
+            <td>{{ row.submitted | date: "yyyy-MM-dd" }}</td>
 
-              <button
-                class="btn reject"
-                (click)="reject(row)"
-                [disabled]="!row.id || row.status !== 'Pending'"
-                [attr.title]="!row.id ? 'No timesheet id returned from server' : (row.status !== 'Pending' ? 'Only Pending items can be rejected' : null)"
-                [attr.aria-disabled]="(!row.id || row.status !== 'Pending') ? 'true' : null">
-                Reject
-              </button>
+            <td class="actions-col">
+              <div class="action-buttons">
+                <button
+                  type="button"
+                  class="btn details-btn"
+                  (click)="viewDetails(row)"
+                  [disabled]="!row.id"
+                >
+                  View Details
+                </button>
+
+                <button
+                  class="btn approve"
+                  (click)="approve(row)"
+                  [disabled]="!row.id || row.status !== 'Pending'"
+                >
+                  Approve
+                </button>
+
+                <button
+                  class="btn reject"
+                  (click)="reject(row)"
+                  [disabled]="!row.id || row.status !== 'Pending'"
+                >
+                  Reject
+                </button>
+              </div>
             </td>
           </tr>
 
           <tr *ngIf="displayed.length === 0">
-            <td colspan="9" class="no-data">No timesheets matched your filters.</td>
+            <td colspan="9" class="no-data">
+              No timesheets matched your filters.
+            </td>
           </tr>
         </tbody>
       </table>
     </section>
   </ng-container>
 
+  <!-- TIMESHEET DETAILS POPUP -->
+  <div class="details-overlay" *ngIf="showDetailsModal">
+    <div class="details-modal">
+      <!-- Header -->
+      <div class="details-header">
+        <div>
+          <h2>Timesheet Details</h2>
+          <p>Employee daily work information</p>
+        </div>
+
+        <button type="button" class="close-btn" (click)="closeDetails()">
+          &times;
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="detailsLoading" class="details-loading">
+        Loading timesheet details...
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="detailsError" class="details-error">
+        {{ detailsError }}
+      </div>
+
+      <!-- Details -->
+      <div *ngIf="selectedDetails && !detailsLoading">
+        <div class="employee-info">
+          <div>
+            <span>Employee Name</span>
+            <strong>{{ selectedRow?.employee || "N/A" }}</strong>
+          </div>
+
+          <div>
+            <span>Employee ID</span>
+            <strong>{{ selectedRow?.empId || "N/A" }}</strong>
+          </div>
+
+          <div>
+            <span>Project</span>
+            <strong>{{ selectedRow?.project || "N/A" }}</strong>
+          </div>
+
+          <div>
+            <span>Timesheet Type</span>
+            <strong>{{ selectedRow?.type || "N/A" }}</strong>
+          </div>
+
+          <div>
+            <span>Status</span>
+            <strong>{{ selectedRow?.status || "N/A" }}</strong>
+          </div>
+
+          <div>
+            <span>Total Hours</span>
+            <strong
+              >{{
+                selectedDetails.totalHours ?? selectedRow?.hours ?? 0
+              }}
+              Hours</strong
+            >
+          </div>
+        </div>
+
+        <!-- Daily Entries -->
+        <h3>Daily Work Entries</h3>
+
+        <div class="details-table-wrap">
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Project</th>
+                <th>Job</th>
+                <th>Work Item</th>
+                <th>Description</th>
+                <th>Hours</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let entry of selectedDetails.entries">
+                <td>{{ entry.workDate | date: "dd-MM-yyyy" }}</td>
+
+                <td>{{ entry.projectName || "-" }}</td>
+
+                <td>{{ entry.job || "-" }}</td>
+
+                <td>{{ entry.workItem || "-" }}</td>
+
+                <td>{{ entry.taskDescription || entry.description || "-" }}</td>
+
+                <td>{{ entry.hoursWorked }}</td>
+              </tr>
+
+              <tr *ngIf="selectedDetails.entries.length === 0">
+                <td colspan="6">No daily work entries available.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="details-total">
+          Total Daily Hours: {{ getDetailsTotalHours() }} Hours
+        </div>
+
+        <!-- Actions -->
+        <div class="details-actions">
+          <button
+            class="btn reject"
+            *ngIf="selectedRow?.status === 'Pending'"
+            (click)="reject(selectedRow)"
+          >
+            Reject
+          </button>
+
+          <button
+            class="btn approve"
+            *ngIf="selectedRow?.status === 'Pending'"
+            (click)="approve(selectedRow)"
+          >
+            Approve
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 🟢 TAB 2: LEAVES MANAGER VIEW -->
   <ng-container *ngIf="mainTab === 'leaves'">
     <app-manager-dashboard></app-manager-dashboard>
   </ng-container>
-
 </div>

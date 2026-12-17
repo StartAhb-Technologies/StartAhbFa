@@ -244,7 +244,10 @@
           color: #555;
 
           &.actions-col {
-            width: 140px;
+            width: 260px;
+            min-width: 260px;
+            text-align: center;
+
           }
         }
       }
@@ -264,10 +267,9 @@
             white-space: nowrap;
 
             &.actions-col {
-              display: flex;
-              gap: 0.3rem;
-              justify-content: flex-start;
-              min-width: 120px;
+              padding: 0.5rem 0.6rem;
+              text-align: center;
+              min-width: 260px;
             }
           }
 
@@ -379,6 +381,7 @@
       .pill-btn {
         padding: 8px 24px;
         border-radius: 8px;
+
         font-size: 14px;
         font-weight: 600;
         border: none;
@@ -397,6 +400,225 @@
           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
       }
+    }
+  }
+}
+
+  /* Action Buttons Alignment */
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .action-buttons .btn {
+    height: 34px;
+    min-width: 65px;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .action-buttons .details-btn {
+    background: #e8f1ff;
+    color: #2563eb;
+    border: 1px solid #93c5fd;
+  }
+
+  .action-buttons .approve {
+    background: #e6f7e6;
+    color: #218838;
+    border: 1px solid #28a745;
+  }
+
+  .action-buttons .reject {
+    background: #ffe6e6;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+  }
+
+  .action-buttons .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Timesheet Details Popup */
+.details-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.details-modal {
+  background: #fff;
+  width: 95%;
+  max-width: 1100px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  p {
+    color: #777;
+    margin: 5px 0 0;
+  }
+}
+
+.close-btn {
+  border: none;
+  background: transparent;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.details-loading,
+.details-error {
+  padding: 20px;
+  text-align: center;
+}
+
+.details-error {
+  color: #dc3545;
+}
+
+.employee-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin: 20px 0;
+
+  div {
+    background: #f5f7fa;
+    padding: 14px;
+    border-radius: 6px;
+  }
+
+  span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  strong {
+    font-size: 14px;
+  }
+}
+
+.details-table-wrap {
+  overflow-x: auto;
+}
+
+.details-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+
+  th,
+  td {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  th {
+    background: #f3f4f6;
+  }
+}
+
+.details-total {
+  text-align: right;
+  font-weight: 600;
+  margin-top: 18px;
+}
+
+.details-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .employee-info {
+    grid-template-columns: 1fr;
+  }
+
+  .details-modal {
+    padding: 15px;
+  }
+}
+
+/* Popup action buttons */
+.details-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+
+  .btn {
+    min-width: 110px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  .approve {
+    background: #16a34a;
+    color: #ffffff;
+
+    &:hover {
+      background: #15803d;
+    }
+  }
+
+  .reject {
+    background: #dc2626;
+    color: #ffffff;
+
+    &:hover {
+      background: #b91c1c;
     }
   }
 }

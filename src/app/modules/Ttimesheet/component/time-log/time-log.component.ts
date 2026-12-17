@@ -8,6 +8,7 @@ interface DayEntry {
   name: string;
   date: Date;
   hours: number | string;
+  description: string;
   editable: boolean;
 }
 
@@ -108,6 +109,7 @@ export class TimeLogComponent implements OnInit {
         name: dayNames[i],
         date: normalized,
         hours: this.allEntries[iso] ?? '',
+        description: '',
         editable: !this.lockedDates.includes(iso) && !this.isFuture(normalized)
       };
     });
@@ -126,6 +128,7 @@ export class TimeLogComponent implements OnInit {
       return {
         date: d,
         hours: this.allEntries[iso] ?? '',
+        description: '',
         name: d.toLocaleDateString(undefined, { weekday: 'long' }),
         editable: !this.lockedDates.includes(iso) && !this.isFuture(d)
       };
@@ -178,8 +181,15 @@ export class TimeLogComponent implements OnInit {
       }
     }
 
-    const entries = rows
-      .filter(d => Number(d.hours) > 0).map(d => ({workDate: d.date.toISOString().split('T')[0],hoursWorked: Number(d.hours)}));
+  const entries = rows
+  .filter(d => Number(d.hours) > 0)
+  .map(d => ({
+    workDate: d.date.toISOString().split('T')[0],
+    hoursWorked: Number(d.hours),
+    projectName: this.selectedProject,
+    workItem: this.selectedWorkItem,
+    taskDescription: d.description
+  }));
 
     if (entries.length === 0) {
       alert('Please enter hours before submitting.');

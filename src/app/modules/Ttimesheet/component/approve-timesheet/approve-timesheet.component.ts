@@ -33,7 +33,7 @@ interface ApiResponse<T> {
   standalone: true,
   imports: [CommonModule, FormsModule, ManagerDashboardComponent],
   templateUrl: './approve-timesheet.component.html',
-  styleUrls: ['./approve-timesheet.component.scss']
+  styleUrls: ['./approve-timesheet.component.scss'],
 })
 export class ApproveTimesheetComponent implements OnInit {
   private timesheetService: TimesheetService = inject(TimesheetService);
@@ -75,8 +75,10 @@ export class ApproveTimesheetComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         console.error('Failed to load all timesheet history', err);
-        alert(`Unable to load timesheet history (${err.status}). Check server logs.`);
-      }
+        alert(
+          `Unable to load timesheet history (${err.status}). Check server logs.`,
+        );
+      },
     });
   }
 
@@ -84,7 +86,11 @@ export class ApproveTimesheetComponent implements OnInit {
   loadTimesheetRangeForCurrentUser(startDate?: string, endDate?: string) {
     const token = this.authService.getAccessToken?.() ?? undefined;
     const today = new Date();
-    const sDate = startDate ?? new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+    const sDate =
+      startDate ??
+      new Date(today.getFullYear(), today.getMonth(), 1)
+        .toISOString()
+        .split('T')[0];
     const eDate = endDate ?? today.toISOString().split('T')[0];
 
     this.timesheetService.getTimesheetEntries(sDate, eDate, token).subscribe({
@@ -98,26 +104,76 @@ export class ApproveTimesheetComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         console.error('Failed to load timesheet entries', err);
         alert('Unable to load timesheet history. Please try again.');
-      }
+      },
     });
   }
 
   private mapToRow(r: any): TimesheetRow {
-    const empName = r.employeeName || r.username || (r.userId ? `Employee #${r.userId}` : 'Unknown');
+    const empName =
+      r.employeeName ||
+      r.username ||
+      (r.userId ? `Employee #${r.userId}` : 'Unknown');
     const projName = r.projectName || r.project || 'Unknown';
 
     return {
       id: r.id ?? r.timesheetId ?? r.timesheet_id ?? '',
       employee: empName,
       empId: String(r.userId ?? r.empId ?? ''),
-      dateRange: r.startDate && r.endDate ? `${r.startDate} - ${r.endDate}` : (r.dateRange ?? ''),
+      dateRange:
+        r.startDate && r.endDate
+          ? `${r.startDate} - ${r.endDate}`
+          : (r.dateRange ?? ''),
       client: r.client ?? r.clientName ?? 'Default Client',
       project: projName,
       hours: Number(r.totalHours ?? r.hours ?? 0),
-      type: r.timesheetType ?? (r.type ?? 'WEEKLY'),
+      type: r.timesheetType ?? r.type ?? 'WEEKLY',
       status: this.mapStatus(r.status),
-      submitted: r.startDate ?? (r.submitted ?? '')
+      submitted: r.startDate ?? r.submitted ?? '',
     };
+  }
+  // View Timesheet Details
+  showDetailsModal = false;
+  detailsLoading = false;
+  detailsError = '';
+  selectedRow: any = null;
+  selectedDetails: any = null;
+
+  viewDetails(row: any): void {
+    this.selectedRow = row;
+    this.selectedDetails = null;
+    this.detailsError = '';
+    this.detailsLoading = true;
+    this.showDetailsModal = true;
+
+    const token = this.authService.getAccessToken?.() ?? undefined;
+
+    this.timesheetService.getTimesheetDetails(row.id, token).subscribe({
+      next: (res: any) => {
+        this.detailsLoading = false;
+        this.selectedDetails = res?.data ?? res;
+      },
+
+      error: (err: any) => {
+        console.error(err);
+        this.detailsLoading = false;
+        this.detailsError = 'Unable to load timesheet details.';
+      },
+    });
+  }
+
+  closeDetails(): void {
+    this.showDetailsModal = false;
+    this.selectedDetails = null;
+  }
+  getDetailsTotalHours(): number {
+    if (!this.selectedDetails?.entries) {
+      return 0;
+    }
+
+    return this.selectedDetails.entries.reduce(
+      (total: number, entry: any) => total + Number(entry.hoursWorked || 0),
+      0,
+    );
   }
 
   setTab(tab: 'All' | 'Pending' | 'Approved' | 'Rejected') {
@@ -127,18 +183,23 @@ export class ApproveTimesheetComponent implements OnInit {
 
   applyFilters() {
     const s = this.filters.search?.toLowerCase().trim();
-    this.displayed = this.allRows.filter(r => {
+    this.displayed = this.allRows.filter((r) => {
       const matchSearch =
         !s ||
         r.employee.toLowerCase().includes(s) ||
         r.client.toLowerCase().includes(s) ||
         r.project.toLowerCase().includes(s);
 
-      const matchEmployee = !this.filters.employee || r.empId === this.filters.employee;
-      const matchTabStatus = this.activeTab === 'All' || r.status === this.activeTab;
-      const matchDropdownStatus = !this.filters.status || r.status === this.filters.status;
+      const matchEmployee =
+        !this.filters.employee || r.empId === this.filters.employee;
+      const matchTabStatus =
+        this.activeTab === 'All' || r.status === this.activeTab;
+      const matchDropdownStatus =
+        !this.filters.status || r.status === this.filters.status;
 
-      return matchSearch && matchEmployee && matchTabStatus && matchDropdownStatus;
+      return (
+        matchSearch && matchEmployee && matchTabStatus && matchDropdownStatus
+      );
     });
   }
 
@@ -152,7 +213,7 @@ export class ApproveTimesheetComponent implements OnInit {
    */
   approve(row: TimesheetRow) {
     if (!row?.id || row.status !== 'Pending') {
-       // Button is disabled in template; guard here as well
+      // Button is disabled in template; guard here as well
       return;
     }
     const token = this.authService.getAccessToken?.() ?? undefined;
@@ -160,18 +221,27 @@ export class ApproveTimesheetComponent implements OnInit {
     this.timesheetService.approveTimesheet(row.id, token).subscribe({
       next: () => {
         row.status = 'Approved';
+        if (this.selectedDetails && this.selectedRow?.id === row.id) {
+          this.selectedDetails.status = 'APPROVED';
+        }
         this.updateStats();
         alert(`Timesheet for ${row.employee} approved successfully`);
       },
       error: (err: HttpErrorResponse) => {
-        if (err?.status === 409 && /approved/i.test(err?.error?.message || '')) {
-            // Already approved – sync UI
+        if (
+          err?.status === 409 &&
+          /approved/i.test(err?.error?.message || '')
+        ) {
+          // Already approved – sync UI
           row.status = 'Approved';
           this.updateStats();
         }
         console.error('Approve failed', err);
-        alert(err?.error?.message || `Failed to approve timesheet for ${row.employee}.`);
-      }
+        alert(
+          err?.error?.message ||
+            `Failed to approve timesheet for ${row.employee}.`,
+        );
+      },
     });
   }
 
@@ -183,31 +253,48 @@ export class ApproveTimesheetComponent implements OnInit {
       return;
     }
     const token = this.authService.getAccessToken?.() ?? undefined;
-    const reason = prompt('Enter rejection reason (optional):') ?? '';
+    const reason = prompt('Enter rejection reason:');
+
+    if (reason === null || !reason.trim()) {
+      alert('Rejection reason is required.');
+      return;
+    }
 
     this.timesheetService.rejectTimesheet(row.id, reason, token).subscribe({
       next: () => {
         row.status = 'Rejected';
+        if (this.selectedDetails && this.selectedRow?.id === row.id) {
+          this.selectedDetails.status = 'REJECTED';
+        }
         this.updateStats();
         alert(`Timesheet for ${row.employee} rejected successfully`);
       },
       error: (err: HttpErrorResponse) => {
-        if (err?.status === 409 && /rejected/i.test(err?.error?.message || '')) {
+        if (
+          err?.status === 409 &&
+          /rejected/i.test(err?.error?.message || '')
+        ) {
           // Already rejected – sync UI
           row.status = 'Rejected';
           this.updateStats();
         }
         console.error('Reject failed', err);
-        alert(err?.error?.message || `Failed to reject timesheet for ${row.employee}.`);
-      }
+        alert(
+          err?.error?.message ||
+            `Failed to reject timesheet for ${row.employee}.`,
+        );
+      },
     });
   }
 
   updateStats() {
-    const pending = this.allRows.filter(r => r.status === 'Pending').length;
-    const approved = this.allRows.filter(r => r.status === 'Approved').length;
-    const rejected = this.allRows.filter(r => r.status === 'Rejected').length;
-    const totalHours = this.allRows.reduce((sum, r) => sum + (r.status === 'Approved' ? r.hours : 0), 0);
+    const pending = this.allRows.filter((r) => r.status === 'Pending').length;
+    const approved = this.allRows.filter((r) => r.status === 'Approved').length;
+    const rejected = this.allRows.filter((r) => r.status === 'Rejected').length;
+    const totalHours = this.allRows.reduce(
+      (sum, r) => sum + (r.status === 'Approved' ? r.hours : 0),
+      0,
+    );
     this.stats = { pending, approved, rejected, totalHours };
   }
 
