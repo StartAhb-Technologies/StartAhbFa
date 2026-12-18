@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { EmployeeDirectoryMainComponent } from './layout/employee-directory-main';
 import { AdminHomeComponent } from './admin-home/admin-home.component';
+import { RegisterEmployeeComponent } from './register-employee/register-employee.component';
 
 export const EMPLOYEE_DIRECTORY_ROUTES: Routes = [
   {
@@ -15,6 +16,10 @@ export const EMPLOYEE_DIRECTORY_ROUTES: Routes = [
       {
         path: 'home',
         component: AdminHomeComponent
+      },
+      {
+        path: 'register-employee',
+        component: RegisterEmployeeComponent
       }
     ]
   }
