@@ -2,7 +2,7 @@
   <div class="time-log-box">
     <h2>Time Log</h2>
 
-     <div class="dropdown-row">
+    <div class="dropdown-row">
       <div class="dropdown-group">
         <label for="project">Project</label>
         <select id="project" [(ngModel)]="selectedProject">
@@ -29,8 +29,20 @@
     </div>
 
     <div class="view-toggle">
-      <button class="toggle-btn" [class.active]="view === 'weekly'" (click)="setView('weekly')">Weekly</button>
-      <button class="toggle-btn" [class.active]="view === 'monthly'" (click)="setView('monthly')">Monthly</button>
+      <button
+        class="toggle-btn"
+        [class.active]="view === 'weekly'"
+        (click)="setView('weekly')"
+      >
+        Weekly
+      </button>
+      <button
+        class="toggle-btn"
+        [class.active]="view === 'monthly'"
+        (click)="setView('monthly')"
+      >
+        Monthly
+      </button>
     </div>
 
     <div class="date-navigation">
@@ -44,19 +56,7 @@
       <div class="day" *ngFor="let day of weekDays">
         <label>
           {{ day.name }}<br />
-          <small>{{ day.date | date: 'MMM d' }}</small>
-        </label>
-        <input type="number" min="0" max="24" [(ngModel)]="day.hours" [disabled]="!day.editable"placeholder="Hr"/>
-        <div *ngIf="!day.editable" class="locked-indicator"></div>
-      </div>
-    </div>
-
-    <!-- Monthly View -->
-    <div class="month-grid" *ngIf="view === 'monthly'">
-      <div class="day" *ngFor="let day of monthDays">
-        <label>
-          {{ day.date | date: 'EEE' }}<br />
-          <small>{{ day.date | date: 'MMM d' }}</small>
+          <small>{{ day.date | date: "MMM d" }}</small>
         </label>
         <input
           type="number"
@@ -66,6 +66,46 @@
           [disabled]="!day.editable"
           placeholder="Hr"
         />
+
+        <!-- Description -->
+        <div class="description-field">
+          <textarea
+            [(ngModel)]="day.description"
+            [disabled]="!day.editable"
+            placeholder="Briefly describe your work..."
+            rows="2"
+          ></textarea>
+        </div>
+        <div *ngIf="!day.editable" class="locked-indicator"></div>
+      </div>
+    </div>
+
+    <!-- Monthly View -->
+    <div class="month-grid" *ngIf="view === 'monthly'">
+      <div class="day" *ngFor="let day of monthDays">
+        <label>
+          {{ day.date | date: "EEE" }}<br />
+          <small>{{ day.date | date: "MMM d" }}</small>
+        </label>
+        <input
+          type="number"
+          min="0"
+          max="24"
+          [(ngModel)]="day.hours"
+          [disabled]="!day.editable"
+          placeholder="Hr"
+        />
+
+        <!-- Description -->
+        <div class="description-field">
+  <textarea
+    [(ngModel)]="day.description"
+    [disabled]="!day.editable"
+    placeholder="Briefly describe your work..."
+    rows="2"
+  ></textarea>
+</div>
+        <div *ngIf="!day.editable" class="locked-indicator"></div>
         <div *ngIf="!day.editable" class="locked-indicator"></div>
       </div>
     </div>

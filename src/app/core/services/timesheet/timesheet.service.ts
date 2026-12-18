@@ -36,6 +36,16 @@ export class TimesheetService {
     const url = `${this.baseUrl}/history/all`;
     return this.http.get<any>(url, this.authHeaders(token));
   }
+// Get individual timesheet details
+getTimesheetDetails(id: number | string, token?: string): Observable<any> {
+
+  const url = `${this.baseUrl}/${id}/details`;
+
+  return this.http.get<any>(
+    url,
+    this.authHeaders(token)
+  );
+}
 
   /** GET /timesheet/history */
   getMyHistory(token?: string | null): Observable<any> {
