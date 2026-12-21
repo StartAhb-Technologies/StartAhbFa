@@ -134,6 +134,9 @@ import { DocumentsComponent } from './modules/employee-hr/pages/onboarding/docum
 import { ProfessionalInformationComponent } from './modules/employee-hr/pages/onboarding/professional-information/professional-information.component';
 import { ChatWorkspaceComponent } from './modules/chat/components/chat-workspace/chat-workspace.component';
 
+//Employee-Directory Module
+import { EMPLOYEE_DIRECTORY_ROUTES } from './modules/employee-directory/employee-directory.routes';
+
 
 export const routes: Routes = [
 
@@ -278,6 +281,12 @@ export const routes: Routes = [
           { path: 'myticket', component: MyticketComponent },
         ],
       },
+      {
+         path: 'employee-directory',
+         canActivate: [authGuard, RoleGuard],
+         data: { roles: ['ROLE_ADMIN'] },
+         children: EMPLOYEE_DIRECTORY_ROUTES
+},
       {
         path: 'ticket',
         component: TicketLayoutComponent,

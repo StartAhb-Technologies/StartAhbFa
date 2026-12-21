@@ -1,0 +1,19 @@
+<div class="employee-directory-container">
+
+  <aside class="employee-directory-sidebar">
+    <h3>Employee Directory</h3>
+
+    <nav>
+      <a routerLink="home" routerLinkActive="active">Home</a>
+      <a routerLink="register-employee" routerLinkActive="active">Register Employee</a>
+      <a routerLink="directory" routerLinkActive="active">Employee Directory</a>
+      <a routerLink="timesheet-overview" routerLinkActive="active">Timesheet Overview</a>
+      <a routerLink="role-permissions" routerLinkActive="active">Role Permissions</a>
+    </nav>
+  </aside>
+
+  <main class="employee-directory-content">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>
