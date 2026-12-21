@@ -1,9 +1,13 @@
 .calendar-wrapper {
   padding: 24px 32px;
-  background-color: #F8FAFC;
+  background-color: #f8fafc;
   min-height: calc(100vh - 60px);
   box-sizing: border-box;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .page-header-group {
@@ -13,13 +17,13 @@
 .page-title {
   font-size: 20px;
   font-weight: 700;
-  color: #0F172A;
+  color: #0f172a;
   margin: 0 0 4px 0;
 }
 
 .page-subtitle {
   font-size: 13px;
-  color: #64748B;
+  color: #64748b;
   margin: 0;
 }
 
@@ -40,34 +44,36 @@
 .select-dropdown {
   padding: 6px 32px 6px 14px;
   border-radius: 8px;
-  border: 1px solid #E2E8F0;
-  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2064748B' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") no-repeat right 10px center;
+  border: 1px solid #e2e8f0;
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2064748B' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")
+    no-repeat right 10px center;
   background-size: 14px;
   appearance: none;
   font-size: 13px;
   font-weight: 600;
-  color: #0F172A;
+  color: #0f172a;
   cursor: pointer;
   outline: none;
 
   &:focus {
-    border-color: #3B82F6;
+    border-color: #3b82f6;
   }
 }
 
 .btn-today {
   padding: 6px 18px;
   border-radius: 8px;
-  border: 1px solid #E2E8F0;
-  background: #FFFFFF;
-  color: #0F172A;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background-color: #F1F5F9;
+    background-color: #f1f5f9;
   }
 }
 
@@ -89,12 +95,27 @@
   height: 8px;
   border-radius: 50%;
 
-  &.dot-green  { background-color: #22C55E; }
-  &.dot-red    { background-color: #EF4444; }
-  &.dot-purple { background-color: #A855F7; }
-  &.dot-blue   { background-color: #3B82F6; }
-  &.dot-amber  { background-color: #F59E0B; }
-  &.dot-gray   { background-color: #94A3B8; }
+  &.dot-green {
+    background-color: #22c55e;
+  }
+  &.dot-red {
+    background-color: #ef4444;
+  }
+  &.dot-purple {
+    background-color: #a855f7;
+  }
+  &.dot-blue {
+    background-color: #3b82f6;
+  }
+  &.dot-amber {
+    background-color: #f59e0b;
+  }
+  &.dot-gray {
+    background-color: #94a3b8;
+  }
+  &.dot-orange {
+    background-color: #f97316;
+  }
 }
 
 .legend-text {
@@ -105,8 +126,8 @@
 
 /* Grid Card */
 .calendar-grid-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -122,7 +143,7 @@
   text-align: center;
   font-size: 11px;
   font-weight: 700;
-  color: #64748B;
+  color: #64748b;
   letter-spacing: 0.05em;
   padding-bottom: 8px;
 }
@@ -151,13 +172,15 @@
   cursor: pointer;
 
   &:hover {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
   }
 
   .day-number {
     font-size: 13px;
     font-weight: 700;
-    color: #0F172A;
+    color: #0f172a;
   }
 
   .status-chip {
@@ -168,53 +191,138 @@
 
   /* Cell Variations */
   &.cell-present {
-    background-color: #F0FDF4;
+    background-color: #f0fdf4;
 
-    .day-number, .chip-title {
-      color: #16A34A;
+    .day-number,
+    .chip-title {
+      color: #16a34a;
     }
   }
 
   &.cell-absent {
-    background-color: #FEF2F2;
+    background-color: #fef2f2;
 
-    .day-number, .chip-title {
-      color: #DC2626;
+    .day-number,
+    .chip-title {
+      color: #dc2626;
     }
   }
 
   &.cell-team-event {
-    background-color: #F3E8FF;
+    background-color: #f3e8ff;
 
-    .day-number, .chip-title {
-      color: #7C3AED;
+    .day-number,
+    .chip-title {
+      color: #7c3aed;
     }
   }
 
   &.cell-holiday {
-    background-color: #EFF6FF;
+    background-color: #eff6ff;
 
-    .day-number, .chip-title {
-      color: #2563EB;
+    .day-number,
+    .chip-title {
+      color: #2563eb;
     }
   }
 
   &.cell-on-leave {
-    background-color: #FEF3C7;
+    background-color: #fef3c7;
 
-    .day-number, .chip-title {
-      color: #D97706;
+    .day-number,
+    .chip-title {
+      color: #d97706;
     }
   }
 
-  &.cell-weekend, &.cell-normal {
-    background-color: #F8FAFC;
+  &.cell-weekend,
+  &.cell-normal {
+    background-color: #f8fafc;
 
     .day-number {
-      color: #64748B;
+      color: #64748b;
     }
     .chip-title {
-      color: #94A3B8;
+      color: #94a3b8;
+    }
+  }
+}
+.cell-incomplete {
+  background-color: #fff7ed;
+  border-color: #fdba74;
+
+  .day-number {
+    color: #ea580c;
+  }
+
+  .status-chip {
+    color: #ea580c;
+  }
+}
+
+.grid-day-cell {
+  cursor: pointer;
+}
+
+.detail-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.detail-modal-card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 20px 24px;
+  width: 360px;
+  max-width: 90vw;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #64748B;
+    }
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #F1F5F9;
+    font-size: 13px;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: #64748B;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      color: #0F172A;
+      font-weight: 500;
     }
   }
 }

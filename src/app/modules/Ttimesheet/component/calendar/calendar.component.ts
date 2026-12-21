@@ -110,8 +110,12 @@ export class CalendarComponent implements OnInit {
             return d === formattedDate;
           });
 
-          let cellType: 'present' | 'absent' | 'team-event' | 'holiday' | 'on-leave' | 'weekend' | 'normal' = 'normal';
+          let cellType: 'present' | 'absent' | 'incomplete' | 'team-event' | 'holiday' | 'on-leave' | 'weekend' | 'normal' = 'normal';
           let statusLabel = '';
+
+          const todayStart = new Date(this.today.getFullYear(), this.today.getMonth(), this.today.getDate());
+          const cellStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+          const isPastDay = cellStart < todayStart;
 
           if (isOtherMonth) {
             cellType = 'weekend';
@@ -132,7 +136,10 @@ export class CalendarComponent implements OnInit {
             const rawHours = String(att.total_hours_time || att.totalHours || att.hoursWorked || '0');
             const hrs = rawHours.includes(':') ? parseInt(rawHours.split(':')[0], 10) : Number(rawHours);
 
-            if (attStatus.includes('PRESENT') || hrs >= 8) {
+            if (attStatus.includes('INCOMPLETE') || attStatus.includes('PROGRESS') || (att.checkInTime && !att.checkOutTime)) {
+              cellType = 'incomplete';
+              statusLabel = isToday ? 'In Progress' : 'Incomplete';
+            } else if (attStatus.includes('PRESENT') || hrs >= 8) {
               cellType = 'present';
               statusLabel = 'Present';
             } else if (attStatus.includes('HALF') || (hrs >= 4 && hrs < 8)) {
@@ -142,17 +149,9 @@ export class CalendarComponent implements OnInit {
               cellType = 'absent';
               statusLabel = 'Absent';
             }
-          } else if (date < this.today && !isToday) {
-            cellType = 'present';
-            statusLabel = 'Present';
-          } else if (isToday) {
-            if (att && (!att.checkOutTime || String(att.status || att.attendance_status || '').toUpperCase().includes('PROGRESS'))) {
-              cellType = 'present';
-              statusLabel = 'In Progress';
-            } else {
-              cellType = 'present';
-              statusLabel = 'Present';
-            }
+          } else if (isPastDay) {
+            cellType = 'absent';
+            statusLabel = 'Absent';
           }
 
           weekRow.push({
@@ -165,10 +164,9 @@ export class CalendarComponent implements OnInit {
             statusLabel,
             holiday,
             leave,
-            teamEvent
-          });
-
-          currentDate.setDate(currentDate.getDate() + 1);
+            teamEvent,
+            attendance: att || null
+          });          currentDate.setDate(currentDate.getDate() + 1);
         }
 
         if (week === 5 && weekRow.every(cell => cell.isOtherMonth)) {
