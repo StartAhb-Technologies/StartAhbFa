@@ -172,7 +172,7 @@ previewFile(fileId: number): void {
     if (!token) return null;
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload?.id ?? null;
+      return payload?.userId ?? null;
     } catch {
       return null;
     }
