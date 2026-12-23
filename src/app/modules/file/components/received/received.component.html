@@ -1,113 +1,293 @@
-<div class="received-wrapper">
-  <div class="received-card">
 
-    <!-- Sticky header -->
-    <div class="card-header">
-      <h2 class="received-header">
-        <img src="https://cdn-icons-png.flaticon.com/128/942/942748.png" width="24" />
-        Received Files
-      </h2>
+<div class="received-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="header-icon">▣</div>
+
+    <div class="header-text">
+      <h2>Received Files</h2>
+      <p>Preview, download, or re-share files sent to you by teammates</p>
     </div>
 
-    <!-- Scrollable content -->
-    <div class="scrollable-content">
-      <div *ngIf="loading" class="loading-msg">Loading files…</div>
-      <div *ngIf="error" class="error-msg">{{ error }}</div>
-
-      <!-- Table -->
-      <table class="file-table" *ngIf="!loading && files.length">
-        <thead>
-          <tr>
-            <th>Sr. No</th>
-            <th>Filename</th>
-            <th>Type</th>
-            <th>Size</th>
-            <th>Shared By</th>
-            <th>Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let file of files; let i = index">
-            <td>{{ getSerialNumber(i) }}</td>
-            <td>{{ file.name }}</td>
-            <td>{{ file.type }}</td>
-            <td>{{ formatSize(file.size) }}</td>
-            <td>{{ file.sharedByName }}</td>
-            <td>{{ file.uploadedAt | date: 'short' }}</td>
-            <td>
-              <div class="action-buttons">
-                <button class="preview-btn" (click)="previewFile(file.id)">
-                  <span>Preview</span>
-                </button>
-                <button class="download-btn" (click)="downloadFile(file.id, file.name)">
-                  <span>Download</span>
-                </button>
-                <button class="share-btn" (click)="shareFile(file.id)">
-                  <span>Share</span>
-                </button>
-                <button class="delete-btn" (click)="deleteFile(file.id)">
-                  <span>Delete</span>
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- Pagination -->
-      <div class="pagination" *ngIf="totalPages > 1">
-        <button [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">Prev</button>
-        <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
-        <button [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">Next</button>
-      </div>
+    <div class="header-label">
+      <span class="status-dot"></span>
+      File Sharing
     </div>
   </div>
+
+  <!-- SUMMARY KPI CARDS -->
+  <div class="summary-grid">
+
+    <div class="summary-card total-card">
+      <div class="summary-info">
+        <span class="summary-label">FILES DISPLAYED</span>
+        <strong>{{ files.length }}</strong>
+      </div>
+      <div class="summary-icon blue-icon">▱</div>
+    </div>
+
+    <div class="summary-card size-card">
+      <div class="summary-info">
+        <span class="summary-label">TOTAL SIZE</span>
+        <strong>—</strong>
+      </div>
+      <div class="summary-icon orange-icon">▤</div>
+    </div>
+
+    <div class="summary-card today-card">
+      <div class="summary-info">
+        <span class="summary-label">RECEIVED TODAY</span>
+        <strong>—</strong>
+      </div>
+      <div class="summary-icon green-icon">✉</div>
+    </div>
+
+  </div>
+
+  <!-- SEARCH AND FILTER BAR -->
+  <div class="filter-toolbar">
+
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input
+        type="text"
+        placeholder="Search by filename or sender..."
+        aria-label="Search by filename or sender"
+      />
+    </div>
+
+    <select aria-label="Filter by file type">
+      <option value="">All File Types</option>
+      <option value="pdf">PDF</option>
+      <option value="png">PNG</option>
+      <option value="jpg">JPG</option>
+      <option value="xlsx">XLSX</option>
+      <option value="docx">DOCX</option>
+    </select>
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="loadReceivedFiles()">
+      ↻ Refresh
+    </button>
+
+  </div>
+
+  <!-- FILE TABLE CARD -->
+  <div class="table-card">
+
+    <div *ngIf="loading" class="loading-msg">
+      <span class="loading-icon">↻</span>
+      Loading files...
+    </div>
+
+    <div *ngIf="error" class="error-msg">
+      {{ error }}
+    </div>
+
+    <div class="table-responsive">
+      <table class="file-table" *ngIf="!loading && files.length">
+
+        <thead>
+          <tr>
+            <th>SR. NO</th>
+            <th>FILENAME</th>
+            <th>TYPE</th>
+            <th>SIZE</th>
+            <th>SHARED BY</th>
+            <th>DATE</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let file of files; let i = index">
+
+            <td class="serial-cell">
+              {{ getSerialNumber(i) }}
+            </td>
+
+            <td class="filename-cell">
+              <span class="file-type-icon">▤</span>
+              <span class="filename-text">{{ file.name }}</span>
+            </td>
+
+            <td>
+              <span class="type-badge">
+                {{ file.type }}
+              </span>
+            </td>
+
+            <td class="size-cell">
+              {{ formatSize(file.size) }}
+            </td>
+
+            <td class="sender-cell">
+              {{ file.sharedByName }}
+            </td>
+
+            <td class="date-cell">
+              {{ file.uploadedAt | date: 'short' }}
+            </td>
+
+            <td>
+              <div class="action-buttons">
+
+                <button
+                  class="preview-btn"
+                  (click)="previewFile(file.id)">
+                  Preview
+                </button>
+
+                <button
+                  class="download-btn"
+                  (click)="downloadFile(file.id, file.name)">
+                  Download
+                </button>
+
+                <button
+                  class="share-btn"
+                  (click)="shareFile(file.id)">
+                  Share
+                </button>
+
+                <button
+                  class="delete-btn"
+                  (click)="deleteFile(file.id)">
+                  Delete
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div
+      class="empty-state"
+      *ngIf="!loading && !error && !files.length">
+
+      <div class="empty-icon">▤</div>
+      <h3>No received files</h3>
+      <p>Files shared with you will appear here.</p>
+
+    </div>
+
+    <!-- PAGINATION FOOTER -->
+    <div class="pagination-footer">
+
+      <div class="pagination-info">
+        Showing {{ files.length }} files
+      </div>
+
+      <div class="pagination" *ngIf="totalPages > 1">
+
+        <button
+          [disabled]="currentPage === 0"
+          (click)="changePage(currentPage - 1)">
+          Prev
+        </button>
+
+        <span>
+          Page {{ currentPage + 1 }} of {{ totalPages }}
+        </span>
+
+        <button
+          [disabled]="currentPage >= totalPages - 1"
+          (click)="changePage(currentPage + 1)">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
 </div>
 
-<!--  Universal Preview Modal with SafeResourceUrl -->
-<div class="preview-modal" *ngIf="safePreviewUrl" (click)="closePreview()">
-  <div class="preview-content" (click)="$event.stopPropagation()">
-    <button class="close-btn" (click)="closePreview()">✖</button>
+<!-- UNIVERSAL PREVIEW MODAL -->
+<div
+  class="preview-modal"
+  *ngIf="safePreviewUrl"
+  (click)="closePreview()">
+
+  <div
+    class="preview-content"
+    (click)="$event.stopPropagation()">
+
+    <button
+      class="close-btn"
+      (click)="closePreview()">
+      ✖
+    </button>
 
     <!-- PDF -->
-    <iframe *ngIf="isPdf"
-            [src]="safePreviewUrl"
-            width="100%" height="100%" style="border: none;"></iframe>
+    <iframe
+      *ngIf="isPdf"
+      [src]="safePreviewUrl"
+      width="100%"
+      height="100%"
+      style="border: none;">
+    </iframe>
 
-    <!-- Image -->
-    <img *ngIf="!isPdf && previewFileType.startsWith('image/')"
-         [src]="safePreviewUrl"
-         alt="Preview Image"
-         style="max-width: 100%; height: auto;" />
+    <!-- IMAGE -->
+    <img
+      *ngIf="!isPdf && previewFileType.startsWith('image/')"
+      [src]="safePreviewUrl"
+      alt="Preview Image"
+      style="max-width: 100%; height: auto;" />
 
-    <!-- Audio -->
-    <audio *ngIf="isAudio(previewFileType)" controls style="width: 100%;">
-      <source [src]="safePreviewUrl" [type]="previewFileType" />
+    <!-- AUDIO -->
+    <audio
+      *ngIf="isAudio(previewFileType)"
+      controls
+      style="width: 100%;">
+
+      <source
+        [src]="safePreviewUrl"
+        [type]="previewFileType" />
+
       Your browser does not support the audio element.
     </audio>
 
-    <!-- Video -->
-    <video *ngIf="isVideo(previewFileType)" controls width="100%" height="auto">
-      <source [src]="safePreviewUrl" [type]="previewFileType" />
-      Your browser does not support the video element.
+    <!-- VIDEO -->
+    <video
+      *ngIf="isVideo(previewFileType)"
+      controls
+      width="100%"
+      height="auto">
+
+      <source
+        [src]="safePreviewUrl"
+        [type]="previewFileType" />
+
     </video>
 
-    <!-- Office Docs via Microsoft Viewer -->
-
-<iframe *ngIf="isOffice(previewFileType)"
-        [src]="getOfficeViewerUrl(previewFileId)"
-        width="100%" height="100%" style="border: none;">
-</iframe>
-
-
-
-    <!-- Text/CSV/JSON -->
-    <iframe *ngIf="isText(previewFileType)"
-            [src]="safePreviewUrl"
-            width="100%" height="100%" style="border: none;">
+    <!-- OFFICE DOCUMENTS -->
+    <iframe
+      *ngIf="isOffice(previewFileType)"
+      [src]="getOfficeViewerUrl(previewFileId)"
+      width="100%"
+      height="100%"
+      style="border: none;">
     </iframe>
+
+    <!-- TEXT / CSV / JSON -->
+    <iframe
+      *ngIf="isText(previewFileType)"
+      [src]="safePreviewUrl"
+      width="100%"
+      height="100%"
+      style="border: none;">
+    </iframe>
+
   </div>
+
 </div>
-
-

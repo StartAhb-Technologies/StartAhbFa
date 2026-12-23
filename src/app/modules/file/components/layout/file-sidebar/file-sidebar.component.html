@@ -1,13 +1,38 @@
+
 <div class="file-layout">
+
   <aside class="sidebar">
-    <nav>
-      <ul>
-        <li><a routerLink="/layout/file/upload" routerLinkActive="active">Upload File</a></li>
-        <li><a routerLink="/layout/file/received" routerLinkActive="active">Received Files</a></li>
-       </ul>
+
+    <!-- File Module Badge -->
+    <div class="module-badge" title="File Sharing">
+      F
+    </div>
+
+    <!-- File Module Navigation -->
+    <nav class="sidebar-nav">
+      <a
+        routerLink="/layout/file/upload"
+        routerLinkActive="active"
+        title="Upload File"
+        aria-label="Upload File"
+      >
+        <span class="nav-icon">↑</span>
+      </a>
+
+      <a
+        routerLink="/layout/file/received"
+        routerLinkActive="active"
+        title="Received Files"
+        aria-label="Received Files"
+      >
+        <span class="nav-icon">▣</span>
+      </a>
     </nav>
+
   </aside>
+
   <main class="main-view">
     <router-outlet></router-outlet>
   </main>
+
 </div>

@@ -1,28 +1,219 @@
-<div class="upload-card">
-  <h2>File Upload</h2>
 
-  <div class="dropzone">
-    <p>Drag and drop files here, or</p>
-    <button (click)="triggerFileInput()">Browse</button>
-    <input type="file" id="fileInput" (change)="onFileChange($event)" hidden />
+<div class="upload-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-icon">⇧</div>
+    <div class="header-text">
+      <h2>Upload Files</h2>
+      <p>Share your files securely with your teammates</p>
+    </div>
+    <div class="header-status">File Sharing</div>
   </div>
 
-  <label>Name</label>
-  <input type="text" [(ngModel)]="name" placeholder="File name" />
+  <!-- Main Content -->
+  <div class="upload-content">
 
-  <div style="display: flex; gap: 10px;">
-    <div style="flex: 1;">
-      <label>Type</label>
-      <input type="text" [(ngModel)]="type" placeholder="e.g., image/png" />
+    <!-- Upload Section -->
+    <div class="upload-main-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Upload a New File</h3>
+          <p>Select a file and provide the recipient details below.</p>
+        </div>
+        <span class="step-label">NEW UPLOAD</span>
+      </div>
+
+      <!-- Dropzone -->
+      <div class="dropzone">
+
+        <div class="upload-icon">↑</div>
+
+        <h3>Drag and drop your file here</h3>
+        <p>Choose a file from your computer to get started</p>
+
+        <button type="button" class="browse-btn"
+                (click)="triggerFileInput()">
+          Browse Files
+        </button>
+
+        <input
+          type="file"
+          id="fileInput"
+          (change)="onFileChange($event)"
+          hidden
+        />
+
+        <span class="supported-text">
+          Select your file using the Browse button
+        </span>
+
+      </div>
+
+      <!-- Selected File Preview -->
+      <div class="selected-file" *ngIf="selectedFile">
+
+        <div class="file-preview-icon">▤</div>
+
+        <div class="file-preview-details">
+          <strong>{{ selectedFile.name }}</strong>
+          <span>{{ type || 'Unknown file type' }}</span>
+        </div>
+
+        <div class="file-selected-badge">
+          Selected
+        </div>
+
+      </div>
+
+      <!-- File Metadata -->
+      <div class="metadata-section">
+
+        <div class="section-title">
+          <h3>File Information</h3>
+          <span>FILE DETAILS</span>
+        </div>
+
+        <div class="metadata-row">
+
+          <div class="form-group">
+            <label>File Name</label>
+            <input
+              type="text"
+              [(ngModel)]="name"
+              placeholder="Enter file name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>File Type</label>
+            <input
+              type="text"
+              [(ngModel)]="type"
+              placeholder="e.g. application/pdf"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Size (KB)</label>
+            <input
+              type="text"
+              [value]="size"
+              readonly
+            />
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Recipient -->
+      <div class="recipient-section">
+
+        <h3>Recipient Details</h3>
+
+        <div class="form-group">
+          <label>Receiver Username</label>
+          <input
+            type="text"
+            [(ngModel)]="receiverUsername"
+            placeholder="Enter receiver's username"
+          />
+          <span class="field-hint">
+            Enter the username of the teammate receiving this file.
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Upload Checklist -->
+      <div class="checklist-section">
+
+        <h3>Before You Upload</h3>
+
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          <span>Select the file you want to share.</span>
+        </div>
+
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          <span>Verify the file information.</span>
+        </div>
+
+        <div class="checklist-item">
+          <span class="check-icon">✓</span>
+          <span>Enter the receiver's username.</span>
+        </div>
+
+      </div>
+
+      <!-- Upload Button -->
+      <button
+        type="button"
+        class="upload-btn"
+        (click)="uploadFile()">
+
+        <span>↑</span>
+        Upload File
+
+      </button>
+
     </div>
-    <div style="flex: 1;">
-      <label>Size (KB)</label>
-      <input type="text" [value]="size" readonly />
+
+    <!-- Right Side Panel -->
+    <div class="upload-side-panel">
+
+      <!-- Information Card -->
+      <div class="side-card">
+        <div class="side-card-icon">▤</div>
+
+        <h3>Secure File Sharing</h3>
+
+        <p>
+          Share important documents and files with your teammates
+          through the File Sharing module.
+        </p>
+
+        <div class="info-divider"></div>
+
+        <div class="info-point">
+          <span>✓</span>
+          <div>
+            <strong>Easy Sharing</strong>
+            <p>Share files using recipient usernames.</p>
+          </div>
+        </div>
+
+        <div class="info-point">
+          <span>✓</span>
+          <div>
+            <strong>Supported File Types</strong>
+            <p>Upload documents, images and other files.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Recent Recipients Panel -->
+      <div class="side-card recent-card">
+
+        <div class="recent-heading">
+          <h3>Recent Recipients</h3>
+          <span class="recent-icon">♧</span>
+        </div>
+
+        <div class="empty-recipients">
+          <div class="empty-icon">♙</div>
+          <strong>No recent recipients</strong>
+          <p>Recipient history is not available yet.</p>
+        </div>
+
+      </div>
+
     </div>
+
   </div>
 
-  <label>Receiver Username</label>
-  <input type="text" [(ngModel)]="receiverUsername" placeholder="Enter receiver's username" />
-
-  <button class="upload-btn" (click)="uploadFile()">UPLOAD</button>
 </div>
