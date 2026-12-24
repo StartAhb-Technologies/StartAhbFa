@@ -1,32 +1,52 @@
 <div class="time-log-container">
   <div class="time-log-box">
-    <h2>Time Log</h2>
+    <!-- ===== CRM-1203 START: Header status badge (hide REJECTED on Time Log), feedback banner & locked dropdowns ===== -->
+    <div class="header-row">
+      <h2>Time Log</h2>
+      <span
+        *ngIf="currentStatus && currentStatus !== 'REJECTED'"
+        class="status-badge"
+        [ngClass]="'status-' + currentStatus.toLowerCase()"
+      >
+        {{ currentStatus }}
+      </span>
+    </div>
+
+    <div
+      *ngIf="feedbackMessage"
+      class="feedback-banner"
+      [class.success]="feedbackType === 'success'"
+      [class.error]="feedbackType === 'error'"
+    >
+      {{ feedbackMessage }}
+    </div>
 
     <div class="dropdown-row">
       <div class="dropdown-group">
         <label for="project">Project</label>
-        <select id="project" [(ngModel)]="selectedProject">
+        <select id="project" [(ngModel)]="selectedProject" [disabled]="!isPeriodEditable">
           <option value="">Select Project</option>
-          <option *ngFor="let project of projects">{{ project }}</option>
+          <option *ngFor="let project of projects" [value]="project">{{ project }}</option>
         </select>
       </div>
 
       <div class="dropdown-group">
         <label for="job">Job</label>
-        <select id="job" [(ngModel)]="selectedJob">
+        <select id="job" [(ngModel)]="selectedJob" [disabled]="!isPeriodEditable">
           <option value="">Select Job</option>
-          <option *ngFor="let job of jobs">{{ job }}</option>
+          <option *ngFor="let job of jobs" [value]="job">{{ job }}</option>
         </select>
       </div>
 
       <div class="dropdown-group">
         <label for="workItem">Work Item</label>
-        <select id="workItem" [(ngModel)]="selectedWorkItem">
+        <select id="workItem" [(ngModel)]="selectedWorkItem" [disabled]="!isPeriodEditable">
           <option value="">Select Work Item</option>
-          <option *ngFor="let item of workItems">{{ item }}</option>
+          <option *ngFor="let item of workItems" [value]="item">{{ item }}</option>
         </select>
       </div>
     </div>
+    <!-- ===== CRM-1203 END (CRM-1203) ===== -->
 
     <div class="view-toggle">
       <button
@@ -105,8 +125,9 @@
     rows="2"
   ></textarea>
 </div>
+        <!-- ===== CRM-1203 START: Remove duplicate locked-indicator ===== -->
         <div *ngIf="!day.editable" class="locked-indicator"></div>
-        <div *ngIf="!day.editable" class="locked-indicator"></div>
+        <!-- ===== CRM-1203 END (CRM-1203) ===== -->
       </div>
     </div>
 
@@ -122,18 +143,27 @@
         </div>
       </div>
 -->
+      <!-- ===== CRM-1203 START: Save Draft & Submit disabled/loading state ===== -->
       <div class="buttons">
-        <button class="btn draft" (click)="saveDraft()">Save Draft</button>
+        <button
+          class="btn draft"
+          [disabled]="!isPeriodEditable || isSavingDraft || isSubmitting"
+          (click)="saveDraft()"
+        >
+          {{ isSavingDraft ? 'Saving...' : 'Save Draft' }}
+        </button>
 
         <!-- Submit only visible to employees (not manager/admin) -->
         <button
           class="btn submit"
           *ngIf="!isManager && !isAdmin"
+          [disabled]="!isPeriodEditable || isSubmitting || isSavingDraft"
           (click)="submit()"
         >
-          Submit for Approval
+          {{ isSubmitting ? 'Submitting...' : 'Submit for Approval' }}
         </button>
       </div>
+      <!-- ===== CRM-1203 END (CRM-1203) ===== -->
     </div>
   </div>
 </div>

@@ -23,13 +23,30 @@ export class TimesheetService {
     return this.http.post<any>(url, payload, this.authHeaders(token));
   }
 
-  /** GET /timesheet?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD */
-  getTimesheetEntries(startDate: string, endDate: string, token?: string | null): Observable<any> {
+  // ===== CRM-1203 START: Add saveDraft API & pass timesheetType in getTimesheetEntries =====
+  /** POST /timesheet/draft */
+  saveDraft(payload: any, token?: string | null): Observable<any> {
+    const url = `${this.baseUrl}/draft`;
+    return this.http.post<any>(url, payload, this.authHeaders(token));
+  }
+
+  /** GET /timesheet/view?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD&timesheetType=WEEKLY|MONTHLY */
+  getTimesheetEntries(
+    startDate: string,
+    endDate: string,
+    token?: string | null,
+    timesheetType?: 'WEEKLY' | 'MONTHLY'
+  ): Observable<any> {
+    const params: any = { startDate, endDate };
+    if (timesheetType) {
+      params.timesheetType = timesheetType;
+    }
     return this.http.get<any>(`${this.baseUrl}/view`, {
-      params: { startDate, endDate },
+      params,
       ...this.authHeaders(token)
     });
   }
+  // ===== CRM-1203 END (CRM-1203) =====
 
   /** GET /timesheet/history/all */
   getAllTimesheets(token?: string | null): Observable<any> {
