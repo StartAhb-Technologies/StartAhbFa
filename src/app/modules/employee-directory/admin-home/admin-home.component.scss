@@ -7,7 +7,6 @@
 }
 
 /* TOP HERO SECTION */
-
 .dashboard-hero {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -23,7 +22,6 @@
 }
 
 /* ADMIN PROFILE CARD */
-
 .admin-profile-card {
   background: #eef3ff;
   border: 1px solid #dce4f2;
@@ -111,7 +109,6 @@
 }
 
 /* WELCOME AND KPI SECTION */
-
 .welcome-content {
   min-width: 0;
 
@@ -167,7 +164,6 @@
 }
 
 /* QUICK ACTION CARDS */
-
 .quick-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -230,7 +226,6 @@
 }
 
 /* BOTTOM PANELS */
-
 .dashboard-bottom {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
@@ -280,7 +275,6 @@
 }
 
 /* MANAGER TIMESHEET TABLE */
-
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -320,12 +314,14 @@
   }
 }
 
+/* TIMESHEET STATUS BADGES */
 .status-badge {
   display: inline-block;
   padding: 5px 10px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 
   &.pending {
     background: #fff3cd;
@@ -340,6 +336,7 @@
   }
 }
 
+/* APPROVE BUTTON */
 .approve-button {
   background: #d8f0df;
   color: #176b32;
@@ -349,19 +346,36 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #c4e6ce;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 
+/* VERIFIED LABEL */
 .verified-text {
-  color: #46515d;
-  font-size: 13px;
+  color: #176b32;
+  background: #d9f0df;
+  border: 1px solid #398d52;
+  border-radius: 5px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* APPROVED ROW */
+.timesheet-panel tbody tr:has(.status-badge.approved) {
+  background: #f8fcf9;
 }
 
 /* RECENT ORGANIZATION ACTIVITY */
-
 .activity-list {
   display: flex;
   flex-direction: column;
@@ -405,7 +419,6 @@
 }
 
 /* RESPONSIVE DESIGN */
-
 @media (max-width: 1100px) {
   .dashboard-hero {
     grid-template-columns: 1fr;
