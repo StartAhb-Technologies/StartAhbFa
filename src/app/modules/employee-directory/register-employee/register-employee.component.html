@@ -1,1 +1,293 @@
-<p>register-employee works!</p>
+<div class="register-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Register Employee &amp; Assign Role</h1>
+      <p class="subtitle">
+        Create an employee account, assign their portal role (Employee, HR, or Manager), and map their reporting manager.
+      </p>
+    </div>
+
+    <button type="button" class="btn-outline" (click)="viewAllEmployees()">
+      View All Employees
+    </button>
+  </div>
+
+  <!-- Main 2-Column Layout -->
+  <div class="content-grid">
+    <!-- Left Column: Registration Form -->
+    <form class="form-card" [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Status Messages -->
+      <div class="alert alert--success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="alert alert--error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <!-- 1. Basic Information -->
+      <section class="form-section">
+        <div class="section-header">
+          <h2>1. Basic Information</h2>
+          <div class="emp-id-box">
+            <label for="empCode">ID:</label>
+            <input
+              id="empCode"
+              type="text"
+              formControlName="empCode"
+              placeholder="EMP-2049"
+              class="emp-id-input"
+            />
+          </div>
+        </div>
+        <div class="field-error" *ngIf="isInvalid('empCode')">
+          Employee ID is required.
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name <span class="req">*</span></label>
+            <input
+              id="firstName"
+              type="text"
+              formControlName="firstName"
+              placeholder="e.g. John"
+            />
+            <div class="field-error" *ngIf="isInvalid('firstName')">
+              First Name is required.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name <span class="req">*</span></label>
+            <input
+              id="lastName"
+              type="text"
+              formControlName="lastName"
+              placeholder="e.g. Doe"
+            />
+            <div class="field-error" *ngIf="isInvalid('lastName')">
+              Last Name is required.
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Work Email <span class="req">*</span></label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="john.doe@startahb.com"
+            />
+            <div class="field-error" *ngIf="isInvalid('email')">
+              Please enter a valid work email.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input
+              id="phone"
+              type="text"
+              formControlName="phone"
+              placeholder="+91 98765 43210"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="joiningDate">Joining Date</label>
+            <input
+              id="joiningDate"
+              type="date"
+              formControlName="joiningDate"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="status">Account Status</label>
+            <select id="status" formControlName="status">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Role & Reporting Manager Assignment -->
+      <section class="form-section">
+        <div class="section-header">
+          <div>
+            <h2>2. Role &amp; Reporting Manager Assignment</h2>
+            <p class="section-hint">
+              Select one of the 3 portal roles and assign the reporting manager who will approve their timesheets.
+            </p>
+          </div>
+        </div>
+
+        <div class="role-cards">
+          <label
+            class="role-card"
+            *ngFor="let r of roleOptions"
+            [class.selected]="registerForm.get('role')?.value === r.value"
+            (click)="selectRole(r.value)"
+          >
+            <input
+              type="radio"
+              name="role"
+              [value]="r.value"
+              [checked]="registerForm.get('role')?.value === r.value"
+            />
+            <div class="role-card__content">
+              <span class="role-card__title">{{ r.label }}</span>
+              <span class="role-card__desc">{{ r.description }}</span>
+            </div>
+          </label>
+        </div>
+        <div class="field-error" *ngIf="isInvalid('role')">
+          Please select a portal role (Employee, HR, or Manager).
+        </div>
+
+        <div class="form-group full-width">
+          <label for="managerId">Assign Reporting Manager <span class="req">*</span></label>
+          <select id="managerId" formControlName="managerId">
+            <option value="">-- Select Reporting Manager --</option>
+            <option *ngFor="let mgr of managers" [value]="mgr.id">
+              {{ mgr.name }}{{ mgr.title ? ' — ' + mgr.title : '' }}{{ mgr.reportCount !== undefined ? ' (' + mgr.reportCount + ' reports)' : '' }}
+            </option>
+          </select>
+          <small class="help-text">
+            This employee's weekly timesheets and leave requests will route to the selected Manager's portal.
+          </small>
+          <div class="field-error" *ngIf="isInvalid('managerId')">
+            Please select a Reporting Manager.
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="department">Department <span class="req">*</span></label>
+            <select id="department" formControlName="department">
+              <option value="">-- Select Department --</option>
+              <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
+            </select>
+            <div class="field-error" *ngIf="isInvalid('department')">
+              Department is required.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="designation">Designation</label>
+            <input
+              id="designation"
+              type="text"
+              formControlName="designation"
+              placeholder="e.g. Software Developer"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Compensation & Identity -->
+      <section class="form-section form-section--last">
+        <h2>3. Compensation &amp; Identity</h2>
+
+        <div class="form-row form-row--three">
+          <div class="form-group">
+            <label for="annualCtc">Annual CTC</label>
+            <input
+              id="annualCtc"
+              type="number"
+              formControlName="annualCtc"
+              placeholder="e.g. 950000"
+              min="0"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="panNumber">PAN Number</label>
+            <input
+              id="panNumber"
+              type="text"
+              formControlName="panNumber"
+              placeholder="ABCDE1234F"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="workLocation">Work Location</label>
+            <select id="workLocation" formControlName="workLocation">
+              <option *ngFor="let loc of workLocations" [value]="loc">{{ loc }}</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Form Footer Buttons -->
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="resetForm()" [disabled]="submitting">
+          Reset Form
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="submitting">
+          {{ submitting ? 'Registering...' : '+ Register Employee' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Right Column: Summary & Recent Assignments -->
+    <aside class="side-column">
+      <!-- Organization Roles Card -->
+      <div class="side-card">
+        <div class="side-card__header">
+          <h3>Organization Roles</h3>
+          <span class="total-badge">{{ roleCounts.total }} Total</span>
+        </div>
+
+        <div class="role-stats">
+          <div class="stat-box">
+            <span class="stat-num">{{ roleCounts.employee }}</span>
+            <span class="stat-label">Employee</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num">{{ roleCounts.hr }}</span>
+            <span class="stat-label">HR</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num">{{ roleCounts.manager }}</span>
+            <span class="stat-label">Manager</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Assignments Card -->
+      <div class="side-card">
+        <div class="side-card__header side-card__header--stack">
+          <h3>Recent Assignments</h3>
+          <p class="side-subtitle">Latest role &amp; manager mappings</p>
+        </div>
+
+        <div class="assignments-list" *ngIf="recentAssignments.length; else noAssignments">
+          <div class="assignment-item" *ngFor="let item of recentAssignments">
+            <div class="assignment-info">
+              <div class="assignment-name">{{ item.fullName }}</div>
+              <div class="assignment-meta">Manager: {{ item.managerName }}</div>
+            </div>
+            <span
+              class="role-pill"
+              [ngClass]="{
+                'role-pill--employee': item.role === 'EMPLOYEE',
+                'role-pill--hr': item.role === 'HR',
+                'role-pill--manager': item.role === 'MANAGER'
+              }"
+            >
+              {{ formatRoleLabel(item.role) }}
+            </span>
+          </div>
+        </div>
+
+        <ng-template #noAssignments>
+          <p class="empty-text">No recent assignments yet.</p>
+        </ng-template>
+      </div>
+    </aside>
+  </div>
+</div>
