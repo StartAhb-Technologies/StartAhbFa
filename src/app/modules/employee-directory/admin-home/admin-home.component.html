@@ -1,64 +1,66 @@
 
 <div class="admin-home">
 
-  <!-- TOP: Admin Profile + Welcome + KPIs -->
+  <!-- TOP HERO SECTION -->
   <section class="dashboard-hero">
 
-<div class="admin-profile-card">
-  <div class="admin-avatar">AM</div>
+    <!-- ADMIN PROFILE -->
+    <div class="admin-profile-card">
+      <div class="admin-avatar">A</div>
 
-  <h3>EMP-1001 · Alex Morgan</h3>
-  <p class="admin-role">System Admin · Organization Control</p>
+      <h3>Administrator</h3>
+      <p class="admin-role">System Admin</p>
 
-  <div class="attendance-status">
-    <span class="status-dot"></span>
-    <span class="status-label">{{ status }}</span>
-    <span class="attendance-time">{{ checkInTime }}</span>
-  </div>
+      <div class="attendance-status">
+        <span class="status-dot"></span>
+        <span class="status-label">{{ status }}</span>
+        <span class="attendance-time">{{ checkInTime }}</span>
+      </div>
 
-  <button
-    class="checkout-button"
-    [disabled]="isAttendanceSaving || isAttendanceLoading"
-    (click)="toggleStatus()">
-    {{ isAttendanceLoading
-        ? 'Loading...'
-        : isAttendanceSaving
-          ? 'Please wait...'
-          : status === 'IN'
-            ? 'Check-out'
-            : 'Check-in' }}
-  </button>
+      <button
+        *ngIf="status === 'IN'"
+        class="checkout-button"
+        [disabled]="isAttendanceSaving"
+        (click)="checkOut()">
+        {{ isAttendanceSaving ? 'Checking out...' : 'Check Out' }}
+      </button>
 
-  <p *ngIf="attendanceError" class="error-message">
-    {{ attendanceError }}
-  </p>
-</div>
+      <button
+        *ngIf="status === 'OUT'"
+        class="checkout-button"
+        [disabled]="isAttendanceSaving"
+        (click)="checkIn()">
+        {{ isAttendanceSaving ? 'Checking in...' : 'Check In' }}
+      </button>
 
-    <!-- Welcome and KPI Section -->
+      <p *ngIf="attendanceError" class="error-message">
+        {{ attendanceError }}
+      </p>
+    </div>
+
+    <!-- WELCOME AND KPI SECTION -->
     <div class="welcome-content">
-
-      <h1>Welcome to Admin Portal, Alex Morgan</h1>
+      <h1>Welcome Back, Admin!</h1>
 
       <p class="welcome-description">
-        Tuesday, December 15, 2026 · Manage employee roles,
-        reporting managers, active timesheet projects, and weekly payroll cutoffs.
+        Here's an overview of your organization's activity and performance.
       </p>
 
       <div class="kpi-container">
 
         <div class="kpi-card">
           <span class="kpi-label">Total Staff</span>
-          <h2 class="staff-count">32 Active</h2>
+          <h2 class="staff-count">{{ totalStaff }}</h2>
         </div>
 
         <div class="kpi-card">
           <span class="kpi-label">Active Projects</span>
-          <h2>6 Projects</h2>
+          <h2>{{ activeProjects }}</h2>
         </div>
 
         <div class="kpi-card">
-          <span class="kpi-label">Pending Review</span>
-          <h2 class="pending-count">10 Sheets</h2>
+          <span class="kpi-label">Pending Timesheets</span>
+          <h2 class="pending-count">{{ pendingSheets }}</h2>
         </div>
 
       </div>
@@ -69,74 +71,71 @@
   <!-- QUICK ACTION CARDS -->
   <section class="quick-actions">
 
-    <div class="action-card">
+    <div class="action-card" routerLink="/employee-directory/employees">
       <div class="action-icon">
-        <svg viewBox="0 0 24 24">
-          <circle cx="9" cy="8" r="3.5"/>
-          <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
-          <path d="M19 8v6M16 11h6"/>
-        </svg>
-      </div>
-      <span class="action-arrow">→</span>
-      <h3>Register Employee</h3>
-      <p>Assign Employee, HR, or Manager role &amp; manager.</p>
-    </div>
-
-    <div class="action-card">
-      <div class="action-icon">
-        <svg viewBox="0 0 24 24">
-          <circle cx="9" cy="8" r="3"/>
-          <circle cx="18" cy="9" r="2.5"/>
-          <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
-          <path d="M16 16a5 5 0 0 1 6 5"/>
-        </svg>
+        <i class="fas fa-users"></i>
       </div>
       <span class="action-arrow">→</span>
       <h3>Employee Directory</h3>
-      <p>Filter 32 staff &amp; update reporting managers.</p>
+      <p>View and manage organization employees.</p>
     </div>
 
-    <div class="action-card">
+    <div class="action-card" routerLink="/employee-directory/employees">
       <div class="action-icon">
-        <svg viewBox="0 0 24 24">
-          <path d="M3 6h7l2 2h9v11H3z"/>
-          <path d="M3 6V4h7l2 2"/>
-        </svg>
+        <i class="fas fa-user-plus"></i>
       </div>
       <span class="action-arrow">→</span>
-      <h3>Timesheet Projects</h3>
-      <p>Create client projects, budgets &amp; task codes.</p>
+      <h3>Add Employee</h3>
+      <p>Register a new employee in the organization.</p>
     </div>
 
-    <div class="action-card">
+    <div class="action-card" routerLink="/employee-directory/roles">
       <div class="action-icon">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="m8 12 3 3 5-6"/>
-        </svg>
+        <i class="fas fa-user-shield"></i>
       </div>
       <span class="action-arrow">→</span>
-      <h3>Timesheet Oversight</h3>
-      <p>Override approvals, lock pay period &amp; export CSV.</p>
+      <h3>Manage Roles</h3>
+      <p>Manage employee roles and permissions.</p>
+    </div>
+
+    <div class="action-card" routerLink="/employee-directory/timesheets">
+      <div class="action-icon">
+        <i class="fas fa-clipboard-check"></i>
+      </div>
+      <span class="action-arrow">→</span>
+      <h3>Timesheets</h3>
+      <p>Review and manage employee timesheets.</p>
     </div>
 
   </section>
 
-  <!-- BOTTOM: TIMESHEETS + RECENT ACTIVITY -->
+  <!-- BOTTOM DASHBOARD PANELS -->
   <section class="dashboard-bottom">
 
-    <!-- Manager Timesheets -->
+    <!-- MANAGER TIMESHEETS -->
     <div class="dashboard-panel timesheet-panel">
 
       <div class="panel-heading">
         <div>
           <h3>Manager Timesheets Awaiting Admin Sign-Off</h3>
-          <p>Managers report directly to System Admin for weekly approval</p>
+          <p>Review and approve pending timesheets.</p>
         </div>
-        <span class="pending-badge">1 Pending</span>
+
+        <span class="pending-badge">
+          {{ pendingSheets }} Pending
+        </span>
       </div>
 
+      <p *ngIf="isDashboardLoading">
+        Loading timesheets...
+      </p>
+
+      <p *ngIf="dashboardError" class="error-message">
+        {{ dashboardError }}
+      </p>
+
       <div class="table-wrapper">
+
         <table>
           <thead>
             <tr>
@@ -149,72 +148,85 @@
           </thead>
 
           <tbody>
-            <tr>
-              <td>Daniel Brooks</td>
-              <td>Engineering</td>
-              <td>44.0 hrs</td>
-              <td><span class="status-badge pending">Pending</span></td>
+
+            <tr *ngFor="let sheet of pendingTimesheets">
+
+              <td>{{ sheet.employeeName }}</td>
+
+              <td>{{ sheet.projectName }}</td>
+
+              <td>{{ sheet.totalHours }} hrs</td>
+
               <td>
-                <button class="approve-button">Approve</button>
+                <span
+                  class="status-badge"
+                  [class.pending]="sheet.status?.toUpperCase() === 'PENDING'"
+                  [class.approved]="sheet.status?.toUpperCase() === 'APPROVED'">
+                  {{ sheet.status }}
+                </span>
               </td>
+
+              <td>
+
+                <button
+                  *ngIf="sheet.status?.toUpperCase() === 'PENDING'; else approvedLabel"
+                  class="approve-button"
+                  [disabled]="approvingId !== null"
+                  (click)="approveTimesheet(sheet.id)">
+
+                  {{ approvingId === sheet.id ? 'Approving...' : 'Approve' }}
+
+                </button>
+
+                <ng-template #approvedLabel>
+                  <span class="verified-text">✓ Verified</span>
+                </ng-template>
+
+              </td>
+
             </tr>
 
-            <tr>
-              <td>Thomas King</td>
-              <td>Product &amp; Ops</td>
-              <td>40.0 hrs</td>
-              <td><span class="status-badge approved">Approved</span></td>
-              <td><span class="verified-text">Verified</span></td>
+            <tr *ngIf="!isDashboardLoading && pendingTimesheets.length === 0">
+              <td colspan="5">No timesheets found.</td>
             </tr>
 
-            <tr>
-              <td>Keith Clark</td>
-              <td>Operations</td>
-              <td>40.5 hrs</td>
-              <td><span class="status-badge approved">Approved</span></td>
-              <td><span class="verified-text">Verified</span></td>
-            </tr>
           </tbody>
         </table>
+
       </div>
 
     </div>
 
-    <!-- Recent Organization Activity -->
+    <!-- RECENT ORGANIZATION ACTIVITY -->
     <div class="dashboard-panel activity-panel">
 
       <div class="panel-heading">
         <div>
           <h3>Recent Organization Activity</h3>
-          <p>Latest role assignments, project updates &amp; approvals</p>
+          <p>Latest organization updates.</p>
         </div>
       </div>
 
       <div class="activity-list">
 
-        <div class="activity-item">
+        <div
+          class="activity-item"
+          *ngFor="let activity of recentActivities">
+
           <div class="activity-info">
-            <h4>John Doe assigned to Daniel Brooks</h4>
-            <p>Role: Employee · Engineering</p>
+            <h4>{{ activity.description || activity.message }}</h4>
+            <p>{{ activity.details || activity.type }}</p>
           </div>
-          <span class="activity-time">10:15 AM</span>
+
+          <span class="activity-time">
+            {{ activity.createdAt | date:'short' }}
+          </span>
+
         </div>
 
-        <div class="activity-item">
-          <div class="activity-info">
-            <h4>PRJ-102 Timesheet API v2 updated</h4>
-            <p>Budget set to 450 hrs · FinEdge Corp</p>
-          </div>
-          <span class="activity-time">Yesterday</span>
-        </div>
-
-        <div class="activity-item">
-          <div class="activity-info">
-            <h4>Michael Scott (HR) sheet approved</h4>
-            <p>38.0 hrs approved by Daniel Brooks</p>
-          </div>
-          <span class="activity-time">Dec 14</span>
-        </div>
+        <p *ngIf="recentActivities.length === 0">
+          No recent activity available.
+        </p>
 
       </div>
 
