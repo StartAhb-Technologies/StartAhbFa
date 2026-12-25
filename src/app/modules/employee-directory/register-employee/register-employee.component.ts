@@ -62,6 +62,14 @@ export class RegisterEmployeeComponent implements OnInit {
   submitted = false;
   successMessage = '';
   errorMessage = '';
+  copiedField: 'username' | 'password' | 'all' | null = null;
+  credentialsModal: {
+    fullName: string;
+    empCode: string;
+    role: string;
+    username: string;
+    tempPassword: string;
+  } | null = null;
 
   registerForm: FormGroup = this.fb.group({
     empCode: ['', Validators.required],
@@ -149,6 +157,8 @@ export class RegisterEmployeeComponent implements OnInit {
     this.submitted = true;
     this.successMessage = '';
     this.errorMessage = '';
+    this.credentialsModal = null;
+    this.copiedField = null;
     this.registerForm.markAllAsTouched();
 
     const role = this.registerForm.get('role')?.value as PortalRole | '';
@@ -223,6 +233,13 @@ export class RegisterEmployeeComponent implements OnInit {
         this.submitted = false;
         this.resetFormFields();
         this.successMessage = res?.message || `${payload.fullName} registered successfully!`;
+        this.credentialsModal = {
+          fullName: data?.fullName || payload.fullName,
+          empCode: data?.empCode || payload.empCode || '',
+          role: this.formatRoleLabel(role),
+          username: data?.username || '',
+          tempPassword: data?.tempPassword || ''
+        };
       },
       error: (err: any) => {
         this.submitting = false;
@@ -236,7 +253,32 @@ export class RegisterEmployeeComponent implements OnInit {
     this.submitted = false;
     this.successMessage = '';
     this.errorMessage = '';
+    this.credentialsModal = null;
+    this.copiedField = null;
     this.resetFormFields();
+  }
+
+  copyCredential(value: string, field: 'username' | 'password' | 'all'): void {
+    if (!value || !navigator?.clipboard?.writeText) return;
+    navigator.clipboard.writeText(value).then(() => {
+      this.copiedField = field;
+      setTimeout(() => {
+        if (this.copiedField === field) {
+          this.copiedField = null;
+        }
+      }, 2000);
+    });
+  }
+
+  copyAllCredentials(): void {
+    if (!this.credentialsModal) return;
+    const text = `Username: ${this.credentialsModal.username}\nTemporary Password: ${this.credentialsModal.tempPassword}`;
+    this.copyCredential(text, 'all');
+  }
+
+  closeCredentialsModal(): void {
+    this.credentialsModal = null;
+    this.copiedField = null;
   }
 
   private resetFormFields(): void {
