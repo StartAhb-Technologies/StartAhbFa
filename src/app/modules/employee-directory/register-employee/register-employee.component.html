@@ -151,9 +151,11 @@
           <label for="managerId">Assign Reporting Manager <span class="req">*</span></label>
           <select id="managerId" formControlName="managerId">
             <option value="">-- Select Reporting Manager --</option>
-            <option *ngFor="let mgr of managers" [value]="mgr.id">
-              {{ mgr.name }}{{ mgr.title ? ' — ' + mgr.title : '' }}{{ mgr.reportCount !== undefined ? ' (' + mgr.reportCount + ' reports)' : '' }}
-            </option>
+
+          <option *ngFor="let mgr of managers" [value]="mgr.id">
+  {{ mgr.name }}{{ mgr.title ? ' — ' + mgr.title : '' }}
+</option>
+
           </select>
           <small class="help-text">
             This employee's weekly timesheets and leave requests will route to the selected Manager's portal.
