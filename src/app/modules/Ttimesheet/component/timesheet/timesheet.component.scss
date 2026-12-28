@@ -145,6 +145,14 @@ h2 {
     border-color: rgba(22,163,74,.25);
   }
 
+  /* ===== CRM-1203 START: DRAFT badge style in Timesheets history ===== */
+  &--draft {
+    background: #f3f4f6;
+    color: #374151;
+    border-color: rgba(107, 114, 128, 0.3);
+  }
+  /* ===== CRM-1203 END (CRM-1203) ===== */
+
   &--pending {
     background: var(--warn-weak);
     color: var(--warn);

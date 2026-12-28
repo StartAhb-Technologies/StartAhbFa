@@ -151,9 +151,11 @@
           <label for="managerId">Assign Reporting Manager <span class="req">*</span></label>
           <select id="managerId" formControlName="managerId">
             <option value="">-- Select Reporting Manager --</option>
-            <option *ngFor="let mgr of managers" [value]="mgr.id">
-              {{ mgr.name }}{{ mgr.title ? ' — ' + mgr.title : '' }}{{ mgr.reportCount !== undefined ? ' (' + mgr.reportCount + ' reports)' : '' }}
-            </option>
+
+          <option *ngFor="let mgr of managers" [value]="mgr.id">
+  {{ mgr.name }}{{ mgr.title ? ' — ' + mgr.title : '' }}
+</option>
+
           </select>
           <small class="help-text">
             This employee's weekly timesheets and leave requests will route to the selected Manager's portal.
@@ -289,5 +291,61 @@
         </ng-template>
       </div>
     </aside>
+  </div>
+
+  <!-- Success Credentials Modal -->
+  <div class="cred-modal-backdrop" *ngIf="credentialsModal" (click)="closeCredentialsModal()">
+    <div class="cred-modal" (click)="$event.stopPropagation()">
+      <div class="cred-modal__header">
+        <div class="cred-modal__icon">&#10003;</div>
+        <div>
+          <h2>Employee Registered Successfully</h2>
+          <p>
+            {{ credentialsModal.fullName }}
+            <span *ngIf="credentialsModal.empCode">&bull; {{ credentialsModal.empCode }}</span>
+            &bull; {{ credentialsModal.role }}
+          </p>
+        </div>
+      </div>
+
+      <div class="cred-modal__body">
+        <div class="cred-modal__section-title">Login Credentials</div>
+
+        <div class="cred-row">
+          <div class="cred-row__info">
+            <span class="cred-row__label">Username</span>
+            <code class="cred-row__value">{{ credentialsModal.username || 'N/A' }}</code>
+          </div>
+          <button
+            type="button"
+            class="cred-copy-btn"
+            (click)="copyCredential(credentialsModal.username, 'username')"
+          >
+            {{ copiedField === 'username' ? 'Copied' : 'Copy' }}
+          </button>
+        </div>
+
+        <div class="cred-row">
+          <div class="cred-row__info">
+            <span class="cred-row__label">Temporary Password</span>
+            <code class="cred-row__value">{{ credentialsModal.tempPassword || 'N/A' }}</code>
+          </div>
+          <button
+            type="button"
+            class="cred-copy-btn"
+            (click)="copyCredential(credentialsModal.tempPassword, 'password')"
+          >
+            {{ copiedField === 'password' ? 'Copied' : 'Copy' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="cred-modal__footer">
+        <button type="button" class="btn-secondary" (click)="copyAllCredentials()">
+          {{ copiedField === 'all' ? 'Copied Credentials' : 'Copy Credentials' }}
+        </button>
+        <button type="button" class="btn-primary" (click)="closeCredentialsModal()">Done</button>
+      </div>
+    </div>
   </div>
 </div>

@@ -17,15 +17,18 @@
       <td data-label="Type">
         <span class="badge badge--type">{{ t.timesheetType }}</span>
       </td>
+      <!-- ===== CRM-1203 START: Support DRAFT status badge in Timesheets history ===== -->
       <td data-label="Status">
         <span class="badge"
           [ngClass]="{
+            'badge--draft': t.status.toLowerCase() === 'draft',
             'badge--pending': t.status.toLowerCase() === 'pending',
             'badge--approved': t.status.toLowerCase() === 'approved',
             'badge--rejected': t.status.toLowerCase() === 'rejected'
           }"
         >{{ t.status }}</span>
       </td>
+      <!-- ===== CRM-1203 END (CRM-1203) ===== -->
 
 
      <!-- 2) YAHAN SE *ngIf="hasRejected" HATAYA HAI -->
