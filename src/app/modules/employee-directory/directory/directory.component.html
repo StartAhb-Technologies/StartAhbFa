@@ -1,0 +1,128 @@
+<div class="directory-page">
+  <!-- Header -->
+  <section class="page-header">
+    <div>
+      <h1 class="page-title">Employee Directory &amp; Role Mapping</h1>
+      <p class="page-subtitle">
+        View all registered employees, filter by Employee, HR, or Manager role, and reassign reporting managers.
+      </p>
+    </div>
+    <button type="button" class="btn-primary" routerLink="../register-employee">
+      <span class="material-icons">person_add</span>
+      <span>Add Employee</span>
+    </button>
+  </section>
+
+  <!-- KPI Cards -->
+  <section class="kpi-grid">
+    <article class="kpi-card">
+      <h2 class="kpi-label">Total Staff</h2>
+      <p class="kpi-value">{{ totalStaff }}</p>
+    </article>
+    <article class="kpi-card">
+      <h2 class="kpi-label">Employees</h2>
+      <p class="kpi-value primary">{{ employeeCount }}</p>
+    </article>
+    <article class="kpi-card">
+      <h2 class="kpi-label">HR</h2>
+      <p class="kpi-value secondary">{{ hrCount }}</p>
+    </article>
+    <article class="kpi-card">
+      <h2 class="kpi-label">Managers</h2>
+      <p class="kpi-value success">{{ managerCount }}</p>
+    </article>
+  </section>
+
+  <!-- Feedback banners -->
+  <div class="feedback-banner" *ngIf="saveFeedback">{{ saveFeedback }}</div>
+  <div class="feedback-banner error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Filters + Table Card -->
+  <section class="directory-card">
+    <div class="filters-row">
+      <div class="search-wrapper">
+        <span class="material-icons search-icon">search</span>
+        <input
+          type="search"
+          class="form-control search-input"
+          placeholder="Search by name, email, or manager..."
+          [(ngModel)]="searchTerm"
+          (input)="loadEmployees()"
+        />
+      </div>
+
+      <select
+        class="form-control"
+        aria-label="Filter by role"
+        [(ngModel)]="selectedRole"
+        (change)="loadEmployees()"
+      >
+        <option value="">All Roles</option>
+        <option value="EMPLOYEE">Employee</option>
+        <option value="HR">HR</option>
+        <option value="MANAGER">Manager</option>
+      </select>
+
+      <select
+        class="form-control"
+        aria-label="Filter by reporting manager"
+        [(ngModel)]="selectedManagerId"
+        (change)="loadEmployees()"
+      >
+        <option value="">All Managers</option>
+        <option *ngFor="let mgr of managers" [value]="mgr.id">{{ mgr.name }}</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="directory-table">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name &amp; Email</th>
+            <th>Department</th>
+            <th>Role</th>
+            <th>Reporting Manager</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of employees">
+            <td><span class="emp-id">{{ row.empCode }}</span></td>
+            <td>
+              <div class="emp-identity">
+                <span class="emp-name">{{ row.name }}</span>
+                <span class="emp-email">{{ row.email }}</span>
+              </div>
+            </td>
+            <td class="emp-dept">{{ row.department }}</td>
+            <td>
+              <span
+                class="badge"
+                [ngClass]="row.role.toUpperCase() === 'MANAGER' ? 'badge-success' : 'badge-secondary'"
+              >
+                {{ row.role }}
+              </span>
+            </td>
+            <td>
+              <select
+                class="form-control manager-select"
+                [attr.aria-label]="'Change manager for ' + row.name"
+                [ngModel]="row.managerId"
+                (ngModelChange)="onManagerChange(row, $event)"
+              >
+                <option *ngFor="let mgr of managers" [ngValue]="mgr.id">{{ mgr.name }}</option>
+              </select>
+            </td>
+            <td>
+              <span class="badge badge-success">{{ row.status }}</span>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && employees.length === 0">
+            <td colspan="6" class="empty-state">No employees match your current filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
