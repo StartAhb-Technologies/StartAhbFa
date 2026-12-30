@@ -26,8 +26,15 @@ export class EmployeeDirectoryService {
     return this.http.get<any>(`${this.baseUrl}/summary`, this.authHeaders(token));
   }
 
+    /** GET /api/employee-directory/departments/getAll */
+  getDepartments(token?: string | null): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/departments/getAll`, this.authHeaders(token));
+  }
+
   /** POST /api/employee-directory/employees */
   registerEmployee(payload: any, token?: string | null): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/employees`, payload, this.authHeaders(token));
   }
+
+
 }

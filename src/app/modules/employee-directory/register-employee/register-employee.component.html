@@ -168,11 +168,11 @@
         <div class="form-row">
           <div class="form-group">
             <label for="department">Department <span class="req">*</span></label>
-            <select id="department" formControlName="department">
+            <select id="department" formControlName="departmentId">
               <option value="">-- Select Department --</option>
-              <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
+              <option *ngFor="let dept of departments" [value]="dept.id">{{ dept.name }}</option>
             </select>
-            <div class="field-error" *ngIf="isInvalid('department')">
+            <div class="field-error" *ngIf="isInvalid('departmentId')">
               Department is required.
             </div>
           </div>

@@ -14,6 +14,12 @@ interface ManagerOption {
   reportCount?: number;
 }
 
+interface DepartmentOption {
+  id: number;
+  name: string;
+}
+
+
 interface RecentAssignment {
   fullName: string;
   managerName: string;
@@ -41,7 +47,9 @@ export class RegisterEmployeeComponent implements OnInit {
 
   managers: ManagerOption[] = [];
 
-  departments: string[] = ['Engineering', 'HR', 'Product', 'Sales', 'Operations', 'Finance'];
+  // departments: string[] = ['Engineering', 'HR', 'Product', 'Sales', 'Operations', 'Finance'];
+  departments: DepartmentOption[] = [];
+
   workLocations: string[] = [
     'Hybrid — Hyderabad',
     'Remote',
@@ -81,7 +89,10 @@ export class RegisterEmployeeComponent implements OnInit {
     status: ['ACTIVE'],
     role: ['', Validators.required],
     managerId: ['', Validators.required],
-    department: ['', Validators.required],
+
+    // department: ['', Validators.required],
+    departmentId: ['', Validators.required],
+
     designation: [''],
     annualCtc: [null],
     panNumber: [''],
@@ -90,6 +101,7 @@ export class RegisterEmployeeComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadManagers();
+    this.loadDepartments();
     this.loadSummary();
   }
 
@@ -113,6 +125,23 @@ export class RegisterEmployeeComponent implements OnInit {
       error: (err: any) => {
         console.warn('Managers API not ready yet:', err?.status || err?.message);
         this.managers = [];
+      }
+    });
+  }
+
+  loadDepartments(): void {
+    const token = this.authService.getAccessToken();
+    this.employeeDirectoryService.getDepartments(token).subscribe({
+      next: (res: any) => {
+        const list = res?.data ?? res ?? [];
+        this.departments = (Array.isArray(list) ? list : []).map((d: any) => ({
+          id: Number(d.id),
+          name: d.name
+        }));
+      },
+      error: (err: any) => {
+        console.warn('Failed to load departments:', err?.status || err?.message);
+        this.departments = [];
       }
     });
   }
@@ -189,7 +218,7 @@ export class RegisterEmployeeComponent implements OnInit {
       status: formVal.status,
       role,
       managerId: Number(managerId),
-      department: formVal.department,
+      departmentId: Number(formVal.departmentId),
       designation: formVal.designation?.trim() || null,
       annualCtc: formVal.annualCtc ? Number(formVal.annualCtc) : null,
       panNumber: formVal.panNumber?.trim() || null,
@@ -292,7 +321,7 @@ export class RegisterEmployeeComponent implements OnInit {
       status: 'ACTIVE',
       role: '',
       managerId: '',
-      department: '',
+      departmentId: '',
       designation: '',
       annualCtc: null,
       panNumber: '',
