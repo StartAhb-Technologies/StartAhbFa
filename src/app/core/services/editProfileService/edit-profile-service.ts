@@ -40,6 +40,7 @@ export class EditProfileService {
       `${this.baseUrl}/user-profile`,
       user,
       { headers: this.getHeaders() }
+
     ).pipe(
       catchError(() => this.http.post(`${this.baseUrl}/api/v1/users/update-profile`, user, { headers: this.getHeaders() }))
     );
